@@ -2,6 +2,7 @@
 """Salik Scan — count sexual, violent, gory, substance and bad-language moments in a video, with screenshots.
 
   python salik_scan.py scan "https://www.youtube.com/watch?v=..."   analyse a link (or a video file path)
+  python salik_scan.py scan "D:\\film.mkv" --ai gemini              + Gemini: severity and a story summary per scene
   python salik_scan.py review [folder]                              reopen a scan's review page (latest by default)
   python salik_scan.py train                                        learn from your ✓/✗ reviews
   python salik_scan.py list                                         list scans
@@ -30,6 +31,10 @@ def main():
     s.add_argument("--word", action="append", default=[], help="extra word to count as bad language (repeatable)")
     s.add_argument("--whisper-anyway", action="store_true", help="listen with Whisper even when YouTube captions exist")
     s.add_argument("--cookies-from-browser", default=None, help="e.g. chrome, if YouTube asks to sign in")
+    s.add_argument("--ai", choices=["gemini"], default=None,
+                   help="also let Gemini watch the video (UPLOADS a 360p copy to Google; needs GEMINI_API_KEY)")
+    s.add_argument("--ai-model", default="gemini-2.5-flash", help="Gemini model name (default gemini-2.5-flash)")
+    s.add_argument("--ai-only", action="store_true", help="with --ai: skip the local models (faster, no training data)")
     s.add_argument("--no-review", action="store_true", help="don't open the review page at the end")
     r = sub.add_parser("review", help="open the review page")
     r.add_argument("folder", nargs="?")
@@ -42,7 +47,7 @@ def main():
     if a.cmd == "scan":
         folder = S.run(a.source, every=a.every, threshold=a.threshold, whisper=a.whisper, language=a.lang,
                        speech=not a.no_speech, extra_words=a.word, cookies_from=a.cookies_from_browser,
-                       force_whisper=a.whisper_anyway)
+                       force_whisper=a.whisper_anyway, ai=a.ai, ai_model=a.ai_model, local=not (a.ai and a.ai_only))
         if not a.no_review:
             from salikscan.review import serve
             serve(folder)

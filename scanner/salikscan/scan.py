@@ -14,7 +14,8 @@ ROOT = Path(__file__).resolve().parent.parent
 SCANS = ROOT / "scans"
 
 
-def run(source, every=1.0, threshold=0.35, whisper="small", language=None, speech=True, extra_words=(), cookies_from=None, force_whisper=False):
+def run(source, every=1.0, threshold=0.35, whisper="small", language=None, speech=True, extra_words=(), cookies_from=None,
+        force_whisper=False, ai=None, ai_model="gemini-2.5-flash", local=True):
     t0 = time.time()
     tmp = SCANS / f"_incoming-{int(t0)}"
     video, info = media.fetch(source, tmp, cookies_from=cookies_from)
@@ -34,17 +35,34 @@ def run(source, every=1.0, threshold=0.35, whisper="small", language=None, speec
 
     frames = media.extract_frames(video, folder / "frames", every=every)
     times = np.array([t for _, t in frames])
-    from .visual import Scorer, scenes_from_scores
-    scorer = Scorer()
-    scores, embs = scorer.score([p for p, _ in frames])
-    np.save(folder / "embeddings.npy", embs)
-    np.savez_compressed(folder / "scores.npz", times=times, **scores)
-    scenes = scenes_from_scores(times, scores, threshold=threshold)
-    for s in scenes:
-        s["image"] = f"frames/{frames[s['peak_index']][0].name}"
-        s["strip"] = [f"frames/{frames[i][0].name}" for i in pick(s["frames"], 5)]
+    scenes = []
+    if local:
+        from .visual import Scorer, scenes_from_scores
+        scorer = Scorer()
+        scores, embs = scorer.score([p for p, _ in frames])
+        np.save(folder / "embeddings.npy", embs)
+        np.savez_compressed(folder / "scores.npz", times=times, **scores)
+        scenes = scenes_from_scores(times, scores, threshold=threshold)
+        for s in scenes:
+            s["image"] = f"frames/{frames[s['peak_index']][0].name}"
+            s["strip"] = [f"frames/{frames[i][0].name}" for i in pick(s["frames"], 5)]
 
-    if speech:
+    if ai == "gemini":
+        from . import gemini
+        ai_scenes, raw = gemini.analyse(video, info.get("duration") or 0, folder / "_ai_parts", model=ai_model)
+        (folder / "ai_raw.json").write_text(json.dumps(raw, ensure_ascii=False, indent=1), encoding="utf-8")
+        info["ai"] = ai_model
+        for s in ai_scenes:
+            idx = [i for i, t in enumerate(times) if s["start"] <= t <= s["end"]] if len(frames) else []
+            if not idx and len(frames):
+                idx = [int(np.clip(np.searchsorted(times, (s["start"] + s["end"]) / 2), 0, len(frames) - 1))]
+            s["frames"] = idx
+            s["image"] = f"frames/{frames[idx[len(idx) // 2]][0].name}" if idx else ""
+            s["strip"] = [f"frames/{frames[i][0].name}" for i in pick(idx, 5)]
+        scenes += ai_scenes
+        print(f"☁  Gemini found {len(ai_scenes)} scenes", flush=True)
+
+    if speech and local:
         from . import speech as sp
         if caps and not force_whisper:
             # YouTube's automatic captions already time every word: no need to listen to the audio

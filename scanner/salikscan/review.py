@@ -25,8 +25,14 @@ def salik_filters(scenes, labels):
             continue
         cat = lab.get("category") or s["category"]
         lib_cat, action = LIB.get(cat, ("violence", "skip"))
-        out.append({"id": len(out) + 1, "start": s["start"], "end": s["end"], "category": lib_cat,
-                    "original_description": lab.get("note") or s.get("word") or ALL_LABELS.get(cat, cat), "action_type": action})
+        f = {"id": len(out) + 1, "start": s["start"], "end": s["end"], "category": lib_cat,
+             "original_description": lab.get("note") or s.get("reason") or s.get("word") or ALL_LABELS.get(cat, cat),
+             "action_type": action}
+        if s.get("severity"):
+            f["severity"] = s["severity"]
+        if s.get("summary"):
+            f["summary"] = s["summary"]  # what happens in the skipped part, so the story isn't lost
+        out.append(f)
     return out
 
 

@@ -41,6 +41,8 @@
   #modal.on { display:flex; } #modal img, #modal video { max-width:94vw; max-height:88vh; }
   .empty { grid-column:1/-1; text-align:center; color:var(--dim); padding:40px; }
   .help { color:var(--dim); font-size:.8rem; }
+  .sev-mild { background:rgba(46,160,67,.18); } .sev-moderate { background:rgba(230,150,30,.22); } .sev-severe { background:rgba(192,57,43,.25); }
+  .summary { font-size:.85rem; color:var(--dim); border-inline-start:3px solid var(--line); padding-inline-start:8px; }
 </style>
 </head>
 <body>
@@ -55,6 +57,9 @@
       <option value="yes">المؤكدة ✓</option>
       <option value="no">المرفوضة ✗</option>
     </select>
+    <select id="sev" class="btn">
+      <option value="">كل الدرجات</option><option value="mild">خفيف</option><option value="moderate">متوسط</option><option value="severe">شديد</option>
+    </select>
     <select id="sort" class="btn"><option value="time">بالترتيب الزمني</option><option value="score">الأقوى أولًا</option></select>
     <button class="btn primary" id="export">تصدير فلاتر سالك (المؤكدة)</button>
     <span class="help">اختصارات: Y = صح، N = غلط، ← → للتنقل، Space = تشغيل المقطع</span>
@@ -63,7 +68,8 @@
 <main id="grid"></main>
 <div id="modal"></div>
 <script>
-let D = null, filterCat = "", show = "todo", sortBy = "time";
+let D = null, filterCat = "", show = "todo", sortBy = "time", sev = "";
+const SEV = { mild: "خفيف", moderate: "متوسط", severe: "شديد" };
 const $ = (s) => document.querySelector(s);
 const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const clock = (t) => { t = Math.max(0, Math.floor(t)); const h = Math.floor(t / 3600), m = Math.floor(t % 3600 / 60), s = String(t % 60).padStart(2, "0"); return h ? `${h}:${String(m).padStart(2, "0")}:${s}` : `${m}:${s}`; };
@@ -94,9 +100,10 @@ function renderStats() {
 
 function render() {
   renderStats();
-  let list = D.scenes.filter((s) => (!filterCat || catOf(s) === filterCat) &&
+  let list = D.scenes.filter((s) => (!filterCat || catOf(s) === filterCat) && (!sev || s.severity === sev) &&
     (show === "all" || (show === "todo" ? !verdictOf(s) : verdictOf(s) === show)));
-  if (sortBy === "score") list = [...list].sort((a, b) => (b.peak || 0) - (a.peak || 0));
+  const rank = (s) => s.peak ?? ({ mild: .4, moderate: .7, severe: 1 }[s.severity] || 0);
+  if (sortBy === "score") list = [...list].sort((a, b) => rank(b) - rank(a));
   const opts = (sel) => Object.entries(D.names).map(([k, n]) => `<option value="${k}" ${k === sel ? "selected" : ""}>${esc(n)}</option>`).join("");
   $("#grid").innerHTML = list.length ? list.map((s) => {
     const v = verdictOf(s), lab = D.labels[s.id] || {};
@@ -105,8 +112,11 @@ function render() {
       ${(s.strip || []).length > 1 ? `<div class="strip">${s.strip.map((p) => `<img loading="lazy" src="${esc(p)}" alt="">`).join("")}</div>` : ""}
       <div class="body">
         <div class="row"><span class="time" dir="ltr">${clock(s.start)} – ${clock(s.end)}</span>
-          ${s.source === "visual" ? `<span class="tag">ثقة ${Math.round((s.peak || 0) * 100)}%</span>` : `<span class="tag">من الصوت</span>`}
+          ${s.source === "visual" ? `<span class="tag">ثقة ${Math.round((s.peak || 0) * 100)}%</span>` : s.source === "ai" ? `<span class="tag">Gemini</span>` : `<span class="tag">من الصوت</span>`}
+          ${s.severity ? `<span class="tag sev-${esc(s.severity)}">${SEV[s.severity] || esc(s.severity)}</span>` : ""}
           <button class="btn" data-play="${s.id}">▶ تشغيل</button></div>
+        ${s.reason ? `<div class="word">${esc(s.reason)}</div>` : ""}
+        ${s.summary ? `<div class="summary">${esc(s.summary)}</div>` : ""}
         ${s.word ? `<div><span class="word">${esc(s.word)}</span><div class="line">${esc(s.line || "")}</div></div>` : ""}
         <select class="btn" data-cat-of="${s.id}">${opts(catOf(s))}</select>
         <div class="actions"><button class="btn yes" data-v="yes">✓ صح</button><button class="btn no" data-v="no">✗ غلط</button></div>
@@ -149,6 +159,7 @@ document.addEventListener("change", async (e) => {
   if (t.dataset.catOf) { const s = D.scenes.find((x) => x.id == t.dataset.catOf); await save(s.id, { category: t.value === s.category ? "" : t.value }); renderStats(); }
   if (t.dataset.note) await save(t.dataset.note, { note: t.value.trim() });
   if (t.id === "show") { show = t.value; render(); }
+  if (t.id === "sev") { sev = t.value; render(); }
   if (t.id === "sort") { sortBy = t.value; render(); }
 });
 document.addEventListener("keydown", (e) => {

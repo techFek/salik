@@ -37,7 +37,7 @@ def collect():
         flagged = set()
         for sid, lab in labels.items():
             s = scenes.get(sid)
-            if not s or s.get("source") != "visual":
+            if not s or s.get("source") not in ("visual", "ai"):  # confirmed Gemini scenes teach the local model too
                 continue
             flagged.update(s["frames"])
             cat = lab.get("category") or s["category"]
