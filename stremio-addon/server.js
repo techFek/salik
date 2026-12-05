@@ -110,16 +110,21 @@ async function streams(cfg, type, id, base) {
 
 async function subtitles(cfg, type, id, extra, base) {
     const found = await Library.findByStremioId(id);
-    if (!found || !cfg.subs) return { subtitles: [] };
+    if (!found) return { subtitles: [] };
+    // "what happened in the skipped scene": its own track, so it works even without a subtitles addon
+    const own = Subs.hasSummaries(found.item)
+        ? [{ id: "salik-summary", lang: "ملخص سالك للمشاهد المحذوفة", url: base + "/sum/" + Cfg.signToken(SECRET, { k: found.key, g: cfg.groups }) + ".vtt" }]
+        : [];
+    if (!cfg.subs) return { subtitles: own, cacheMaxAge: 3600 };
     let list;
     try { list = await getJson(cfg.subs + "/subtitles/" + type + "/" + encodeURIComponent(id) + (extra ? "/" + extra : "") + ".json"); }
-    catch (e) { console.warn("[subtitles] subtitles addon failed:", e.message); return { subtitles: [] }; }
+    catch (e) { console.warn("[subtitles] subtitles addon failed:", e.message); return { subtitles: own }; }
     return {
-        subtitles: (list && Array.isArray(list.subtitles) ? list.subtitles : []).filter((s) => s && /^https?:\/\//.test(s.url)).slice(0, 30).map((s, i) => ({
+        subtitles: own.concat((list && Array.isArray(list.subtitles) ? list.subtitles : []).filter((s) => s && /^https?:\/\//.test(s.url)).slice(0, 30).map((s, i) => ({
             id: "salik-" + (s.id || i),
             lang: s.lang,
             url: base + "/sub/" + Cfg.signToken(SECRET, { u: s.url, k: found.key, g: cfg.groups }) + ".vtt"
-        })),
+        }))),
         cacheMaxAge: 3600
     };
 }
@@ -167,6 +172,14 @@ async function handle(req, res) {
         const buf = await getBuffer(payload.u);
         const censor = Subs.loadCensor(found.settings);
         return send(res, 200, Subs.filterSubtitle(buf, found.item, found.settings, found.offset, found.settings.language.enabled !== false ? censor : null), "text/vtt; charset=utf-8");
+    }
+
+    if (parts[0] === "sum" && parts.length === 2 && parts[1].endsWith(".vtt")) {
+        const payload = Cfg.verifyToken(SECRET, parts[1].slice(0, -4));
+        if (!payload) return send(res, 403, "bad link", "text/plain");
+        const found = await resolveForPayload(payload);
+        if (!found) return send(res, 404, "not found", "text/plain");
+        return send(res, 200, Subs.summaryVtt(found.item, found.settings, found.offset), "text/vtt; charset=utf-8");
     }
 
     const cfg = Cfg.decodeConfig(parts[0]);

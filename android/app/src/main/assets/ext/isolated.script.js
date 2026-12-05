@@ -575,7 +575,8 @@ function processActiveFilters() {
         const targetEnd = NazafaCore.timing(resolved.skip).end;
         isExecutingAction = true;
         const disneyDelta = (platform === "disney" ? targetEnd + 0.4 : targetEnd) - time;
-        broadcastToAllFrames({ type: "NAZAFA_EXECUTE_ACTION", action: "skip", targetTime: targetEnd - platformOffset, disneyDelta: disneyDelta, platform: platform });
+        broadcastToAllFrames({ type: "NAZAFA_EXECUTE_ACTION", action: "skip", targetTime: targetEnd - platformOffset, disneyDelta: disneyDelta, platform: platform,
+            summary: typeof resolved.skip.summary === "string" ? resolved.skip.summary : "" });
 
         if (platform === "disney") {
             disneyPlayheadSeconds = (targetEnd - platformOffset) + 0.75;
