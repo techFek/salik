@@ -1,0 +1,127 @@
+{
+  "addedAt": 1796750033808,
+  "category": "Hollywood",
+  "description": "في هذا الفيلم الذي يجمع بين الكوميديا والأكشن والطرافة والخروج عن المألوف، تسرق الشريرة \"ليليث\"، أخت \"سندريلا\" غير الشقيقة، عصا العرّابة السحرية... وتغيّر أحداث القصة التي نعرفها.",
+  "filters": [
+    {
+      "action_type": "mute",
+      "category": "language",
+      "end": 100.02,
+      "id": 1,
+      "original_description": "hot",
+      "start": 99.36
+    },
+    {
+      "action_type": "mute",
+      "category": "language",
+      "end": 106.21,
+      "id": 2,
+      "original_description": "freak",
+      "start": 105.47
+    },
+    {
+      "action_type": "mute",
+      "category": "language",
+      "end": 2375.98,
+      "id": 3,
+      "original_description": "butt",
+      "start": 2374.98
+    },
+    {
+      "action_type": "mute",
+      "category": "language",
+      "end": 5088.83,
+      "id": 4,
+      "original_description": "idiots",
+      "start": 5088.43
+    },
+    {
+      "action_type": "mute",
+      "category": "language",
+      "end": 5125.65,
+      "id": 5,
+      "original_description": "idiots",
+      "start": 5125.33
+    },
+    {
+      "action_type": "mute",
+      "category": "language",
+      "end": 5127.29,
+      "id": 6,
+      "original_description": "idiots",
+      "start": 5126.98
+    },
+    {
+      "action_type": "mute",
+      "category": "language",
+      "end": 5158.67,
+      "id": 7,
+      "original_description": "idiots",
+      "start": 5158.06
+    },
+    {
+      "action_type": "mute",
+      "category": "language",
+      "end": 5162.12,
+      "id": 8,
+      "original_description": "idiots",
+      "start": 5161.77
+    },
+    {
+      "action_type": "mute",
+      "category": "language",
+      "end": 5174.58,
+      "id": 9,
+      "original_description": "idiots",
+      "start": 5173.91
+    },
+    {
+      "action_type": "skip",
+      "category": "nudity",
+      "end": 5202.46,
+      "id": 10,
+      "original_description": "رجل يقبل امرأة",
+      "start": 5200.87
+    },
+    {
+      "action_type": "skip",
+      "category": "nudity",
+      "end": 5220.78,
+      "id": 11,
+      "original_description": "رجل يقبل امرأة",
+      "start": 5218.71
+    },
+    {
+      "action_type": "skip",
+      "category": "nudity",
+      "end": 5460.52,
+      "id": 12,
+      "original_description": "رجل يقبل امرأة",
+      "start": 5459.43
+    },
+    {
+      "action_type": "skip",
+      "category": "nudity",
+      "end": 5467.47,
+      "id": 13,
+      "original_description": "رجلان شاذان يرقصان مع بعضهما",
+      "start": 5464.3
+    }
+  ],
+  "genre": "رسوم متحركة, عائلي, كوميديا, مغامرة, فانتازيا",
+  "pg": "+7",
+  "platforms": {
+    "stremio": {
+      "id": "tt14413964",
+      "url": "https://web.stremio.com/#/detail/movie/tt14413964/tt14413964"
+    },
+    "netflix": {
+      "id": "81212809",
+      "url": "https://www.netflix.com/eg/title/81212809"
+    }
+  },
+  "poster_url": "https://image.tmdb.org/t/p/w342/3kB7n4pZL7qpyMxuUiOdeTyA6ba.jpg",
+  "title": "Steps",
+  "type": "movie",
+  "year": 2026
+}
