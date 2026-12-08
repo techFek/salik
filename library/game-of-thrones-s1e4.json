@@ -1,0 +1,23 @@
+{
+  "clean_edition": {
+    "credit": "تنقيح أسامة السواف",
+    "credit_en": "Edited by Osama Sawaf",
+    "source": "got-censored.com",
+    "url": "https://www.got-censored.com/04"
+  },
+  "episode": 4,
+  "filters": [],
+  "parent_series_id": "game of thrones",
+  "platforms": {
+    "clean_edition": {
+      "url": "https://www.got-censored.com/04"
+    },
+    "stremio": {
+      "id": "tt0944947:1:4",
+      "url": "https://www.got-censored.com/04"
+    }
+  },
+  "season": 1,
+  "title": "Game of Thrones - S1E4: Cripples, Bastards, and Broken Things",
+  "type": "episode"
+}

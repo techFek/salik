@@ -1,0 +1,23 @@
+{
+  "clean_edition": {
+    "credit": "تنقيح أسامة السواف",
+    "credit_en": "Edited by Osama Sawaf",
+    "source": "got-censored.com",
+    "url": "https://www.got-censored.com/17"
+  },
+  "episode": 7,
+  "filters": [],
+  "parent_series_id": "game of thrones",
+  "platforms": {
+    "clean_edition": {
+      "url": "https://www.got-censored.com/17"
+    },
+    "stremio": {
+      "id": "tt0944947:2:7",
+      "url": "https://www.got-censored.com/17"
+    }
+  },
+  "season": 2,
+  "title": "Game of Thrones - S2E7: A Man Without Honor",
+  "type": "episode"
+}

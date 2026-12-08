@@ -1,0 +1,23 @@
+{
+  "clean_edition": {
+    "credit": "تنقيح أسامة السواف",
+    "credit_en": "Edited by Osama Sawaf",
+    "source": "got-censored.com",
+    "url": "https://www.got-censored.com/33"
+  },
+  "episode": 3,
+  "filters": [],
+  "parent_series_id": "game of thrones",
+  "platforms": {
+    "clean_edition": {
+      "url": "https://www.got-censored.com/33"
+    },
+    "stremio": {
+      "id": "tt0944947:4:3",
+      "url": "https://www.got-censored.com/33"
+    }
+  },
+  "season": 4,
+  "title": "Game of Thrones - S4E3: Breaker of Chains",
+  "type": "episode"
+}

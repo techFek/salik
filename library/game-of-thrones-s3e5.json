@@ -1,0 +1,23 @@
+{
+  "clean_edition": {
+    "credit": "تنقيح أسامة السواف",
+    "credit_en": "Edited by Osama Sawaf",
+    "source": "got-censored.com",
+    "url": "https://www.got-censored.com/25"
+  },
+  "episode": 5,
+  "filters": [],
+  "parent_series_id": "game of thrones",
+  "platforms": {
+    "clean_edition": {
+      "url": "https://www.got-censored.com/25"
+    },
+    "stremio": {
+      "id": "tt0944947:3:5",
+      "url": "https://www.got-censored.com/25"
+    }
+  },
+  "season": 3,
+  "title": "Game of Thrones - S3E5: Kissed by Fire",
+  "type": "episode"
+}

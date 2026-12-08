@@ -1,0 +1,23 @@
+{
+  "clean_edition": {
+    "credit": "تنقيح أسامة السواف",
+    "credit_en": "Edited by Osama Sawaf",
+    "source": "got-censored.com",
+    "url": "https://www.got-censored.com/49"
+  },
+  "episode": 9,
+  "filters": [],
+  "parent_series_id": "game of thrones",
+  "platforms": {
+    "clean_edition": {
+      "url": "https://www.got-censored.com/49"
+    },
+    "stremio": {
+      "id": "tt0944947:5:9",
+      "url": "https://www.got-censored.com/49"
+    }
+  },
+  "season": 5,
+  "title": "Game of Thrones - S5E9: The Dance of Dragons",
+  "type": "episode"
+}
