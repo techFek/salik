@@ -71,11 +71,41 @@ function toVtt(cues) {
     return "WEBVTT\n\n" + cues.map((c) => fmt(c.start) + " --> " + fmt(c.end) + "\n" + c.text).join("\n\n") + "\n";
 }
 
-/* item + settings + offset -> cleaned, retimed WebVTT */
-function filterSubtitle(buf, item, settings, offset, censor) {
-    const { kept } = Plan.keptPieces(Plan.applicableFilters(item, settings, offset), 1e7);
-    const cues = parseCues(decodeText(buf)).map((c) => ({ start: c.start, end: c.end, text: censor ? censor.censorText(c.text) : c.text }));
-    return toVtt(retime(cues, kept));
+/* One cue right after each skip, on the filtered timeline: what happened in the skipped part (library "summary"). */
+function summaryCues(filters, kept) {
+    const out = [];
+    for (const f of filters) {
+        if (f.action !== "skip" || !f.summary) continue;
+        const at = Plan.sourceToOut(kept, f.end);
+        const dur = Math.min(14, 5 + f.summary.length * 0.06);
+        out.push({ start: at, end: at + dur, text: "⏭ سالك عدّى مشهد — اللي حصل فيه:\n" + f.summary });
+    }
+    // a few skips merged into one cut land on the same moment: keep them as one cue
+    const merged = [];
+    for (const c of out.sort((a, b) => a.start - b.start)) {
+        const last = merged[merged.length - 1];
+        if (last && c.start - last.start < 1) { last.text += "\n" + c.text.split("\n").slice(1).join("\n"); last.end = Math.max(last.end, c.end); }
+        else merged.push(c);
+    }
+    return merged;
 }
 
-module.exports = { loadCensor, parseCues, retime, toVtt, filterSubtitle, decodeText };
+/* item + settings + offset -> cleaned, retimed WebVTT (with the skip summaries) */
+function filterSubtitle(buf, item, settings, offset, censor) {
+    const filters = Plan.applicableFilters(item, settings, offset);
+    const { kept } = Plan.keptPieces(filters, 1e7);
+    const cues = parseCues(decodeText(buf)).map((c) => ({ start: c.start, end: c.end, text: censor ? censor.censorText(c.text) : c.text }));
+    return toVtt(retime(cues, kept).concat(summaryCues(filters, kept)).sort((a, b) => a.start - b.start));
+}
+
+/* Summaries only: a subtitle track of its own, for viewers who watch without subtitles. */
+function summaryVtt(item, settings, offset) {
+    const filters = Plan.applicableFilters(item, settings, offset);
+    return toVtt(summaryCues(filters, Plan.keptPieces(filters, 1e7).kept));
+}
+
+function hasSummaries(item) {
+    return !!(item && Array.isArray(item.filters) && item.filters.some((f) => typeof f.summary === "string" && f.summary.trim()));
+}
+
+module.exports = { loadCensor, parseCues, retime, toVtt, filterSubtitle, summaryCues, summaryVtt, hasSummaries, decodeText };

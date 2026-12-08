@@ -28,7 +28,9 @@ function applicableFilters(item, settings, offsetSeconds) {
         const start = Math.max(0, tm.start - off);
         const end = tm.end - off;
         if (end <= start) continue;
-        out.push({ id: f.id, action, start: round3(start), end: round3(end), region: action === "partial_blur" ? clampRegion(r) : null });
+        const o = { id: f.id, action, start: round3(start), end: round3(end), region: action === "partial_blur" ? clampRegion(r) : null };
+        if (action === "skip" && typeof f.summary === "string" && f.summary.trim()) o.summary = f.summary.trim();
+        out.push(o);
     }
     return out.sort((a, b) => a.start - b.start || a.end - b.end);
 }
