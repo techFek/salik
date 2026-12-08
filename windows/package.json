@@ -1,6 +1,6 @@
 {
   "name": "salik-windows",
-  "productName": "Salik",
+  "productName": "سالك",
   "version": "1.1.0",
   "description": "سالك لويندوز: نفس تطبيق الأندرويد والتلفزيون — المنصات بالفلترة وأفلامك المحلية",
   "main": "main.js",
@@ -21,7 +21,7 @@
   },
   "build": {
     "appId": "com.salik.windows",
-    "productName": "Salik",
+    "productName": "سالك",
     "artifactName": "Salik-Windows-${version}-${arch}.${ext}",
     "files": [
       "main.js",
@@ -50,19 +50,21 @@
         }
       ],
       "icon": "build/icon.png",
-      "signAndEditExecutable": false
+      "signAndEditExecutable": true
     },
     "nsis": {
       "oneClick": false,
       "allowToChangeInstallationDirectory": true,
       "language": "1025",
-      "shortcutName": "سالك"
+      "shortcutName": "سالك",
+      "artifactName": "Salik-Windows-${version}-setup.${ext}"
     },
     "portable": {
       "artifactName": "Salik-Windows-${version}-portable.${ext}"
     },
     "electronDist": "node_modules/electron/dist",
     "electronVersion": "39.8.10",
-    "afterPack": "vmp-sign.js"
+    "executableName": "Salik",
+    "afterSign": "vmp-sign.js"
   }
 }

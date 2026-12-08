@@ -1,6 +1,6 @@
 /*
  * Netflix, Disney+, Shahid… only play in a VMP-signed app (Widevine "Verified Media Path").
- * electron-builder runs this after packing. It needs a free castLabs EVS account:
+ * electron-builder runs this after the exe got its icon/name (afterSign), so the VMP signature stays valid. It needs a free castLabs EVS account:
  *   pip install --upgrade castlabs-evs   then   python -m castlabs_evs.account signup   (once)
  * In GitHub Actions add the secrets EVS_ACCOUNT_NAME and EVS_PASSWD. Without them the app still builds,
  * but DRM platforms may refuse to play (YouTube, Dailymotion and local files work anyway).
