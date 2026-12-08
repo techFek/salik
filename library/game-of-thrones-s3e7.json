@@ -1,0 +1,23 @@
+{
+  "clean_edition": {
+    "credit": "تنقيح أسامة السواف",
+    "credit_en": "Edited by Osama Sawaf",
+    "source": "got-censored.com",
+    "url": "https://www.got-censored.com/27"
+  },
+  "episode": 7,
+  "filters": [],
+  "parent_series_id": "game of thrones",
+  "platforms": {
+    "clean_edition": {
+      "url": "https://www.got-censored.com/27"
+    },
+    "stremio": {
+      "id": "tt0944947:3:7",
+      "url": "https://www.got-censored.com/27"
+    }
+  },
+  "season": 3,
+  "title": "Game of Thrones - S3E7: The Bear and the Maiden Fair",
+  "type": "episode"
+}

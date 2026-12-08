@@ -1,0 +1,23 @@
+{
+  "clean_edition": {
+    "credit": "تنقيح أسامة السواف",
+    "credit_en": "Edited by Osama Sawaf",
+    "source": "got-censored.com",
+    "url": "https://www.got-censored.com/14"
+  },
+  "episode": 4,
+  "filters": [],
+  "parent_series_id": "game of thrones",
+  "platforms": {
+    "clean_edition": {
+      "url": "https://www.got-censored.com/14"
+    },
+    "stremio": {
+      "id": "tt0944947:2:4",
+      "url": "https://www.got-censored.com/14"
+    }
+  },
+  "season": 2,
+  "title": "Game of Thrones - S2E4: Garden of Bones",
+  "type": "episode"
+}

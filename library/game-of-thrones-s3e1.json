@@ -1,0 +1,23 @@
+{
+  "clean_edition": {
+    "credit": "تنقيح أسامة السواف",
+    "credit_en": "Edited by Osama Sawaf",
+    "source": "got-censored.com",
+    "url": "https://www.got-censored.com/21"
+  },
+  "episode": 1,
+  "filters": [],
+  "parent_series_id": "game of thrones",
+  "platforms": {
+    "clean_edition": {
+      "url": "https://www.got-censored.com/21"
+    },
+    "stremio": {
+      "id": "tt0944947:3:1",
+      "url": "https://www.got-censored.com/21"
+    }
+  },
+  "season": 3,
+  "title": "Game of Thrones - S3E1: Valar Dohaeris",
+  "type": "episode"
+}

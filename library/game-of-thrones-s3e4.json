@@ -1,0 +1,23 @@
+{
+  "clean_edition": {
+    "credit": "تنقيح أسامة السواف",
+    "credit_en": "Edited by Osama Sawaf",
+    "source": "got-censored.com",
+    "url": "https://www.got-censored.com/24"
+  },
+  "episode": 4,
+  "filters": [],
+  "parent_series_id": "game of thrones",
+  "platforms": {
+    "clean_edition": {
+      "url": "https://www.got-censored.com/24"
+    },
+    "stremio": {
+      "id": "tt0944947:3:4",
+      "url": "https://www.got-censored.com/24"
+    }
+  },
+  "season": 3,
+  "title": "Game of Thrones - S3E4: And Now His Watch Is Ended",
+  "type": "episode"
+}

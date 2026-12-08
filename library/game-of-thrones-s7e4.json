@@ -1,0 +1,23 @@
+{
+  "clean_edition": {
+    "credit": "تنقيح أسامة السواف",
+    "credit_en": "Edited by Osama Sawaf",
+    "source": "got-censored.com",
+    "url": "https://www.got-censored.com/64"
+  },
+  "episode": 4,
+  "filters": [],
+  "parent_series_id": "game of thrones",
+  "platforms": {
+    "clean_edition": {
+      "url": "https://www.got-censored.com/64"
+    },
+    "stremio": {
+      "id": "tt0944947:7:4",
+      "url": "https://www.got-censored.com/64"
+    }
+  },
+  "season": 7,
+  "title": "Game of Thrones - S7E4: The Spoils of War",
+  "type": "episode"
+}

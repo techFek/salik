@@ -1,0 +1,23 @@
+{
+  "clean_edition": {
+    "credit": "تنقيح أسامة السواف",
+    "credit_en": "Edited by Osama Sawaf",
+    "source": "got-censored.com",
+    "url": "https://www.got-censored.com/55"
+  },
+  "episode": 5,
+  "filters": [],
+  "parent_series_id": "game of thrones",
+  "platforms": {
+    "clean_edition": {
+      "url": "https://www.got-censored.com/55"
+    },
+    "stremio": {
+      "id": "tt0944947:6:5",
+      "url": "https://www.got-censored.com/55"
+    }
+  },
+  "season": 6,
+  "title": "Game of Thrones - S6E5: The Door",
+  "type": "episode"
+}

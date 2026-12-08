@@ -1,0 +1,23 @@
+{
+  "clean_edition": {
+    "credit": "تنقيح أسامة السواف",
+    "credit_en": "Edited by Osama Sawaf",
+    "source": "got-censored.com",
+    "url": "https://www.got-censored.com/40"
+  },
+  "episode": 10,
+  "filters": [],
+  "parent_series_id": "game of thrones",
+  "platforms": {
+    "clean_edition": {
+      "url": "https://www.got-censored.com/40"
+    },
+    "stremio": {
+      "id": "tt0944947:4:10",
+      "url": "https://www.got-censored.com/40"
+    }
+  },
+  "season": 4,
+  "title": "Game of Thrones - S4E10: The Children",
+  "type": "episode"
+}

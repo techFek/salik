@@ -1,0 +1,23 @@
+{
+  "clean_edition": {
+    "credit": "تنقيح أسامة السواف",
+    "credit_en": "Edited by Osama Sawaf",
+    "source": "got-censored.com",
+    "url": "https://www.got-censored.com/72"
+  },
+  "episode": 4,
+  "filters": [],
+  "parent_series_id": "game of thrones",
+  "platforms": {
+    "clean_edition": {
+      "url": "https://www.got-censored.com/72"
+    },
+    "stremio": {
+      "id": "tt0944947:8:4",
+      "url": "https://www.got-censored.com/72"
+    }
+  },
+  "season": 8,
+  "title": "Game of Thrones - S8E4: The Last of the Starks",
+  "type": "episode"
+}

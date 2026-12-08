@@ -1,0 +1,23 @@
+{
+  "clean_edition": {
+    "credit": "تنقيح أسامة السواف",
+    "credit_en": "Edited by Osama Sawaf",
+    "source": "got-censored.com",
+    "url": "https://www.got-censored.com/08"
+  },
+  "episode": 8,
+  "filters": [],
+  "parent_series_id": "game of thrones",
+  "platforms": {
+    "clean_edition": {
+      "url": "https://www.got-censored.com/08"
+    },
+    "stremio": {
+      "id": "tt0944947:1:8",
+      "url": "https://www.got-censored.com/08"
+    }
+  },
+  "season": 1,
+  "title": "Game of Thrones - S1E8: The Pointy End",
+  "type": "episode"
+}

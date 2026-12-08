@@ -1,0 +1,23 @@
+{
+  "clean_edition": {
+    "credit": "تنقيح أسامة السواف",
+    "credit_en": "Edited by Osama Sawaf",
+    "source": "got-censored.com",
+    "url": "https://www.got-censored.com/02"
+  },
+  "episode": 2,
+  "filters": [],
+  "parent_series_id": "game of thrones",
+  "platforms": {
+    "clean_edition": {
+      "url": "https://www.got-censored.com/02"
+    },
+    "stremio": {
+      "id": "tt0944947:1:2",
+      "url": "https://www.got-censored.com/02"
+    }
+  },
+  "season": 1,
+  "title": "Game of Thrones - S1E2: The Kingsroad",
+  "type": "episode"
+}

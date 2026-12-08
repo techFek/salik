@@ -166,7 +166,10 @@ const STR = {
   compForgot: ["سيسألك سالك من جديد عند التشغيل القادم.", "Salik will ask again next time."],
   community: ["توقيتات المجتمع غير المراجعة", "Unreviewed community timings"],
   communityHint: ["مشاهد مستوردة من مشاريع أخرى (MovieContentFilter وVideoSkip) لم يراجعها أحد بعد؛ قد تكون غير دقيقة.", "Scenes imported from other projects (MovieContentFilter, VideoSkip) that nobody has reviewed yet; they may be inaccurate."],
-  credits: ["عن سالك: مصادر البيانات", "About Salik: data sources"]
+  credits: ["عن سالك: مصادر البيانات", "About Salik: data sources"],
+  cleanEdition: ["نسخة منقحة بالكامل", "Fully Edited Version"],
+  cleanEditionHint: ["هذا العمل منقح بالكامل من المصدر ({credit}) — جميع المشاهد غير اللائقة محذوفة مسبقًا ولا يحتاج إلى توقيتات فلترة إضافية.", "This title is fully pre-edited ({credit}) — inappropriate scenes are already removed so no extra filter timings are needed."],
+  openCleanSource: ["افتح موقع التنقيح داخل سالك", "Open edited source in Salik"]
 };
 const T = (k, vars) => {
   let s = (STR[k] || [k, k])[EN ? 1 : 0];
@@ -189,7 +192,12 @@ const PLATFORMS = {
   dailymotion: { name: "Dailymotion", ar: "ديلي موشن", home: "https://www.dailymotion.com/", color: "#0D0D0D" },
   tod: { name: "Tod", ar: "تود", home: "https://www.tod.tv/", color: "#8A1538" },
   beinconnect: { name: "beIN Connect", ar: "beIN Connect", home: "https://connect.bein.com/", color: "#5B2C83" },
+  clean_edition: { name: "Clean Edition", ar: "نسخة منقحة", home: "", color: "#159A68", hiddenInHub: true },
   stremio: { name: "Stremio", ar: "ستريميو", home: "https://web.stremio.com/", color: "#7A4D9C" },
+};
+const cleanCredit = (item) => {
+  const c = item && item.clean_edition;
+  return c ? (EN ? (c.credit_en || c.credit || "") : (c.credit || c.credit_en || "")) : "";
 };
 const stremioOrigin = () => (S.app && S.app.stremioOrigin) || "";
 const platformHome = (p) => (p === "stremio" && stremioOrigin() ? stremioOrigin() + "/" : PLATFORMS[p].home);
@@ -305,13 +313,15 @@ function timelineHTML(item, disabled) {
 }
 
 function cardHTML(item, fid, recent) {
-  const plats = platformsOf(item).map(pMark).slice(0, 2).join(", ");
+  const credit = cleanCredit(item);
+  const plats = credit || platformsOf(item).map(pMark).slice(0, 2).join(", ");
   const sub = [item.year, plats].filter(Boolean).join(" · ");
   const img = item.poster_url
     ? `<img class="poster" loading="lazy" src="${esc(posterSrc(item.poster_url, "w342"))}" alt="" data-title="${esc(item.title)}">`
     : `<div class="poster poster-fallback">${esc(item.title)}</div>`;
+  const badge = credit ? `<span class="pc-badge"><bdi>${esc(credit)}</bdi></span>` : "";
   return `<button class="poster-card" data-nav data-fid="${esc(fid || "c-" + item.key)}" data-open="${esc(item.key)}"${recent ? ` data-recent="${esc(item.key)}"` : ""}>
-    ${img}<div class="pc-title"><bdi>${esc(item.title)}</bdi></div><div class="pc-sub"><bdi>${esc(sub)}</bdi></div></button>`;
+    <div class="poster-wrap">${img}${badge}</div><div class="pc-title"><bdi>${esc(item.title)}</bdi></div><div class="pc-sub"><bdi>${esc(sub)}</bdi></div></button>`;
 }
 
 function rowHTML(id, title, items, hint, recent) {
@@ -342,7 +352,7 @@ async function renderHome() {
 
   const counts = {};
   for (const t of S.titles) for (const p of platformsOf(t)) counts[p] = (counts[p] || 0) + 1;
-  const plats = Object.keys(PLATFORMS).sort((a, b) => (counts[b] || 0) - (counts[a] || 0));
+  const plats = Object.keys(PLATFORMS).filter((p) => !PLATFORMS[p].hiddenInHub).sort((a, b) => (counts[b] || 0) - (counts[a] || 0));
 
   const genreCount = {};
   for (const t of S.titles) for (const g of genresOf(t)) genreCount[g] = (genreCount[g] || 0) + 1;
@@ -479,12 +489,26 @@ async function renderDetails(key) {
     ? `<div class="panel"><h3>${T("episodes")}</h3><p class="hint">${T("episodesHint")}</p>
         ${seasons.length > 1 ? `<div class="season-tabs">${seasons.map((s) => `<button class="chip ${s === curSeason ? "on" : ""}" data-nav data-fid="s-${s}" data-season="${s}">${T("season", { s: fmt(s) })}</button>`).join("")}</div>` : ""}
         ${eps.filter((e) => (e.season || 1) === curSeason).map((e) => `<button class="ep" data-nav data-fid="e-${esc(e.key)}" data-watch="${esc(e.key)}">
-          <b>${fmt(e.episode || "")}</b><span><bdi>${esc(e.title)}</bdi></span><em><bdi>${esc(visiblePlatforms([e.platforms]).map(pMark).join(", "))}</bdi></em></button>`).join("") || `<p class="hint">${T("noEpisodes")}</p>`}
+          <b>${fmt(e.episode ?? "")}</b><span><bdi>${esc(e.title)}</bdi></span><em><bdi>${esc(cleanCredit(e) || visiblePlatforms([e.platforms]).map(pMark).join(", "))}</bdi></em></button>`).join("") || `<p class="hint">${T("noEpisodes")}</p>`}
       </div>`
     : `<div class="panel"><h3>${T("watchOn")}</h3><p class="hint">${T("watchOnHint")}</p>
         <div class="watch-list">${plats.map((p, i) => `<button class="watch-btn" data-nav data-fid="w-${p}" data-watch="${esc(item.key)}" data-platform="${p}">
-          <span><bdi>${esc(pName(p))}</bdi></span><small>${i === 0 ? T("watchFiltered") : ""}</small></button>`).join("") || `<p class="hint">${T("noLink")}</p>`}
+          <span><bdi>${esc(p === "clean_edition" && cleanCredit(item) ? cleanCredit(item) : pName(p))}</bdi></span><small>${i === 0 ? T("watchFiltered") : ""}</small></button>`).join("") || `<p class="hint">${T("noLink")}</p>`}
           ${localBtn(item.key, "w-local")}</div></div>`;
+
+  const credit = cleanCredit(item);
+  const cleanCheckSvg = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>`;
+  const cleanBadgeHTML = credit ? `<div class="clean-badge">${cleanCheckSvg}<span>${T("cleanEdition")} · <bdi>${esc(credit)}</bdi></span></div>` : "";
+  const filterPanel = credit && !total
+    ? `<div class="panel"><h3>${T("filteringHere")}</h3>
+        <div class="clean-box">
+          <div class="clean-box-head">${cleanCheckSvg}<strong>${T("cleanEdition")}</strong></div>
+          <p class="clean-box-credit"><bdi>${esc(credit)}</bdi></p>
+          <p class="hint">${esc(T("cleanEditionHint", { credit }))}</p>
+          ${item.clean_edition?.url ? `<button class="watch-btn" data-nav data-fid="w-clean-src" data-watch="${esc(item.key)}" data-platform="clean_edition"><span>${T("openCleanSource")}</span><small><bdi>${esc(item.clean_edition.source || "")}</bdi></small></button>` : ""}
+        </div>
+      </div>`
+    : `<div class="panel"><h3>${T("filteringHere")}</h3><p class="hint">${total ? T("scenesHere", { n: fmt(total) }) : T("noTimings")}</p>${groupRows}</div>`;
 
   $view.innerHTML = `<div class="details">
     <section class="hero">
@@ -492,6 +516,7 @@ async function renderDetails(key) {
       <div class="hero-body">
         <h1 class="hero-title"><bdi>${esc(item.title)}</bdi></h1>
         <div class="hero-meta">${[item.year, item.pg, T(isSeries ? "seriesWord" : "movieWord"), genresOf(item).join("، ")].filter(Boolean).map((m) => `<span><bdi>${esc(m)}</bdi></span>`).join("")}</div>
+        ${cleanBadgeHTML}
         <p class="hero-desc" style="-webkit-line-clamp:4">${esc(item.description || "")}</p>
         ${isSeries ? "" : timelineHTML(item, disabled)}
       </div>
@@ -499,7 +524,7 @@ async function renderDetails(key) {
     </section>
     <div class="page d-grid">
       ${watchPanel}
-      <div class="panel"><h3>${T("filteringHere")}</h3><p class="hint">${total ? T("scenesHere", { n: fmt(total) }) : T("noTimings")}</p>${groupRows}</div>
+      ${filterPanel}
     </div></div>`;
 }
 

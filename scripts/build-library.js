@@ -12,14 +12,15 @@ const dir = path.join(__dirname, "..", "library");
 const outFile = path.join(__dirname, "..", "library.json");
 
 function hasFilters(item) { return !!item && Array.isArray(item.filters) && item.filters.length > 0; }
+function isCleanEdition(item) { return !!(item && item.clean_edition && item.clean_edition.url); }
 
 function build(all) {
     const seriesWithFilters = new Set();
-    for (const item of Object.values(all)) if (item && item.parent_series_id && hasFilters(item)) seriesWithFilters.add(item.parent_series_id);
+    for (const item of Object.values(all)) if (item && item.parent_series_id && (hasFilters(item) || isCleanEdition(item))) seriesWithFilters.add(item.parent_series_id);
     const out = {};
     const skipped = [];
     for (const [key, item] of Object.entries(all)) {
-        const keep = item && item.type === "series" ? seriesWithFilters.has(key) : hasFilters(item);
+        const keep = item && item.type === "series" ? (seriesWithFilters.has(key) || isCleanEdition(item)) : (hasFilters(item) || isCleanEdition(item));
         if (keep) out[key] = item; else skipped.push(key);
     }
     return { out, skipped };

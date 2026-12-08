@@ -1,0 +1,23 @@
+{
+  "clean_edition": {
+    "credit": "تنقيح أسامة السواف",
+    "credit_en": "Edited by Osama Sawaf",
+    "source": "got-censored.com",
+    "url": "https://www.got-censored.com/20"
+  },
+  "episode": 10,
+  "filters": [],
+  "parent_series_id": "game of thrones",
+  "platforms": {
+    "clean_edition": {
+      "url": "https://www.got-censored.com/20"
+    },
+    "stremio": {
+      "id": "tt0944947:2:10",
+      "url": "https://www.got-censored.com/20"
+    }
+  },
+  "season": 2,
+  "title": "Game of Thrones - S2E10: Valar Morghulis",
+  "type": "episode"
+}
