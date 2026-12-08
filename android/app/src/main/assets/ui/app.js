@@ -3,7 +3,7 @@ import {
   getFilterSettings, setGroupEnabled, setSubcategoryEnabled,
   getSubtitleCensorEnabled, setSubtitleCensorEnabled, getYtAutoMuteEnabled, setYtAutoMuteEnabled,
   getYtSkip, setYtSkipOption, YT_SKIP_OPTIONS,
-  getDisabledFiltersStore, getUrlForPlatform,
+  getDisabledFiltersStore, getUrlForPlatform, setCommunityUnverified,
   SEVERITY_META, getSeverityLevel
 } from "./ext-app/services.js";
 import { LANG, t as extT, localizeLibrary } from "./ext-app/i18n.js";
@@ -160,7 +160,10 @@ const STR = {
   compGranted: ["✅ ممنوحة", "✅ Granted"],
   compMissing: ["❌ غير ممنوحة: اضغط لفتح الإعداد", "❌ Not granted: press to open the setting"],
   compForget: ["نسيان الأعمال المختارة", "Forget picked titles"],
-  compForgot: ["سيسألك سالك من جديد عند التشغيل القادم.", "Salik will ask again next time."]
+  compForgot: ["سيسألك سالك من جديد عند التشغيل القادم.", "Salik will ask again next time."],
+  community: ["توقيتات المجتمع غير المراجعة", "Unreviewed community timings"],
+  communityHint: ["مشاهد مستوردة من مشاريع أخرى (MovieContentFilter وVideoSkip) لم يراجعها أحد بعد؛ قد تكون غير دقيقة.", "Scenes imported from other projects (MovieContentFilter, VideoSkip) that nobody has reviewed yet; they may be inaccurate."],
+  credits: ["عن سالك: مصادر البيانات", "About Salik: data sources"]
 };
 const T = (k, vars) => {
   let s = (STR[k] || [k, k])[EN ? 1 : 0];
@@ -524,6 +527,9 @@ async function renderSettings() {
         <button class="group-row ${S.ytAutoMute ? "on" : ""}" data-nav data-fid="yt-mute" data-yt-mute>
           <span class="gr-main"><span class="gr-name">${T("ytMute")}</span><br><span class="gr-sub">${T("ytMuteHint")}</span></span>
           <i class="toggle ${S.ytAutoMute ? "on" : ""}"></i></button>
+        <button class="group-row ${S.settings?.communityUnverified ? "on" : ""}" data-nav data-fid="community" data-community>
+          <span class="gr-main"><span class="gr-name">${T("community")}</span><br><span class="gr-sub">${T("communityHint")}</span></span>
+          <i class="toggle ${S.settings?.communityUnverified ? "on" : ""}"></i></button>
         <p class="hint" style="margin-top:14px">${T("ytSkip")}: ${T("ytSkipHint")}</p>
         ${YT_SKIP_OPTIONS.map((o) => { const on = S.ytSkip && S.ytSkip[o.key] !== false; return `<button class="group-row ${on ? "on" : ""}" data-nav data-fid="ytskip-${o.key}" data-yt-skip="${o.key}">
           <span class="gr-main"><span class="gr-name">⏭️ ${esc(EN ? o.labelEn : o.label)}</span></span>
@@ -558,6 +564,9 @@ async function renderSettings() {
           <button class="group-row" data-nav data-fid="comp-overlay" data-companion-overlay>
             <span class="gr-main"><span class="gr-name">${T("compOverlay")}</span><br><span class="gr-sub">${a.companionOverlay ? T("compGranted") : T("compMissing")}</span></span></button>
           <button class="group-row" data-nav data-fid="comp-forget" data-companion-forget><span class="gr-main"><span class="gr-name">${T("compForget")}</span></span></button>
+        </div>
+        <div class="panel" style="margin-top:20px"><h3>${T("credits")}</h3>
+          ${(globalThis.SalikCredits ? globalThis.SalikCredits.collectCredits(S.byKey) : []).map((c) => `<p class="hint"><b dir="ltr">${esc(c.source)}</b> · ${esc(c.use)}${c.titles ? ` (${c.titles})` : ""}${c.license ? `<br><span dir="ltr">${esc(c.license)}</span>` : ""}</p>`).join("")}
         </div>
         <div class="panel" style="margin-top:20px"><h3>${T("platforms")}</h3><p class="hint">${T("loginHint")}</p>
           <div class="link-list">${Object.keys(PLATFORMS).map((p) => `<button class="link-row" style="--pc:${PLATFORMS[p].color}" data-nav data-fid="lp-${p}" data-platform-home="${p}"><b><bdi>${pMark(p)}</bdi></b><span>${T("openSignIn")}</span></button>`).join("")}</div>
@@ -854,6 +863,12 @@ document.addEventListener("click", async (e) => {
   }
   if (d.removeRecent) { removeRecent(d.removeRecent); return; }
   if (d.closeBtn !== undefined) { closeModal(); return; }
+  if (d.community !== undefined) {
+    const on = !S.settings?.communityUnverified;
+    setCommunityUnverified(on);
+    globalThis.SalikFilterCore.withCommunityFlag(S.settings, on);
+    rerender(el.dataset.fid); return;
+  }
   if (d.subtitleCensor !== undefined) { S.subtitleCensor = !S.subtitleCensor; setSubtitleCensorEnabled(S.subtitleCensor); rerender(el.dataset.fid); return; }
   if (d.expandTitle) { const c = current(); c.openGroup = c.openGroup === d.expandTitle ? "" : d.expandTitle; rerender(el.dataset.fid); return; }
   if (d.filter) {
