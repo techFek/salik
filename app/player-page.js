@@ -9,5 +9,5 @@ import { mountLocalPlayer } from "./local-player.js";
     document.documentElement.dir = LANG === "en" ? "ltr" : "rtl";
     const [library, settings, disabledStore] = await Promise.all([S.fetchLibrary(), S.getFilterSettings(), S.getDisabledFiltersStore()]);
     localizeLibrary(library);
-    mountLocalPlayer(document.getElementById("root"), { library, settings, disabledStore, lang: LANG });
+    mountLocalPlayer(document.getElementById("root"), { library, settings, disabledStore, lang: LANG, preselect: new URLSearchParams(location.search).get("key") });
 })();

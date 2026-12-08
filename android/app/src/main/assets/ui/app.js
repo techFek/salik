@@ -146,6 +146,7 @@ const STR = {
   loadFailHint: ["تأكد من الاتصال بالإنترنت ثم أعد المحاولة.", "Check your internet connection and try again."],
   retry: ["إعادة المحاولة", "Try again"],
   localFile: ["ملف من جهازك", "File on device"],
+  watchLocal: ["📁 شاهده من ملف على جهازك", "📁 Watch it from a file on this device"],
   compTitle: ["سالك: ماذا تشاهد على {p}؟", "Salik: what are you watching on {p}?"],
   compTitleAny: ["سالك: ماذا تشاهد الآن؟", "Salik: what are you watching now?"],
   compHint: ["اختر العمل مرة واحدة، وسيتذكره سالك ويطبّق عليه إعداداتك تلقائيًا ثم يعيدك إلى التطبيق.", "Pick the title once; Salik remembers it, applies your settings and takes you back to the app."],
@@ -480,7 +481,8 @@ async function renderDetails(key) {
       </div>`
     : `<div class="panel"><h3>${T("watchOn")}</h3><p class="hint">${T("watchOnHint")}</p>
         <div class="watch-list">${plats.map((p, i) => `<button class="watch-btn" data-nav data-fid="w-${p}" data-watch="${esc(item.key)}" data-platform="${p}">
-          <span><bdi>${esc(pName(p))}</bdi></span><small>${i === 0 ? T("watchFiltered") : ""}</small></button>`).join("") || `<p class="hint">${T("noLink")}</p>`}</div></div>`;
+          <span><bdi>${esc(pName(p))}</bdi></span><small>${i === 0 ? T("watchFiltered") : ""}</small></button>`).join("") || `<p class="hint">${T("noLink")}</p>`}
+          ${localBtn(item.key, "w-local")}</div></div>`;
 
   $view.innerHTML = `<div class="details">
     <section class="hero">
@@ -661,6 +663,7 @@ async function renderLocalPlayer() {
   S.stopPlayer = mountLocalPlayer(document.getElementById("lp-root"), {
     library: S.byKey, settings: S.settings, disabledStore, lang: EN ? "en" : "ar",
     canPickFiles: S.app?.canPickFiles !== false,
+    preselect: current().key || null,
     onExit: () => window.salikBack()
   });
 }
@@ -764,9 +767,16 @@ function watch(key, platform) {
   if (!item) return;
   const plats = visiblePlatforms([item.platforms]);
   if (platform || plats.length === 1) { startWatch(item, platform || plats[0]); return; }
-  if (!plats.length) { toast(T("noPlatform")); return; }
-  openModal(`<h3><bdi>${esc(item.title)}</bdi></h3><p>${T("pickPlatform")}</p>
-    <div class="watch-list">${plats.map((p) => `<button class="watch-btn" data-nav data-fid="m-${p}" data-watch="${esc(key)}" data-platform="${p}"><span><bdi>${esc(pName(p))}</bdi></span></button>`).join("")}</div>`);
+  openModal(`<h3><bdi>${esc(item.title)}</bdi></h3><p>${plats.length ? T("pickPlatform") : T("noPlatform")}</p>
+    <div class="watch-list">${plats.map((p) => `<button class="watch-btn" data-nav data-fid="m-${p}" data-watch="${esc(key)}" data-platform="${p}"><span><bdi>${esc(pName(p))}</bdi></span></button>`).join("")}
+      ${localBtn(key, "m-local")}</div>`);
+}
+
+/* "Watch it from a file on this device": the local player with this title's timings already picked. */
+function localBtn(key, fid) {
+  const it = S.byKey[key];
+  if (!it || !Array.isArray(it.filters) || !it.filters.length) return "";
+  return `<button class="watch-btn" data-nav data-fid="${fid}" data-local-player="${esc(key)}"><span>${T("watchLocal")}</span></button>`;
 }
 
 function deviceLine() {
@@ -826,7 +836,7 @@ document.addEventListener("click", async (e) => {
   }
   if (d.watch) { closeModal(); watch(d.watch, d.platform); return; }
   if (d.platformHome) { native.openUrl(platformHome(d.platformHome), d.platformHome); return; }
-  if (d.localPlayer !== undefined) { go({ name: "player" }); return; }
+  if (d.localPlayer !== undefined) { closeModal(); go({ name: "player", key: d.localPlayer || null }); return; }
   if (d.companionPick) { companionPick(d.companionPick); return; }
   if (d.companionNone !== undefined) { companionPick(null); return; }
   if (d.companionToggle !== undefined) { const on = !S.app?.companionEnabled; native.setCompanionEnabled(on); S.app = { ...(S.app || {}), companionEnabled: on }; rerender(el.dataset.fid); return; }

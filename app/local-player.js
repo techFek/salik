@@ -1,3 +1,5 @@
+import { parseTimingsFile } from "./timings-file.js";
+
 /*
  * Salik local player: plays a video file from the device (or a direct video link) with a library
  * title's filters: skip, mute, and a full blur for blurred scenes. Shared by the extension page
@@ -32,8 +34,32 @@ const STR = {
     cantPlay: ["المتصفح لا يستطيع تشغيل هذا الملف (غالبًا صيغة الصوت أو الفيديو). جرّب نسخة MP4 (H.264 / AAC).",
         "This browser can't play this file (usually its audio or video codec). Try an MP4 (H.264 / AAC) version."],
     noPicker: ["هذا الجهاز لا يفتح منتقي الملفات؛ ثبّت مدير ملفات أو استخدم رابطًا مباشرًا.", "This device has no file picker; install a file manager or use a direct link."],
-    noFilters: ["لا مشاهد تُفلتر لهذا العمل بإعداداتك الحالية.", "Nothing is filtered for this title with your current settings."]
+    noFilters: ["لا مشاهد تُفلتر لهذا العمل بإعداداتك الحالية.", "Nothing is filtered for this title with your current settings."],
+    orTimings: ["أو ملف توقيتات عندك", "or a timings file you have"],
+    timingsFile: ["ملف توقيتات (json / skp / mcf)", "Timings file (json / skp / mcf)"],
+    fromFile: ["من ملفك", "From your file"],
+    badEmpty: ["الملف مفيهوش مشاهد.", "The file has no scenes."],
+    badMany: ["الملف فيه أكتر من عمل؛ صدّر عمل واحد بس.", "The file has more than one title; export just one."],
+    badFormat: ["صيغة الملف مش مفهومة. المدعوم: JSON سالك، ‎.skp (VideoSkip)، ‎.mcf (MovieContentFilter).", "Unknown file format. Supported: Salik JSON, .skp (VideoSkip), .mcf (MovieContentFilter)."],
+    release: ["صيغة نسختك", "Your copy's format"],
+    madeOn: ["التوقيتات معمولة على", "Timings made on"],
+    auto: ["تلقائي", "Auto"],
+    autoIs: ["تلقائي: {r}", "Auto: {r}"],
+    asTimings: ["زي التوقيتات", "Same as the timings"],
+    otherCut: ["مدة الفيديو مختلفة عن النسخة اللي اتعملت عليها التوقيتات بـ {d} ث. لو الفلاتر مش مظبوطة، غيّر صيغة نسختك أو اضبط التوقيت.",
+        "This video's length differs from the timed copy by {d} s. If filters are off, change your copy's format or nudge the timing."],
+    whatHappened: ["⏭ اللي حصل في المشهد اللي اتعدّى:", "⏭ What happened in the skipped scene:"]
 };
+
+const RELEASE_HINT = /\b(blu-?ray|bdrip|brrip|bdremux|remux|web-?dl|webrip|dvd(?:rip)?|ntsc)\b/i;
+/* Format named in a file name ("Film.2019.1080p.BluRay.mkv"), or null when the name doesn't say. */
+export function releaseFromName(name, Core) {
+    const n = String(name || "");
+    if (!Core || !Core.normalizeRelease) return null;
+    if (/\bpal\b/i.test(n)) return "dvd_pal";
+    const m = n.match(RELEASE_HINT);
+    return m ? Core.normalizeRelease(m[1]) : null;
+}
 
 const LEAD_S = 0.3;
 const MUTE_LEAD_S = 0.1;
@@ -96,7 +122,12 @@ export function mountLocalPlayer(root, opts) {
         return s;
     };
     const titles = playableTitles(o.library);
-    const state = { file: null, url: "", subFile: null, chosen: null, q: "", guessed: null };
+    const state = { file: null, url: "", subFile: null, chosen: null, q: "", guessed: null, fileTitle: null, release: "", timingsRelease: "" };
+    if (o.preselect) state.chosen = titles.find((t) => t.key === o.preselect) || null;
+    const REL = Core.RELEASES || null;
+    const relName = (k) => (REL && REL[k] ? REL[k][EN ? "en" : "ar"] : k);
+    const relOptions = (sel, first) => `<option value="">${esc(first)}</option>` +
+        (REL ? Object.keys(REL).map((k) => `<option value="${k}" ${k === sel ? "selected" : ""}>${esc(relName(k))}</option>`).join("") : "");
     let video = null, raf = 0, objectUrl = "", subUrl = "", destroyed = false;
 
     root.classList.add("salik-lp");
@@ -120,6 +151,15 @@ export function mountLocalPlayer(root, opts) {
             <h2>${T("pick")}</h2>
             <input class="lp-input" id="lp-q" type="search" data-nav data-fid="lp-q" placeholder="${T("search")}" value="${esc(state.q)}" autocomplete="off">
             <div class="lp-list" id="lp-list"></div>
+            <div class="lp-row">
+              <span>${T("orTimings")}:</span>
+              <label class="lp-btn" tabindex="0" data-nav data-fid="lp-tfile">📄 ${T("timingsFile")}<input type="file" id="lp-tfile" accept=".json,.skp,.mcf,.vtt,.txt,application/json" hidden></label>
+              <span class="lp-name" id="lp-tfile-name"></span>
+            </div>
+            ${REL ? `<div class="lp-row">
+              <label class="lp-field">${T("release")}<select class="lp-input" id="lp-rel" data-nav data-fid="lp-rel">${relOptions(state.release, T("auto"))}</select></label>
+              <label class="lp-field">${T("madeOn")}<select class="lp-input" id="lp-trel" data-nav data-fid="lp-trel">${relOptions(state.timingsRelease, T("auto"))}</select></label>
+            </div>` : ""}
             <button class="lp-btn lp-primary lp-play" id="lp-play" data-nav data-fid="lp-play">▶ ${T("play")}</button>
             ${o.onExit ? `<button class="lp-btn" id="lp-exit" data-nav data-fid="lp-exit">${T("back")}</button>` : ""}
           </div>`;
@@ -128,8 +168,9 @@ export function mountLocalPlayer(root, opts) {
             const q = norm(state.q);
             let rows = titles.filter((t) => !q || t.n.includes(q));
             if (state.guessed && !q) rows = [state.guessed, ...rows.filter((t) => t !== state.guessed)];
+            if (state.fileTitle) rows = [state.fileTitle, ...rows];
             list.innerHTML = rows.slice(0, 60).map((t) => `<button class="lp-item ${state.chosen === t ? "on" : ""}" data-nav data-fid="lp-t-${esc(t.key)}" data-key="${esc(t.key)}">
-                <span>${esc(t.label)}</span>${t === state.guessed ? `<small>${T("guessed")}</small>` : ""}</button>`).join("");
+                <span>${esc(t.label)}</span>${t === state.fileTitle ? `<small>📄 ${T("fromFile")}</small>` : t === state.guessed ? `<small>${T("guessed")}</small>` : ""}</button>`).join("");
         };
         drawList();
         root.querySelector("#lp-file").addEventListener("change", (e) => {
@@ -152,11 +193,27 @@ export function mountLocalPlayer(root, opts) {
             const g = guessTitle(name, titles);
             if (g) { state.guessed = g; if (!state.chosen) state.chosen = g; drawList(); }
         });
+        root.querySelector("#lp-tfile").addEventListener("change", async (e) => {
+            const f = e.target.files[0];
+            if (!f) return;
+            const r = parseTimingsFile(f.name, await f.text());
+            if (r.error) { toast(T(r.error === "many" ? "badMany" : r.error === "empty" ? "badEmpty" : "badFormat")); return; }
+            const label = r.item.title || f.name;
+            state.fileTitle = { key: "__file__", item: r.item, label, n: "" };
+            state.chosen = state.fileTitle;
+            root.querySelector("#lp-tfile-name").textContent = `${f.name} · ${T("scenes", { n: r.item.filters.length })}`;
+            drawList();
+        });
+        root.querySelector("#lp-tfile").addEventListener("click", (e) => {
+            if (o.canPickFiles === false) { e.preventDefault(); toast(T("noPicker")); }
+        });
+        root.querySelector("#lp-rel")?.addEventListener("change", (e) => { state.release = e.target.value; });
+        root.querySelector("#lp-trel")?.addEventListener("change", (e) => { state.timingsRelease = e.target.value; });
         root.querySelector("#lp-q").addEventListener("input", (e) => { state.q = e.target.value; drawList(); });
         list.addEventListener("click", (e) => {
             const b = e.target.closest("[data-key]");
             if (!b) return;
-            state.chosen = titles.find((t) => t.key === b.dataset.key) || null;
+            state.chosen = (state.fileTitle && b.dataset.key === state.fileTitle.key ? state.fileTitle : titles.find((t) => t.key === b.dataset.key)) || null;
             drawList();
             root.querySelector("#lp-play").focus();
         });
@@ -173,25 +230,56 @@ export function mountLocalPlayer(root, opts) {
 
     async function renderPlayer() {
         const t = state.chosen;
-        const disabled = (o.disabledStore || {})[t.key] || {};
+        const disabled = t === state.fileTitle ? {} : (o.disabledStore || {})[t.key] || {};
         const filters = (t.item.filters || []).filter((f) => !disabled[f.id] && Core.timing(f) && Core.shouldFilter(f, o.settings || null));
         let offset = Number(t.item.platforms?.stremio?.offset_seconds) || 0;
         const src = state.file ? (objectUrl = URL.createObjectURL(state.file)) : state.url;
+        // release format: timing seconds = video seconds × scale + offset
+        const sync = t.item.sync || {};
+        const timingsRel = state.timingsRelease || (REL && Core.normalizeRelease ? Core.normalizeRelease(sync.release) : "webdl");
+        const runtime = Number(sync.runtimeSec) || 0;
+        const fileName = state.file ? state.file.name : decodeURIComponent(state.url.split(/[?#]/)[0].split("/").pop() || "");
+        let viewerRel = state.release || releaseFromName(fileName, Core) || timingsRel;
+        let autoRel = !state.release;
+        let scale = 1;
+        const applyRelease = () => {
+            scale = REL && Core.releaseScale ? Core.releaseScale(timingsRel, viewerRel) : 1;
+            const sel = root.querySelector("#lp-prel");
+            if (sel) sel.innerHTML = relOptions(autoRel ? "" : viewerRel, autoRel ? T("autoIs", { r: relName(viewerRel) }) : T("auto"));
+        };
 
         root.innerHTML = `
           <div class="lp-stage">
             <video id="lp-video" controls autoplay playsinline src="${esc(src)}"></video>
             <div class="lp-cover" id="lp-cover" hidden><b>${T("hidden")}</b><span id="lp-cover-desc"></span></div>
             <div class="lp-badge" id="lp-badge" hidden></div>
+            <div class="lp-summary" id="lp-summary" hidden></div>
             <div class="lp-bar">
               <button class="lp-btn" id="lp-back" data-nav data-fid="lp-back">← ${T("back")}</button>
               <span class="lp-title">${esc(t.label)} · ${filters.length ? T("scenes", { n: filters.length }) : T("noFilters")}</span>
+              ${REL ? `<label class="lp-timing">${T("release")}<select class="lp-input lp-small" id="lp-prel" data-nav data-fid="lp-prel"></select></label>` : ""}
               <span class="lp-timing">${T("timing")}: <b id="lp-off">${offset.toFixed(1)}</b>
                 <button class="lp-btn" id="lp-earlier" data-nav data-fid="lp-earlier">${T("earlier")}</button>
                 <button class="lp-btn" id="lp-later" data-nav data-fid="lp-later">${T("later")}</button></span>
             </div>
           </div>`;
         video = root.querySelector("#lp-video");
+        applyRelease();
+        root.querySelector("#lp-prel")?.addEventListener("change", (e) => {
+            autoRel = !e.target.value;
+            viewerRel = e.target.value || releaseFromName(fileName, Core) || timingsRel;
+            applyRelease();
+        });
+        video.addEventListener("loadedmetadata", () => {
+            if (autoRel && Core.guessRelease) {
+                const g = Core.guessRelease(video.duration, runtime, timingsRel);
+                if (g) { viewerRel = g; applyRelease(); }
+            }
+            if (Core.syncDecision && offset === 0) {
+                const d = Core.syncDecision(video.duration, runtime, false, scale);
+                if (d.status === "mismatch") toast(T("otherCut", { d: Math.round(d.diff) }));
+            }
+        });
         if (state.subFile) {
             const text = await state.subFile.text();
             if (destroyed) return;
@@ -204,20 +292,31 @@ export function mountLocalPlayer(root, opts) {
         }
         const cover = root.querySelector("#lp-cover"), badge = root.querySelector("#lp-badge");
         let userMuted = false, weMuted = false, lastSkip = { id: null, at: 0 }, badgeTimer = 0;
+        const summaryBox = root.querySelector("#lp-summary");
+        let summaryTimer = 0;
+        const showSummary = (text) => {
+            summaryBox.textContent = "";
+            const h = document.createElement("b"); h.textContent = T("whatHappened");
+            const p = document.createElement("div"); p.textContent = String(text).slice(0, 400);
+            summaryBox.append(h, p); summaryBox.hidden = false;
+            clearTimeout(summaryTimer);
+            summaryTimer = setTimeout(() => { summaryBox.hidden = true; }, Math.min(14000, 5000 + text.length * 60));
+        };
         const flash = (text) => { badge.textContent = text; badge.hidden = false; clearTimeout(badgeTimer); badgeTimer = setTimeout(() => { badge.hidden = true; }, 1500); };
         video.addEventListener("volumechange", () => { if (!weMuted) userMuted = video.muted; });
         video.addEventListener("error", () => toast(T("cantPlay")));
 
         const tick = () => {
             if (destroyed || !video) return;
-            const time = video.currentTime + offset;
+            const time = video.currentTime * scale + offset;
             const r = Core.resolveActiveFilters(filters, time, { settings: o.settings || null, lead: LEAD_S, muteLead: MUTE_LEAD_S });
             if (r.skip && !video.paused) {
                 const now = performance.now();
                 if (lastSkip.id !== r.skip.id || now - lastSkip.at > 3000) {
                     lastSkip = { id: r.skip.id, at: now };
-                    video.currentTime = Core.timing(r.skip).end - offset + 0.05;
+                    video.currentTime = (Core.timing(r.skip).end - offset) / scale + 0.05;
                     flash(T("skipped"));
+                    if (typeof r.skip.summary === "string" && r.skip.summary.trim()) showSummary(r.skip.summary.trim());
                 }
             }
             const mute = !!r.mute && !r.skip;
@@ -276,6 +375,7 @@ function injectStyle() {
     st.id = "salik-lp-style";
     st.textContent = `
 .salik-lp { --lp-accent: #1f8a5c; font-family: inherit; }
+.salik-lp [hidden] { display: none !important; }
 .salik-lp .lp-setup { max-width: 760px; margin: 0 auto; padding: 24px 16px 40px; display: flex; flex-direction: column; gap: 12px; }
 .salik-lp h1 { font-size: 1.5rem; margin: 0; }
 .salik-lp h2 { font-size: 1.1rem; margin: 10px 0 0; }
@@ -300,6 +400,11 @@ function injectStyle() {
 .salik-lp .lp-title { flex: 1; min-width: 160px; }
 .salik-lp .lp-timing { display: inline-flex; align-items: center; gap: 6px; }
 .salik-lp .lp-bar .lp-btn { padding: 6px 10px; color: #eee; }
+.salik-lp .lp-field { display: inline-flex; flex-direction: column; gap: 4px; font-size: .9rem; }
+.salik-lp select.lp-input { min-width: 200px; }
+.salik-lp .lp-small { padding: 4px 8px; min-width: 0 !important; margin-inline-start: 6px; background: #222; color: #eee; }
+.salik-lp .lp-summary { position: absolute; top: 56px; left: 50%; transform: translateX(-50%); max-width: min(720px, 90vw); background: rgba(15,23,42,.85); color: #fff; padding: 10px 16px; border-radius: 12px; border-inline-start: 4px solid #7dd3c0; line-height: 1.6; pointer-events: none; }
+.salik-lp .lp-summary b { display: block; font-size: .85em; opacity: .85; }
 .salik-lp .lp-toast { position: fixed; bottom: 80px; left: 50%; transform: translateX(-50%); background: #222; color: #fff; padding: 10px 16px; border-radius: 10px; z-index: 10000; max-width: 90vw; text-align: center; }
 `;
     document.head.appendChild(st);
