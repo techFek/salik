@@ -22,8 +22,16 @@ jobs:
         run: |
           v=$(node -p "require('./windows/package.json').version")
           [ "windows-v$v" = "$GITHUB_REF_NAME" ] || { echo "Tag $GITHUB_REF_NAME does not match windows/package.json $v"; exit 1; }
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: castLabs EVS (VMP signing for Netflix / Disney+ / Shahid)
+        run: pip install --upgrade castlabs-evs
       - name: Build
         working-directory: windows
+        env:
+          EVS_ACCOUNT_NAME: ${{ secrets.EVS_ACCOUNT_NAME }}
+          EVS_PASSWD: ${{ secrets.EVS_PASSWD }}
         run: |
           npm ci --no-audit --no-fund
           npm run dist

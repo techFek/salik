@@ -563,7 +563,7 @@ async function renderSettings() {
           <button class="group-row" data-nav data-fid="source" data-source>
             <span class="gr-main"><span class="gr-name">${T("sourceCode")}</span><br><span class="gr-sub" dir="ltr">github.com/techFek/salik</span></span></button>
         </div>
-        <div class="panel" style="margin-top:20px"><h3>${T("compSection")}</h3><p class="hint">${T("compSectionHint")}</p>
+        ${a.platform === "windows" ? "" : `<div class="panel" style="margin-top:20px"><h3>${T("compSection")}</h3><p class="hint">${T("compSectionHint")}</p>
           <button class="group-row ${a.companionEnabled ? "on" : ""}" data-nav data-fid="comp-on" data-companion-toggle>
             <span class="gr-main"><span class="gr-name">${T("compEnable")}</span></span><i class="toggle ${a.companionEnabled ? "on" : ""}"></i></button>
           <button class="group-row" data-nav data-fid="comp-access" data-companion-access>
@@ -571,7 +571,7 @@ async function renderSettings() {
           <button class="group-row" data-nav data-fid="comp-overlay" data-companion-overlay>
             <span class="gr-main"><span class="gr-name">${T("compOverlay")}</span><br><span class="gr-sub">${a.companionOverlay ? T("compGranted") : T("compMissing")}</span></span></button>
           <button class="group-row" data-nav data-fid="comp-forget" data-companion-forget><span class="gr-main"><span class="gr-name">${T("compForget")}</span></span></button>
-        </div>
+        </div>`}
         <div class="panel" style="margin-top:20px"><h3>${T("credits")}</h3>
           ${(globalThis.SalikCredits ? globalThis.SalikCredits.collectCredits(S.byKey) : []).map((c) => `<p class="hint"><b dir="ltr">${esc(c.source)}</b> · ${esc(c.use)}${c.titles ? ` (${c.titles})` : ""}${c.license ? `<br><span dir="ltr">${esc(c.license)}</span>` : ""}</p>`).join("")}
         </div>
@@ -582,7 +582,7 @@ async function renderSettings() {
           <button class="group-row ${a.engineEnabled !== false ? "on" : ""}" data-nav data-fid="engine" data-engine>
             <span class="gr-main"><span class="gr-name">${T("engine")}</span><br><span class="gr-sub">${T("engineHint")}</span></span>
             <i class="toggle ${a.engineEnabled !== false ? "on" : ""}"></i></button>
-          <div class="stremio-box">
+          ${a.platform === "windows" ? "" : `<div class="stremio-box">
             <span class="gr-name">${T("stremioTitle")}</span><br><span class="gr-sub">${T("stremioHint")}</span>
             <div class="stremio-row">
               <input id="stremio-server" class="search" type="text" inputmode="url" dir="ltr" data-nav data-fid="stremio-input" placeholder="${T("stremioPlaceholder")}" value="${esc(a.stremioServer || "")}" autocomplete="off">
@@ -592,7 +592,7 @@ async function renderSettings() {
           </div>
           <button class="group-row ${a.youtubeTv ? "on" : ""}" data-nav data-fid="yt-tv" data-yt-tv>
             <span class="gr-main"><span class="gr-name">${T("ytTv")}</span><br><span class="gr-sub">${T("ytTvHint")}</span></span>
-            <i class="toggle ${a.youtubeTv ? "on" : ""}"></i></button>
+            <i class="toggle ${a.youtubeTv ? "on" : ""}"></i></button>`}
           <button class="group-row" data-nav data-fid="log" data-share-log><span class="gr-main"><span class="gr-name">${T("sendLog")}</span></span></button>
           <button class="group-row" data-nav data-fid="exit" data-exit><span class="gr-main"><span class="gr-name">${T("exitApp")}</span></span></button>
         </div>
@@ -669,6 +669,7 @@ async function renderLocalPlayer() {
     library: S.byKey, settings: S.settings, disabledStore, lang: EN ? "en" : "ar",
     canPickFiles: S.app?.canPickFiles !== false,
     preselect: current().key || null,
+    fixAudio: window.salikWin ? (file) => window.salikWin.fixAudio(file) : undefined, // Windows: "No sound?" (ffmpeg)
     onExit: () => window.salikBack()
   });
 }
