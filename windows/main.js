@@ -12,6 +12,9 @@ const crypto = require("crypto");
 const { spawn } = require("child_process");
 const { pathToFileURL } = require("url");
 
+// keep settings & platform sign-ins in %APPDATA%\\Salik even though the app is now named «سالك»
+app.setPath("userData", path.join(app.getPath("appData"), "Salik"));
+
 const ASSETS = path.join(__dirname, "assets");
 const ORIGIN = "salik://app";
 const LIBRARY_URL = "https://raw.githubusercontent.com/techFek/salik/main/library.json";
@@ -128,13 +131,14 @@ function createHome() {
     home.on("closed", () => { home = null; app.quit(); });
 }
 
-/* F11 full screen, Esc leaves full screen; Alt+Left / Backspace-free "back". */
-function keys(win, back) {
+/* F11 full screen, Esc leaves full screen, Alt+Left = back, Alt+Home (platforms) = back to Salik. */
+function keys(win, back, toHome) {
     win.webContents.on("before-input-event", (e, input) => {
         if (input.type !== "keyDown") return;
         if (input.key === "F11") { win.setFullScreen(!win.isFullScreen()); e.preventDefault(); }
         else if (input.key === "Escape" && win.isFullScreen()) { win.setFullScreen(false); }
         else if (input.alt && input.key === "ArrowLeft" && back) { back(); e.preventDefault(); }
+        else if (toHome && input.alt && input.key === "Home") { toHome(); e.preventDefault(); }
     });
 }
 
@@ -163,7 +167,7 @@ function openPlatform(url, label) {
         ? { action: "allow", overrideBrowserWindowOptions: { webPreferences: { preload: path.join(__dirname, "preload-platform.js"), sandbox: true, contextIsolation: true, partition: "persist:platforms" } } }
         : { action: "deny" });
     win.webContents.on("will-navigate", (e, u) => { if (!/^https?:/.test(u)) e.preventDefault(); });
-    keys(win, () => { if (win.webContents.navigationHistory.canGoBack()) win.webContents.navigationHistory.goBack(); });
+    keys(win, () => { if (win.webContents.navigationHistory.canGoBack()) win.webContents.navigationHistory.goBack(); }, () => win.close());
     win.loadURL(url);
 }
 
@@ -203,6 +207,13 @@ ipcMain.on("salik:bundle", (e, href) => {
         }
     } catch (err) { log("bundle failed:", err.message); }
     e.returnValue = js;
+});
+
+/* "رجوع لسالك" button / Alt+Home in a platform window: close it and show the catalog again. */
+ipcMain.on("salik:home", (e) => {
+    const win = BrowserWindow.fromWebContents(e.sender);
+    if (win && platformWins.has(win)) win.close();
+    else if (win && win !== home) win.close();
 });
 
 /* ---------- SalikNative messages from the platform pages (ExtensionBridge.onPostMessage) ---------- */
@@ -339,6 +350,7 @@ ipcMain.handle("salik:fix-audio", async (_e, src) => {
 });
 
 /* ---------- Start ---------- */
+if (process.platform === "win32") app.setAppUserModelId("com.salik.windows"); // taskbar icon + name
 if (!app.requestSingleInstanceLock()) app.quit();
 else {
     app.on("second-instance", () => { if (home) { if (home.isMinimized()) home.restore(); home.focus(); } });

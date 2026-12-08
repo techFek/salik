@@ -18,5 +18,5 @@ fs.rmSync(out, { recursive: true, force: true });
 for (const dir of ["ui", "shared", "ext", "salik", "detector", "data"]) {
     fs.cpSync(path.join(from, dir), path.join(out, dir), { recursive: true });
 }
-fs.copyFileSync(path.join(root, "images", "icon128.png"), path.join(out, "icon.png"));
+fs.copyFileSync(path.join(__dirname, "build", "icon.png"), path.join(out, "icon.png"));
 console.log("android assets copied to windows/assets");
