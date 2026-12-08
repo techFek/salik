@@ -48,6 +48,12 @@ const STR = {
     asTimings: ["زي التوقيتات", "Same as the timings"],
     otherCut: ["مدة الفيديو مختلفة عن النسخة اللي اتعملت عليها التوقيتات بـ {d} ث. لو الفلاتر مش مظبوطة، غيّر صيغة نسختك أو اضبط التوقيت.",
         "This video's length differs from the timed copy by {d} s. If filters are off, change your copy's format or nudge the timing."],
+    queueN: ["{n} ملفات — هتشتغل ورا بعض بالترتيب", "{n} files — they play one after another"],
+    next: ["التالي ⏭", "Next ⏭"],
+    nextNoTitle: ["الملف الجاي ({f}) مش لاقيين له عمل في المكتبة؛ اختاره بنفسك.", "No library title found for the next file ({f}); pick it yourself."],
+    noAudio: ["🔊 مفيش صوت؟", "🔊 No sound?"],
+    fixingAudio: ["بنجهّز الصوت… (دقيقة أو اتنين)", "Preparing the audio… (a minute or two)"],
+    audioFailed: ["معرفناش نجهّز الصوت للملف ده.", "Couldn't prepare this file's audio."],
     whatHappened: ["⏭ اللي حصل في المشهد اللي اتعدّى:", "⏭ What happened in the skipped scene:"]
 };
 
@@ -140,8 +146,8 @@ export function mountLocalPlayer(root, opts) {
             <h1>${T("title")}</h1>
             <p class="lp-hint">${T("hint")}</p>
             <div class="lp-row">
-              <label class="lp-btn lp-primary" tabindex="0" data-nav data-fid="lp-file">📁 ${T("file")}<input type="file" id="lp-file" accept="video/*,.mkv,.mp4,.webm,.m4v,.mov,.avi" hidden></label>
-              <span class="lp-name" id="lp-file-name">${esc(state.file ? state.file.name : "")}</span>
+              <label class="lp-btn lp-primary" tabindex="0" data-nav data-fid="lp-file">📁 ${T("file")}<input type="file" id="lp-file" accept="video/*,.mkv,.mp4,.webm,.m4v,.mov,.avi,.ts" ${o.multiple ? "multiple" : ""} hidden></label>
+              <span class="lp-name" id="lp-file-name">${esc(state.queue && state.queue.length > 1 ? T("queueN", { n: state.queue.length }) : state.file ? state.file.name : "")}</span>
             </div>
             <input class="lp-input" id="lp-url" type="url" dir="ltr" data-nav data-fid="lp-url" placeholder="${T("orLink")}" value="${esc(state.url)}">
             <div class="lp-row">
@@ -174,8 +180,10 @@ export function mountLocalPlayer(root, opts) {
         };
         drawList();
         root.querySelector("#lp-file").addEventListener("change", (e) => {
-            state.file = e.target.files[0] || null;
-            root.querySelector("#lp-file-name").textContent = state.file ? state.file.name : "";
+            const files = [...e.target.files].sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true }));
+            state.queue = files; state.qi = 0;
+            state.file = files[0] || null;
+            root.querySelector("#lp-file-name").textContent = files.length > 1 ? T("queueN", { n: files.length }) : state.file ? state.file.name : "";
             state.guessed = state.file ? guessTitle(state.file.name, titles) : null;
             if (state.guessed && !state.chosen) state.chosen = state.guessed;
             drawList();
@@ -258,6 +266,8 @@ export function mountLocalPlayer(root, opts) {
               <button class="lp-btn" id="lp-back" data-nav data-fid="lp-back">← ${T("back")}</button>
               <span class="lp-title">${esc(t.label)} · ${filters.length ? T("scenes", { n: filters.length }) : T("noFilters")}</span>
               ${REL ? `<label class="lp-timing">${T("release")}<select class="lp-input lp-small" id="lp-prel" data-nav data-fid="lp-prel"></select></label>` : ""}
+              ${o.fixAudio && state.file ? `<button class="lp-btn" id="lp-audio" data-nav data-fid="lp-audio">${T("noAudio")}</button>` : ""}
+              ${state.queue && state.qi < state.queue.length - 1 ? `<button class="lp-btn" id="lp-next" data-nav data-fid="lp-next">${T("next")}</button>` : ""}
               <span class="lp-timing">${T("timing")}: <b id="lp-off">${offset.toFixed(1)}</b>
                 <button class="lp-btn" id="lp-earlier" data-nav data-fid="lp-earlier">${T("earlier")}</button>
                 <button class="lp-btn" id="lp-later" data-nav data-fid="lp-later">${T("later")}</button></span>
@@ -338,8 +348,36 @@ export function mountLocalPlayer(root, opts) {
         root.querySelector("#lp-earlier").addEventListener("click", () => setOffset(+0.5));
         root.querySelector("#lp-later").addEventListener("click", () => setOffset(-0.5));
         root.querySelector("#lp-back").addEventListener("click", () => renderSetup());
+        root.querySelector("#lp-next")?.addEventListener("click", goNext);
+        if (state.queue && state.qi < state.queue.length - 1) video.addEventListener("ended", goNext);
+        root.querySelector("#lp-audio")?.addEventListener("click", async (e) => {
+            const btn = e.currentTarget;
+            btn.disabled = true; btn.textContent = T("fixingAudio");
+            const at = video.currentTime, file = state.file;
+            try {
+                const url = await o.fixAudio(file);
+                if (!video || state.file !== file) return;
+                video.addEventListener("loadedmetadata", () => { video.currentTime = at; video.play().catch(() => {}); }, { once: true });
+                video.src = url;
+                btn.remove();
+            } catch (err) {
+                btn.disabled = false; btn.textContent = T("noAudio"); toast(T("audioFailed"));
+            }
+        });
         root.addEventListener("keydown", onKey);
         video.focus();
+    }
+
+    /* Folder of episodes: the next file, with its title guessed from the name (S01E02…). */
+    function goNext() {
+        if (!state.queue || state.qi >= state.queue.length - 1) return;
+        state.qi++;
+        state.file = state.queue[state.qi];
+        const g = guessTitle(state.file.name, titles);
+        state.guessed = g;
+        stopVideo();
+        if (g) { state.chosen = g; renderPlayer(); }
+        else { state.chosen = null; renderSetup(); toast(T("nextNoTitle", { f: state.file.name })); }
     }
 
     function onKey(e) {

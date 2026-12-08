@@ -1,0 +1,37 @@
+name: Windows app
+
+# Push a tag like windows-v1.0.0 (must match windows/package.json "version") to build the installer and the
+# portable .exe on a real Windows machine and publish them as a GitHub release.
+on:
+  push:
+    tags: ["windows-v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Version matches the tag
+        shell: bash
+        run: |
+          v=$(node -p "require('./windows/package.json').version")
+          [ "windows-v$v" = "$GITHUB_REF_NAME" ] || { echo "Tag $GITHUB_REF_NAME does not match windows/package.json $v"; exit 1; }
+      - name: Build
+        working-directory: windows
+        run: |
+          npm ci --no-audit --no-fund
+          npm run dist
+      - name: Publish release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cd windows/dist
+          gh release create "$GITHUB_REF_NAME" Salik-Windows-*.exe --repo "$GITHUB_REPOSITORY" --latest=false \
+            --title "سالك لويندوز ${GITHUB_REF_NAME#windows-v}" --notes-file ../RELEASE_NOTES.md
