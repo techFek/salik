@@ -1,8 +1,8 @@
 {
   "name": "salik-windows",
   "productName": "Salik",
-  "version": "1.0.0",
-  "description": "سالك لويندوز: شغّل أفلامك ومسلسلاتك المحلية مع فلاتر سالك",
+  "version": "1.1.0",
+  "description": "سالك لويندوز: نفس تطبيق الأندرويد والتلفزيون — المنصات بالفلترة وأفلامك المحلية",
   "main": "main.js",
   "license": "MIT",
   "author": "techFek",
@@ -16,7 +16,7 @@
     "ffmpeg-static": "^5.2.0"
   },
   "devDependencies": {
-    "electron": "^33.2.0",
+    "electron": "https://github.com/castlabs/electron-releases#v39.8.10+wvcus",
     "electron-builder": "^25.1.8"
   },
   "build": {
@@ -25,8 +25,10 @@
     "artifactName": "Salik-Windows-${version}-${arch}.${ext}",
     "files": [
       "main.js",
-      "preload.js",
-      "src/**/*",
+      "preload-home.js",
+      "preload-platform.js",
+      "preload-detector.js",
+      "assets/**/*",
       "package.json"
     ],
     "asarUnpack": [
@@ -58,6 +60,9 @@
     },
     "portable": {
       "artifactName": "Salik-Windows-${version}-portable.${ext}"
-    }
+    },
+    "electronDist": "node_modules/electron/dist",
+    "electronVersion": "39.8.10",
+    "afterPack": "vmp-sign.js"
   }
 }

@@ -1,16 +1,22 @@
-/* Copies the shared player code from the extension into src/shared/ (one source of truth; see scripts/sync-android.js). */
+/*
+ * Salik for Windows shows the exact same screens as the Android / Android TV app.
+ * 1) scripts/sync-android.js copies the shared extension code into android/app/src/main/assets
+ * 2) this script copies those Android assets (ui, engine, detector, data) into windows/assets
+ * So there is one design and one engine for every platform. Never edit windows/assets by hand.
+ */
 const fs = require("fs");
 const path = require("path");
+const { execFileSync } = require("child_process");
+
 const root = path.join(__dirname, "..");
-const out = path.join(__dirname, "src", "shared");
-fs.mkdirSync(out, { recursive: true });
-for (const [from, to] of [
-    ["app/local-player.js", "local-player.js"],
-    ["app/timings-file.js", "timings-file.js"],
-    ["importer/importer.js", "importer.js"],
-    ["shared/filter-core.js", "filter-core.js"],
-    ["subtitle-censor-core.js", "subtitle-censor-core.js"],
-    ["library.json", "library.json"]          // offline fallback; the app downloads the newest one
-]) fs.copyFileSync(path.join(root, from), path.join(out, to));
-fs.copyFileSync(path.join(root, "images", "icon128.png"), path.join(__dirname, "src", "icon.png"));
-console.log("shared files copied");
+const from = path.join(root, "android", "app", "src", "main", "assets");
+const out = path.join(__dirname, "assets");
+
+execFileSync(process.execPath, [path.join(root, "scripts", "sync-android.js")], { stdio: "inherit" });
+
+fs.rmSync(out, { recursive: true, force: true });
+for (const dir of ["ui", "shared", "ext", "salik", "detector", "data"]) {
+    fs.cpSync(path.join(from, dir), path.join(out, dir), { recursive: true });
+}
+fs.copyFileSync(path.join(root, "images", "icon128.png"), path.join(out, "icon.png"));
+console.log("android assets copied to windows/assets");
