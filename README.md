@@ -26,7 +26,6 @@ Salik does not host or download any video content. In the browser and the apps i
 | 💻 **Chrome extension** | Install from the [Chrome Web Store](https://chromewebstore.google.com/detail/salik-%E2%80%A2-%D8%B3%D8%A7%D9%84%D9%83/ngehcikconlnhlhhfbgemloihlkmiibb) → **Add to Chrome** (also works in Edge) |
 | 📱 **Android** | Download [Salik-Android.apk](https://github.com/techFek/salik/releases/download/v1.1.0/Salik-Android-1.1.0.apk) → open it → allow installing from unknown sources |
 | 📺 **Android TV / Google TV** | On your TV: install **Downloader** from Google Play → allow it to install unknown apps → open it, enter code **2145494** and press Go → Install. Or [download the APK](https://github.com/techFek/salik/releases/latest/download/Salik-AndroidTV.apk) and copy it with a USB drive |
-| 🎬 **Stremio (any device, incl. Samsung TVs)** | Run the [Stremio addon](stremio-addon/README.md) on your computer and install it in Stremio |
 
 All releases: [Releases](https://github.com/techFek/salik/releases)
 
@@ -74,11 +73,6 @@ The amber part of the timeline is the filtered segment. A blur can also cover **
 - 🧪 **Experimental**: hide women or hide men on YouTube, Dailymotion and Stremio, using open-source face models that run on the device.
 - 📝 Report a scene that was not filtered, or send a suggestion, straight to GitHub Issues from Settings.
 
-**Stremio addon** ([details](stremio-addon/README.md))
-- Works on **any Stremio**, including Samsung (Tizen) TVs where extensions and apps cannot run.
-- Your computer plays the stream through FFmpeg with the library applied: skipped parts are cut out, mute, full and partial blur.
-- Subtitles from a subtitles addon are retimed after the skipped parts and cleaned.
-
 **Privacy**
 - No accounts, no tracking. Settings stay on your device.
 - The library is a public JSON file in this repository.
@@ -98,7 +92,6 @@ subtitle-censor-core.js     Subtitle word lists (main.script.js has its own copy
 Background.js               Extension service worker: library download, title lookup, SponsorBlock
 app/                        Extension popup (services.js, i18n.js: Arabic RTL / English LTR)
 android/                    Android & Android TV app (Kotlin + WebView)
-stremio-addon/              Stremio addon (Node.js + FFmpeg)
 tests/                      Node tests: run `node --test` from the repo root
 ```
 
@@ -143,7 +136,6 @@ Salik is and will always be free. Donations are **optional** and are not commerc
 | 💻 **إضافة كروم** | ثبّتها من [Chrome Web Store](https://chromewebstore.google.com/detail/salik-%E2%80%A2-%D8%B3%D8%A7%D9%84%D9%83/ngehcikconlnhlhhfbgemloihlkmiibb) ← **Add to Chrome** (تعمل أيضًا على Edge) |
 | 📱 **أندرويد** | [نزّل Salik-Android.apk](https://github.com/techFek/salik/releases/download/v1.1.0/Salik-Android-1.1.0.apk) ← افتح الملف ← اسمح بالتثبيت من مصادر غير معروفة |
 | 📺 **أندرويد TV و Google TV** | على التلفاز: ثبّت تطبيق **Downloader** من Google Play ← اسمح له بتثبيت التطبيقات ← افتحه وأدخل الرمز **2145494** ثم اضغط Go ← Install. أو [نزّل الملف](https://github.com/techFek/salik/releases/latest/download/Salik-AndroidTV.apk) وانقله إلى التلفاز عبر ذاكرة USB |
-| 🎬 **Stremio (أي جهاز، ومنها تلفزيونات سامسونج)** | شغّل [إضافة Stremio](stremio-addon/README.md) على حاسوبك وثبّتها في Stremio |
 
 كل الإصدارات: [Releases](https://github.com/techFek/salik/releases)
 
@@ -190,11 +182,6 @@ Salik is and will always be free. Donations are **optional** and are not commerc
 - 🎬 **Stremio** عبر برنامج Stremio على حاسوب في المنزل (انظر «دليل ربط المنصات» في الإعدادات).
 - 🧪 **تجريبي**: حجب الظهور النسائي أو الرجالي على يوتيوب وDailymotion وStremio، بنماذج مفتوحة المصدر تعمل على الجهاز نفسه.
 - 📝 الإبلاغ عن مشهد لم تتم تصفيته، أو إرسال اقتراح، مباشرةً إلى GitHub Issues من الإعدادات.
-
-**إضافة Stremio** ([التفاصيل](stremio-addon/README.md))
-- تعمل على **أي Stremio**، ومنها تلفزيونات سامسونج (Tizen) التي لا تعمل عليها الإضافات ولا التطبيقات.
-- يشغّل حاسوبك البث عبر FFmpeg مع تطبيق المكتبة: تُحذف المقاطع المتخطاة، ويُطبَّق الكتم والتمويه الكامل والجزئي.
-- تُضبط توقيتات الترجمة القادمة من إضافة ترجمة بعد حذف المقاطع، وتُنقّى ألفاظها.
 
 **الخصوصية**
 - بلا حسابات ولا تتبّع، والإعدادات تبقى على جهازك.
