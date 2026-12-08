@@ -816,6 +816,53 @@ function positionBlurOverlay(video) {
     blurOverlayEl.style.height = `${rect.height}px`;
 }
 
+/* After a skip: what happened in the skipped part (library "summary"), so the story isn't lost. */
+let skipSummaryEl = null;
+let skipSummaryTimer = null;
+let skipSummaryText = "";
+function nazafaShowSkipSummary(video, summary) {
+    const text = String(summary || "").trim().slice(0, 400);
+    if (!text) return;
+    if (skipSummaryEl && skipSummaryText === text) return; // same skip broadcast again
+    skipSummaryText = text;
+    const mount = nazafaGetOverlayMountPoint(video);
+    if (!skipSummaryEl) {
+        skipSummaryEl = document.createElement("div");
+        skipSummaryEl.id = "nazafa-skip-summary";
+        skipSummaryEl.setAttribute("dir", "rtl");
+        skipSummaryEl.style.cssText = `
+            position: fixed; z-index: 2147483647; pointer-events: none; box-sizing: border-box;
+            max-width: min(720px, 90vw); padding: 10px 16px; border-radius: 12px;
+            background: rgba(15, 23, 42, 0.82); color: #fff; border-inline-start: 4px solid #7dd3c0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; font-size: clamp(14px, 1.6vw, 22px);
+            line-height: 1.55; text-align: right; box-shadow: 0 4px 18px rgba(0,0,0,.35);
+            transition: opacity .4s; opacity: 0;
+        `;
+    }
+    if (skipSummaryEl.parentElement !== mount) mount.appendChild(skipSummaryEl);
+    skipSummaryEl.textContent = "";
+    const head = document.createElement("div");
+    head.style.cssText = "font-weight:700; font-size:.85em; opacity:.85; margin-bottom:2px;";
+    head.textContent = "⏭ سالك عدّى مشهد — اللي حصل فيه:";
+    const body = document.createElement("div");
+    body.textContent = text;
+    skipSummaryEl.appendChild(head);
+    skipSummaryEl.appendChild(body);
+    const r = video.getBoundingClientRect();
+    const w = r.width > 0 ? r : { left: 0, top: 0, width: window.innerWidth, height: window.innerHeight };
+    skipSummaryEl.style.left = (w.left + w.width / 2) + "px";
+    skipSummaryEl.style.top = (w.top + w.height * 0.06) + "px";
+    skipSummaryEl.style.transform = "translateX(-50%)";
+    requestAnimationFrame(() => { if (skipSummaryEl) skipSummaryEl.style.opacity = "1"; });
+    clearTimeout(skipSummaryTimer);
+    const ms = Math.min(14000, 5000 + text.length * 60); // time to read it
+    skipSummaryTimer = setTimeout(() => {
+        if (!skipSummaryEl) return;
+        skipSummaryEl.style.opacity = "0";
+        setTimeout(() => { if (skipSummaryEl) { skipSummaryEl.remove(); skipSummaryEl = null; skipSummaryText = ""; } }, 450);
+    }, ms);
+}
+
 function showBlurOverlay(video, description) {
     const overlay = ensureBlurOverlay(nazafaGetOverlayMountPoint(video));
     overlay.querySelector(".nazafa-blur-desc").textContent = description || "محتوى غير مناسب";
@@ -1047,11 +1094,12 @@ function nazafaUnsilence(video, platform) {
 window.addEventListener("message", (event) => {
     if (!event.data || event.data.type !== "NAZAFA_EXECUTE_ACTION" || !nazafaTrusted(event)) return;
 
-    const { action, targetTime, disneyDelta, platform, description } = event.data;
+    const { action, targetTime, disneyDelta, platform, description, summary } = event.data;
     const video = getActiveVideoElement();
     if (!video) return;
 
     if (action === "skip") {
+        if (summary) nazafaShowSkipSummary(video, summary);
         let seekSuccessful = false;
         if (platform === "disney" && typeof disneyDelta === "number" && isFinite(disneyDelta) && disneyDelta > 0) {
             const beforeCt = video.currentTime;

@@ -101,3 +101,20 @@ test("addon: real FFmpeg output is muted, skipped and blurred where the library 
     assert.ok(sharpness(segs[2], 100) < sharpness(segs[3], 100) / 2, "output 16 s (source 26 s) is blurred, output 22 s is not");
     fs.rmSync(dir, { recursive: true, force: true });
 });
+
+test("addon: a skipped scene's summary shows as a cue right after the cut, and in its own track", () => {
+    const S = require("../stremio-addon/lib/subtitles.js");
+    const item = { filters: [
+        { id: 1, category: "nudity", original_description: "قبلة", start: 10, end: 20, action_type: "skip", summary: "البطل بيودّع البطلة قبل السفر." },
+        { id: 2, category: "language", original_description: "شتيمة", start: 30, end: 31, action_type: "mute", summary: "مش هيظهر: ده كتم مش تخطي" }
+    ] };
+    assert.equal(S.hasSummaries(item), true);
+    const vtt = S.summaryVtt(item, null, 0);
+    assert.match(vtt, /00:00:10\.000 --> /);
+    assert.match(vtt, /البطل بيودّع البطلة/);
+    assert.doesNotMatch(vtt, /مش هيظهر/);
+    const withSubs = S.filterSubtitle(Buffer.from("1\n00:00:25,000 --> 00:00:26,000\nأهلا\n"), item, null, 0, null);
+    const lines = withSubs.split("\n");
+    assert.ok(lines.indexOf("⏭ سالك عدّى مشهد — اللي حصل فيه:") < lines.indexOf("أهلا"), "cues stay in time order");
+    assert.equal(S.hasSummaries(ITEM), false);
+});

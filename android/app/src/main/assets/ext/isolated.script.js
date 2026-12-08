@@ -755,7 +755,8 @@ function processActiveFilters() {
         isExecutingAction = true;
         const playerEnd = (targetEnd - platformOffset) / scale;   // back to the player's clock
         const disneyDelta = (platform === "disney" ? playerEnd + 0.4 / scale : playerEnd) - nazafaSyncNow.pos;
-        broadcastToAllFrames({ type: "NAZAFA_EXECUTE_ACTION", action: "skip", targetTime: playerEnd, disneyDelta: disneyDelta, platform: platform });
+        broadcastToAllFrames({ type: "NAZAFA_EXECUTE_ACTION", action: "skip", targetTime: playerEnd, disneyDelta: disneyDelta, platform: platform,
+            summary: typeof resolved.skip.summary === "string" ? resolved.skip.summary : "" });
 
         if (platform === "disney") {
             disneyPlayheadSeconds = playerEnd + 0.75;
