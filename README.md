@@ -73,7 +73,7 @@ The amber part of the timeline is the filtered segment. A blur can also cover **
 - 🎬 **Stremio** through the Stremio app on a computer at home (see *Platform guide* in Settings).
 - 🧪 **Experimental**: hide women or hide men on YouTube, Dailymotion and Stremio, using open-source face models that run on the device.
 - 📝 Report a scene that was not filtered, or send a suggestion, straight to GitHub Issues from Settings.
-- ✅ **Clean editions**: fully edited versions of some series (for example Game of Thrones, edited by Osama Sawaf) open from the title's page.
+- ✅ **Clean editions**: fully edited versions of some series open from the title's page.
 
 **Windows app**
 - 🖥️ The **same app** as Android TV: the same catalog, title pages and settings.
@@ -192,7 +192,7 @@ Salik is and will always be free. Donations are **optional** and are not commerc
 - 🎬 **Stremio** عبر برنامج Stremio على حاسوب في المنزل (انظر «دليل ربط المنصات» في الإعدادات).
 - 🧪 **تجريبي**: حجب الظهور النسائي أو الرجالي على يوتيوب وDailymotion وStremio، بنماذج مفتوحة المصدر تعمل على الجهاز نفسه.
 - 📝 الإبلاغ عن مشهد لم تتم تصفيته، أو إرسال اقتراح، مباشرةً إلى GitHub Issues من الإعدادات.
-- ✅ **النسخ المنقّحة**: نسخ منقّحة بالكامل لبعض المسلسلات (مثل صراع العروش بتنقيح أسامة السواف) تُفتح من صفحة العمل.
+- ✅ **النسخ المنقّحة**: نسخ منقّحة بالكامل لبعض المسلسلات  تُفتح من صفحة العمل.
 
 **برنامج ويندوز**
 - 🖥️ **نفس تطبيق** أندرويد TV: نفس الكتالوج وصفحات الأعمال والإعدادات.
