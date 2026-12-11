@@ -44,6 +44,9 @@ class HomeActivity : Activity() {
     /** Set when companion mode opened the catalog to ask which title is playing in another app. */
     @Volatile private var companionAsk: JSONObject? = null
     private var fileCallback: android.webkit.ValueCallback<Array<Uri>>? = null
+    /** A downloaded update waiting for "install unknown apps" to be allowed. */
+    @Volatile private var pendingApk: java.io.File? = null
+    @Volatile private var updating = false
 
     @Deprecated("Deprecated in Java")
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
@@ -92,12 +95,17 @@ class HomeActivity : Activity() {
             settings.javaScriptEnabled = true
             settings.domStorageEnabled = true
             settings.mediaPlaybackRequiresUserGesture = false
+            // direct http video links in the local player (lists and HLS go through /proxy instead)
+            settings.mixedContentMode = android.webkit.WebSettings.MIXED_CONTENT_COMPATIBILITY_MODE
             isFocusable = true
             isFocusableInTouchMode = true
         }
         webView.webViewClient = object : WebViewClient() {
-            override fun shouldInterceptRequest(view: WebView, request: WebResourceRequest): WebResourceResponse? =
-                loader.shouldInterceptRequest(request.url)
+            override fun shouldInterceptRequest(view: WebView, request: WebResourceRequest): WebResourceResponse? {
+                val u = request.url
+                if (u.scheme == "https" && u.host == "appassets.androidplatform.net" && u.path == "/proxy") return StreamProxy.handle(request)
+                return loader.shouldInterceptRequest(u)
+            }
 
             override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean {
                 if (request.url.toString().startsWith(ORIGIN)) return false
@@ -141,6 +149,7 @@ class HomeActivity : Activity() {
                     "library.json" -> backend.libraryRaw(preferLocal = true)
                     "library-fresh.json" -> backend.libraryRaw(preferLocal = false)
                     "app.json" -> appJson().toString()
+                    "update.json" -> AppUpdater.checkJson(this@HomeActivity).toString()
                     else -> return null
                 }
             } catch (e: Exception) {
@@ -298,11 +307,45 @@ class HomeActivity : Activity() {
         @JavascriptInterface
         fun companionForget() { CompanionStore.clear(this@HomeActivity) }
 
+        /** Downloads + verifies the update from app-status.json, then opens the system installer. Progress: "salik-update" events. */
+        @JavascriptInterface
+        fun installUpdate() {
+            if (updating) return
+            updating = true
+            io.execute {
+                try {
+                    val u = AppUpdater.check(this@HomeActivity) ?: throw IllegalStateException("no update")
+                    val apk = AppUpdater.download(this@HomeActivity, u) { pct -> updateEvent(JSONObject().put("state", "downloading").put("pct", pct)) }
+                    runOnUiThread { installApk(apk) }
+                } catch (e: Exception) {
+                    SalikLog.w(TAG, "update failed: ${e.message}")
+                    updateEvent(JSONObject().put("state", "error").put("error", e.message ?: "FAILED"))
+                } finally { updating = false }
+            }
+        }
+
         @JavascriptInterface
         fun shareLog() = runOnUiThread { shareDiagnosticLog(this@HomeActivity) }
 
         @JavascriptInterface
         fun exitApp() = runOnUiThread { finish() }
+    }
+
+    private fun updateEvent(o: JSONObject) {
+        val js = "window.dispatchEvent(new CustomEvent('salik-update',{detail:${JSONObject.quote(o.toString())}}))"
+        runOnUiThread { if (::webView.isInitialized) webView.evaluateJavascript(js, null) }
+    }
+
+    private fun installApk(apk: java.io.File) {
+        if (!AppUpdater.canInstall(this)) {
+            pendingApk = apk
+            updateEvent(JSONObject().put("state", "permission"))
+            if (!AppUpdater.openInstallPermission(this)) updateEvent(JSONObject().put("state", "error").put("error", "NO_PERMISSION_SCREEN"))
+            return
+        }
+        pendingApk = null
+        updateEvent(JSONObject().put("state", "installing"))
+        if (!AppUpdater.launchInstaller(this, apk)) updateEvent(JSONObject().put("state", "error").put("error", "NO_INSTALLER"))
     }
 
     override fun onKeyDown(keyCode: Int, event: KeyEvent): Boolean {
@@ -317,6 +360,7 @@ class HomeActivity : Activity() {
 
     override fun onResume() {
         super.onResume()
+        pendingApk?.let { apk -> if (apk.exists() && AppUpdater.canInstall(this)) installApk(apk) }
         if (::webView.isInitialized) webView.evaluateJavascript("window.salikResume && window.salikResume()", null)
     }
 

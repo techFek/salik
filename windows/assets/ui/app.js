@@ -147,7 +147,7 @@ const STR = {
   loadFail: ["تعذّر تحميل المكتبة", "Couldn't load the library"],
   loadFailHint: ["تأكد من الاتصال بالإنترنت ثم أعد المحاولة.", "Check your internet connection and try again."],
   retry: ["إعادة المحاولة", "Try again"],
-  localFile: ["ملف من جهازك", "File on device"],
+  localFile: ["ملف أو رابط", "File or link"],
   watchLocal: ["📁 شاهده من ملف على جهازك", "📁 Watch it from a file on this device"],
   compTitle: ["سالك: ماذا تشاهد على {p}؟", "Salik: what are you watching on {p}?"],
   compTitleAny: ["سالك: ماذا تشاهد الآن؟", "Salik: what are you watching now?"],
@@ -169,7 +169,19 @@ const STR = {
   credits: ["عن سالك: مصادر البيانات", "About Salik: data sources"],
   cleanEdition: ["نسخة منقحة بالكامل", "Fully Edited Version"],
   cleanEditionHint: ["هذا العمل منقح بالكامل من المصدر ({credit}) — جميع المشاهد غير اللائقة محذوفة مسبقًا ولا يحتاج إلى توقيتات فلترة إضافية.", "This title is fully pre-edited ({credit}) — inappropriate scenes are already removed so no extra filter timings are needed."],
-  openCleanSource: ["افتح موقع التنقيح داخل سالك", "Open edited source in Salik"]
+  openCleanSource: ["افتح موقع التنقيح داخل سالك", "Open edited source in Salik"],
+  updAvail: ["🆕 تحديث جديد لسالك: الإصدار {v}", "🆕 Salik update: version {v}"],
+  updNow: ["حدّث الآن", "Update now"],
+  updCheck: ["البحث عن تحديث", "Check for updates"],
+  updChecking: ["بندوّر على تحديث…", "Checking for updates…"],
+  updLatest: ["✅ عندك أحدث إصدار", "✅ You have the latest version"],
+  updFailed: ["معرفناش نتأكد من التحديثات دلوقتي.", "Couldn't check for updates right now."],
+  updDownloading: ["بننزّل التحديث… {p}", "Downloading the update… {p}"],
+  updPermission: ["اسمح لسالك بتثبيت التطبيقات وارجع؛ التثبيت هيكمل لوحده.", "Allow Salik to install apps, then come back; the install continues by itself."],
+  updInstalling: ["أكّد التثبيت في الشاشة اللي ظهرت.", "Confirm the install on the screen that opened."],
+  updRestarting: ["سالك هيقفل ويفتح بالإصدار الجديد…", "Salik will close and reopen with the new version…"],
+  updSaved: ["التحديث اتنزّل؛ افتحه من الفولدر اللي ظهر.", "Update downloaded; open it from the folder that opened."],
+  updError: ["التحديث فشل: {e}", "Update failed: {e}"]
 };
 const T = (k, vars) => {
   let s = (STR[k] || [k, k])[EN ? 1 : 0];
@@ -215,6 +227,7 @@ const ACTION_COLORS = { mute: "var(--mute)", skip: "var(--skip)", blur: "var(--b
 const S = {
   items: [], byKey: {}, titles: [], episodes: {}, settings: null, subtitleCensor: true, ytAutoMute: true, ytSkip: null,
   app: null, error: null, stack: [{ name: "home" }],
+  upd: { info: null, msg: "" },
   browse: { q: "", platform: "all", type: "all" }
 };
 
@@ -386,7 +399,11 @@ async function renderHome() {
       <span class="sc-name">${T("ytMuteShort")}</span>
       <span class="sc-state"><span>${S.ytAutoMute ? T("on") : T("off")}</span><i class="toggle ${S.ytAutoMute ? "on" : ""}"></i></span></button>`;
 
-  $view.innerHTML = `${heroHTML}
+  const u = S.upd.info && S.upd.info.update;
+  const updHTML = u ? `<section class="section page"><div class="panel upd-banner">
+      <div><b>${T("updAvail", { v: esc(u.version) })}</b>${u.notes ? `<br><span class="hint">${esc(u.notes)}</span>` : ""}<br><span class="hint upd-status">${esc(S.upd.msg)}</span></div>
+      <button class="btn btn-primary" data-nav data-fid="upd-now" data-update-now>${T("updNow")}</button></div></section>` : "";
+  $view.innerHTML = `${updHTML}${heroHTML}
     <section class="section page"><div class="section-head"><h2>${T("platforms")}</h2><p>${T("platformsHint")}</p></div>
       <div class="platform-row"><button class="plat" data-nav data-fid="p-local" data-local-player><bdi>📁 ${T("localFile")}</bdi></button>${plats.map((p) => `<button class="plat" style="--pc:${PLATFORMS[p].color}" data-nav data-fid="p-${p}" data-platform-home="${p}"><bdi>${pMark(p)}</bdi></button>`).join("")}</div></section>
     <section class="section page"><div class="section-head"><h2>${T("globalFilters")}</h2><p>${T("globalHint")}</p></div>
@@ -618,6 +635,9 @@ async function renderSettings() {
           <button class="group-row ${a.youtubeTv ? "on" : ""}" data-nav data-fid="yt-tv" data-yt-tv>
             <span class="gr-main"><span class="gr-name">${T("ytTv")}</span><br><span class="gr-sub">${T("ytTvHint")}</span></span>
             <i class="toggle ${a.youtubeTv ? "on" : ""}"></i></button>`}
+          <button class="group-row" data-nav data-fid="upd" ${S.upd.info?.update ? "data-update-now" : "data-update-check"}>
+            <span class="gr-main"><span class="gr-name">${S.upd.info?.update ? T("updAvail", { v: esc(S.upd.info.update.version) }) : T("updCheck")}</span><br>
+            <span class="gr-sub upd-status">${esc(S.upd.msg || (S.upd.info && !S.upd.info.update && !S.upd.info.error ? T("updLatest") : ""))}</span></span></button>
           <button class="group-row" data-nav data-fid="log" data-share-log><span class="gr-main"><span class="gr-name">${T("sendLog")}</span></span></button>
           <button class="group-row" data-nav data-fid="exit" data-exit><span class="gr-main"><span class="gr-name">${T("exitApp")}</span></span></button>
         </div>
@@ -684,6 +704,40 @@ window.salikResume = function () {
 };
 const refreshApp = () => fetch("/data/app.json").then((r) => r.json()).then((a) => { S.app = a; }).catch(() => {});
 
+/* ---------- Updates: /data/update.json (app-status.json on GitHub), installed by the app itself ---------- */
+
+function setUpdMsg(msg) {
+  S.upd.msg = msg;
+  document.querySelectorAll(".upd-status").forEach((el) => { el.textContent = msg; });
+}
+
+async function checkUpdate(manual) {
+  if (manual) setUpdMsg(T("updChecking"));
+  const info = await fetch("/data/update.json").then((r) => r.json()).catch(() => ({ error: "offline" }));
+  const had = !!S.upd.info?.update;
+  S.upd.info = info;
+  S.upd.msg = info.error ? (manual ? T("updFailed") : "") : info.update ? "" : manual ? T("updLatest") : "";
+  const name = current().name;
+  if ((manual && name === "settings") || (!had && info.update && (name === "home" || name === "settings"))) { if (!$modalRoot.firstChild) rerender(manual ? "upd" : undefined); }
+  else setUpdMsg(S.upd.msg);
+}
+
+window.addEventListener("salik-update", (e) => {
+  let p = null;
+  try { p = JSON.parse(e.detail); } catch (_) { return; }
+  const msg = {
+    downloading: () => T("updDownloading", { p: p.pct >= 0 ? p.pct + "%" : "" }),
+    permission: () => T("updPermission"),
+    installing: () => T(S.app?.platform === "windows" ? "updRestarting" : "updInstalling"),
+    restarting: () => T("updRestarting"),
+    saved: () => T("updSaved"),
+    error: () => T("updError", { e: String(p.error || "") })
+  }[p.state];
+  if (!msg) return;
+  setUpdMsg(msg());
+  if (p.state !== "downloading") toast(msg());
+});
+
 /* ---------- Local player: a file on this device, filtered like the platforms ---------- */
 
 async function renderLocalPlayer() {
@@ -695,6 +749,8 @@ async function renderLocalPlayer() {
     canPickFiles: S.app?.canPickFiles !== false,
     preselect: current().key || null,
     fixAudio: window.salikWin ? (file) => window.salikWin.fixAudio(file) : undefined, // Windows: "No sound?" (ffmpeg)
+    // stream links + .m3u lists through the app's /proxy; Windows sends video through it too (no mixed content there)
+    streams: { proxyMedia: S.app?.platform === "windows", hlsScript: "vendor/hls.min.js" },
     onExit: () => window.salikBack()
   });
 }
@@ -953,6 +1009,12 @@ document.addEventListener("click", async (e) => {
     openIssue(EN ? "[Suggestion] " : "[اقتراح] ", (EN ? "**Suggestion:**\n\n" : "**الاقتراح:**\n\n") + deviceLine(), "suggestion"); return;
   }
   if (d.source !== undefined) { native.openExternal(GITHUB_REPO); return; }
+  if (d.updateCheck !== undefined) { checkUpdate(true); return; }
+  if (d.updateNow !== undefined) {
+    if (typeof native.installUpdate !== "function") { native.openExternal(GITHUB_REPO + "/releases/latest"); return; }
+    setUpdMsg(T("updDownloading", { p: "" }));
+    native.installUpdate(); return;
+  }
   if (d.shareLog !== undefined) { native.shareLog(); return; }
   if (d.exit !== undefined) { native.exitApp(); return; }
 });
@@ -1134,6 +1196,7 @@ $rail.addEventListener("click", (e) => { if (e.target.closest(".rail-item")) set
   if (after === "settings") S.stack = [{ name: "home" }, { name: "settings" }];
   await load(false);
   if (S.app?.companionAsk && !S.error) window.salikCompanionAsk(S.app.companionAsk);
+  setTimeout(() => checkUpdate(false), 2500);
   fetch("/data/library-fresh.json").then((r) => r.json()).then((lib) => {
     if (lib.__error) return;
     // redraw when anything visible changed (a title added, removed, renamed or re-timed), not only the count

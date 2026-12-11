@@ -1,4 +1,5 @@
 import { parseTimingsFile } from "./timings-file.js";
+import { parseM3U, classifyText, kindFromUrl, preferHls, proxyUrl } from "./m3u.js";
 
 /*
  * Salik local player: plays a video file from the device (or a direct video link) with a library
@@ -8,6 +9,9 @@ import { parseTimingsFile } from "./timings-file.js";
  *
  *   const stop = mountLocalPlayer(root, { library, settings, disabledStore, lang, onExit });
  *   stop();   // pauses and frees the video when the page or route closes
+ *
+ * Apps only (Android / TV / Windows): opts.streams = { proxyMedia, hlsScript } adds stream links (HLS .m3u8) and
+ * .m3u lists, fetched through the app's same-origin /proxy (m3u.js). The extension page never passes it.
  */
 
 const STR = {
@@ -54,7 +58,16 @@ const STR = {
     noAudio: ["🔊 مفيش صوت؟", "🔊 No sound?"],
     fixingAudio: ["بنجهّز الصوت… (دقيقة أو اتنين)", "Preparing the audio… (a minute or two)"],
     audioFailed: ["معرفناش نجهّز الصوت للملف ده.", "Couldn't prepare this file's audio."],
-    whatHappened: ["⏭ اللي حصل في المشهد اللي اتعدّى:", "⏭ What happened in the skipped scene:"]
+    whatHappened: ["⏭ اللي حصل في المشهد اللي اتعدّى:", "⏭ What happened in the skipped scene:"],
+    orStream: ["أو رابط فيديو أو بث أو قائمة (mp4 / m3u8 / m3u)", "or a video, stream or list link (mp4 / m3u8 / m3u)"],
+    m3uFile: ["قائمة m3u من جهازك", "An .m3u list from your device"],
+    listN: ["القائمة: {n} عنصر — اختار واحد", "List: {n} items — pick one"],
+    listSearch: ["ابحث في القائمة", "Search the list"],
+    listEmpty: ["القائمة مفيهاش روابط تشتغل.", "The list has no playable links."],
+    loading: ["بنفتح الرابط…", "Opening the link…"],
+    linkFailed: ["معرفناش نفتح الرابط. اتأكد منه أو من النت.", "Couldn't open the link. Check it or your connection."],
+    streamFailed: ["البث وقف أو مش متاح دلوقتي.", "The stream stopped or isn't available now."],
+    pickedEntry: ["▶ {n}", "▶ {n}"]
 };
 
 const RELEASE_HINT = /\b(blu-?ray|bdrip|brrip|bdremux|remux|web-?dl|webrip|dvd(?:rip)?|ntsc)\b/i;
@@ -128,13 +141,15 @@ export function mountLocalPlayer(root, opts) {
         return s;
     };
     const titles = playableTitles(o.library);
-    const state = { file: null, url: "", subFile: null, chosen: null, q: "", guessed: null, fileTitle: null, release: "", timingsRelease: "" };
+    const state = { file: null, url: "", subFile: null, chosen: null, q: "", guessed: null, fileTitle: null, release: "", timingsRelease: "",
+        kind: "", headers: null, entry: null, playlist: null, lq: "" };
+    const ST = o.streams || null;
     if (o.preselect) state.chosen = titles.find((t) => t.key === o.preselect) || null;
     const REL = Core.RELEASES || null;
     const relName = (k) => (REL && REL[k] ? REL[k][EN ? "en" : "ar"] : k);
     const relOptions = (sel, first) => `<option value="">${esc(first)}</option>` +
         (REL ? Object.keys(REL).map((k) => `<option value="${k}" ${k === sel ? "selected" : ""}>${esc(relName(k))}</option>`).join("") : "");
-    let video = null, raf = 0, objectUrl = "", subUrl = "", destroyed = false;
+    let video = null, raf = 0, objectUrl = "", subUrl = "", destroyed = false, hls = null;
 
     root.classList.add("salik-lp");
     injectStyle();
@@ -149,7 +164,16 @@ export function mountLocalPlayer(root, opts) {
               <label class="lp-btn lp-primary" tabindex="0" data-nav data-fid="lp-file">📁 ${T("file")}<input type="file" id="lp-file" accept="video/*,.mkv,.mp4,.webm,.m4v,.mov,.avi,.ts" ${o.multiple ? "multiple" : ""} hidden></label>
               <span class="lp-name" id="lp-file-name">${esc(state.queue && state.queue.length > 1 ? T("queueN", { n: state.queue.length }) : state.file ? state.file.name : "")}</span>
             </div>
-            <input class="lp-input" id="lp-url" type="url" dir="ltr" data-nav data-fid="lp-url" placeholder="${T("orLink")}" value="${esc(state.url)}">
+            <input class="lp-input" id="lp-url" type="url" dir="ltr" data-nav data-fid="lp-url" placeholder="${T(ST ? "orStream" : "orLink")}" value="${esc(state.url)}">
+            ${ST ? `<div class="lp-row">
+              <label class="lp-btn" tabindex="0" data-nav data-fid="lp-m3u">📋 ${T("m3uFile")}<input type="file" id="lp-m3u" accept=".m3u,.m3u8,audio/x-mpegurl,application/x-mpegurl,text/plain" hidden></label>
+              <span class="lp-name" id="lp-entry">${state.entry ? esc(T("pickedEntry", { n: state.entry.name })) : ""}</span>
+            </div>` : ""}
+            ${ST && state.playlist ? `<div class="lp-pl">
+              <b>${T("listN", { n: state.playlist.length })}</b>
+              <input class="lp-input" id="lp-lq" type="search" data-nav data-fid="lp-lq" placeholder="${T("listSearch")}" value="${esc(state.lq)}" autocomplete="off">
+              <div class="lp-list" id="lp-pl"></div>
+            </div>` : ""}
             <div class="lp-row">
               <label class="lp-btn" tabindex="0" data-nav data-fid="lp-sub">💬 ${T("sub")}<input type="file" id="lp-sub" accept=".srt,.vtt,text/vtt" hidden></label>
               <span class="lp-name" id="lp-sub-name">${esc(state.subFile ? state.subFile.name : "")}</span>
@@ -197,10 +221,12 @@ export function mountLocalPlayer(root, opts) {
         });
         root.querySelector("#lp-url").addEventListener("input", (e) => {
             state.url = e.target.value.trim();
+            state.kind = ""; state.headers = null; state.entry = null;
             const name = decodeURIComponent(state.url.split(/[?#]/)[0].split("/").pop() || "");
             const g = guessTitle(name, titles);
             if (g) { state.guessed = g; if (!state.chosen) state.chosen = g; drawList(); }
         });
+        if (ST) bindStreams(drawList);
         root.querySelector("#lp-tfile").addEventListener("change", async (e) => {
             const f = e.target.files[0];
             if (!f) return;
@@ -225,8 +251,17 @@ export function mountLocalPlayer(root, opts) {
             drawList();
             root.querySelector("#lp-play").focus();
         });
-        root.querySelector("#lp-play").addEventListener("click", () => {
+        root.querySelector("#lp-play").addEventListener("click", async () => {
             if (!state.file && !/^https?:\/\//i.test(state.url)) { toast(T("needFile")); return; }
+            if (ST && !state.file && !state.kind) {
+                state.url = preferHls(state.url);
+                toast(T("loading"));
+                const r = await probe(state.url, state.headers);
+                if (destroyed) return;
+                if (r.error) { toast(T("linkFailed")); return; }
+                if (r.kind === "playlist") { showPlaylist(r.items); return; }
+                state.kind = r.kind;
+            }
             if (!state.chosen) { toast(T("needTitle")); return; }
             renderPlayer();
         });
@@ -241,12 +276,17 @@ export function mountLocalPlayer(root, opts) {
         const disabled = t === state.fileTitle ? {} : (o.disabledStore || {})[t.key] || {};
         const filters = (t.item.filters || []).filter((f) => !disabled[f.id] && Core.timing(f) && Core.shouldFilter(f, o.settings || null));
         let offset = Number(t.item.platforms?.stremio?.offset_seconds) || 0;
-        const src = state.file ? (objectUrl = URL.createObjectURL(state.file)) : state.url;
+        const hasHeaders = !!(state.headers && Object.keys(state.headers).length);
+        const viaHls = !!ST && !state.file && state.kind === "hls";
+        const src = state.file ? (objectUrl = URL.createObjectURL(state.file))
+            : viaHls ? ""
+            : ST && (ST.proxyMedia || hasHeaders) ? proxyUrl(state.url, state.headers)
+            : state.url;
         // release format: timing seconds = video seconds × scale + offset
         const sync = t.item.sync || {};
         const timingsRel = state.timingsRelease || (REL && Core.normalizeRelease ? Core.normalizeRelease(sync.release) : "webdl");
         const runtime = Number(sync.runtimeSec) || 0;
-        const fileName = state.file ? state.file.name : decodeURIComponent(state.url.split(/[?#]/)[0].split("/").pop() || "");
+        const fileName = state.file ? state.file.name : state.entry ? state.entry.name : decodeURIComponent(state.url.split(/[?#]/)[0].split("/").pop() || "");
         let viewerRel = state.release || releaseFromName(fileName, Core) || timingsRel;
         let autoRel = !state.release;
         let scale = 1;
@@ -258,7 +298,7 @@ export function mountLocalPlayer(root, opts) {
 
         root.innerHTML = `
           <div class="lp-stage">
-            <video id="lp-video" controls autoplay playsinline src="${esc(src)}"></video>
+            <video id="lp-video" controls autoplay playsinline ${src ? `src="${esc(src)}"` : ""}></video>
             <div class="lp-cover" id="lp-cover" hidden><b>${T("hidden")}</b><span id="lp-cover-desc"></span></div>
             <div class="lp-badge" id="lp-badge" hidden></div>
             <div class="lp-summary" id="lp-summary" hidden></div>
@@ -280,7 +320,9 @@ export function mountLocalPlayer(root, opts) {
             viewerRel = e.target.value || releaseFromName(fileName, Core) || timingsRel;
             applyRelease();
         });
+        if (viaHls) startHls(video);
         video.addEventListener("loadedmetadata", () => {
+            if (!isFinite(video.duration)) return; // live stream
             if (autoRel && Core.guessRelease) {
                 const g = Core.guessRelease(video.duration, runtime, timingsRel);
                 if (g) { viewerRel = g; applyRelease(); }
@@ -314,7 +356,7 @@ export function mountLocalPlayer(root, opts) {
         };
         const flash = (text) => { badge.textContent = text; badge.hidden = false; clearTimeout(badgeTimer); badgeTimer = setTimeout(() => { badge.hidden = true; }, 1500); };
         video.addEventListener("volumechange", () => { if (!weMuted) userMuted = video.muted; });
-        video.addEventListener("error", () => toast(T("cantPlay")));
+        video.addEventListener("error", () => toast(T(state.file ? "cantPlay" : ST ? "streamFailed" : "cantPlay")));
 
         const tick = () => {
             if (destroyed || !video) return;
@@ -390,10 +432,119 @@ export function mountLocalPlayer(root, opts) {
 
     function stopVideo() {
         cancelAnimationFrame(raf);
+        if (hls) { try { hls.destroy(); } catch (_) {} hls = null; }
         root.removeEventListener("keydown", onKey);
         if (video) { video.pause(); video.removeAttribute("src"); video.load(); video = null; }
         if (objectUrl) { URL.revokeObjectURL(objectUrl); objectUrl = ""; }
         if (subUrl) { URL.revokeObjectURL(subUrl); subUrl = ""; }
+    }
+
+    /* ---------- Streams (apps only) ---------- */
+
+    function bindStreams(drawList) {
+        const m3u = root.querySelector("#lp-m3u");
+        m3u.addEventListener("click", (e) => { if (o.canPickFiles === false) { e.preventDefault(); toast(T("noPicker")); } });
+        m3u.addEventListener("change", async (e) => {
+            const f = e.target.files[0];
+            if (!f) return;
+            const text = await f.text();
+            if (destroyed) return;
+            showPlaylist(parseM3U(text, ""));
+        });
+        const pl = root.querySelector("#lp-pl");
+        if (!pl) return;
+        const draw = () => {
+            const q = norm(state.lq);
+            const rows = state.playlist.filter((it) => !q || norm(it.name + " " + it.group).includes(q)).slice(0, 150);
+            pl.innerHTML = rows.map((it) => `<button class="lp-item ${state.entry === it ? "on" : ""}" data-nav data-fid="lp-e-${state.playlist.indexOf(it)}" data-entry="${state.playlist.indexOf(it)}">
+                <span>${esc(it.name)}</span>${it.group ? `<small>${esc(it.group)}</small>` : ""}</button>`).join("");
+        };
+        draw();
+        root.querySelector("#lp-lq").addEventListener("input", (e) => { state.lq = e.target.value; draw(); });
+        pl.addEventListener("click", (e) => {
+            const b = e.target.closest("[data-entry]");
+            if (!b) return;
+            const it = state.playlist[Number(b.dataset.entry)];
+            if (!it) return;
+            state.entry = it; state.url = preferHls(it.url); state.headers = it.headers; state.kind = kindFromUrl(state.url) === "hls" ? "hls" : "";
+            root.querySelector("#lp-url").value = it.url;
+            root.querySelector("#lp-entry").textContent = T("pickedEntry", { n: it.name });
+            const g = guessTitle(it.name, titles);
+            state.guessed = g;
+            if (g) state.chosen = g;
+            draw(); drawList();
+            root.querySelector("#lp-play").focus();
+        });
+    }
+
+    function showPlaylist(items) {
+        if (!items.length) { toast(T("listEmpty")); return; }
+        state.playlist = items; state.entry = null; state.kind = ""; state.lq = "";
+        renderSetup();
+        root.querySelector("#lp-lq")?.focus();
+    }
+
+    /* What a link is: a direct video, an HLS stream or a list. Reads only the first bytes unless it's a list. */
+    async function probe(url, headers) {
+        const byName = kindFromUrl(url);
+        if (byName === "hls" || byName === "direct") return { kind: byName };
+        try {
+            const res = await fetch(proxyUrl(url, headers), { headers: { Range: "bytes=0-8191" } });
+            if (!res.ok) return { error: "HTTP " + res.status };
+            const ct = res.headers.get("content-type") || "";
+            if (/^(video|audio)\//i.test(ct) && !/mpegurl/i.test(ct)) { res.body?.cancel().catch(() => {}); return { kind: "direct" }; }
+            const reader = res.body.getReader();
+            const first = await reader.read();
+            reader.cancel().catch(() => {});
+            const kind = classifyText(new TextDecoder().decode(first.value || new Uint8Array()));
+            if (kind === "hls") return { kind: "hls" };
+            if (kind !== "playlist") return { kind: "direct" };
+            const full = await fetch(proxyUrl(url, headers));
+            if (!full.ok) return { error: "HTTP " + full.status };
+            return { kind: "playlist", items: parseM3U(await full.text(), url) };
+        } catch (e) {
+            return { error: String(e && e.message || e) };
+        }
+    }
+
+    function loadHlsLib() {
+        if (globalThis.Hls) return Promise.resolve(globalThis.Hls);
+        return new Promise((resolve, reject) => {
+            const s = document.createElement("script");
+            s.src = ST.hlsScript || "vendor/hls.min.js";
+            s.onload = () => (globalThis.Hls ? resolve(globalThis.Hls) : reject(new Error("hls.js missing")));
+            s.onerror = () => reject(new Error("hls.js failed to load"));
+            document.head.appendChild(s);
+        });
+    }
+
+    async function startHls(v) {
+        const url = state.url, headers = state.headers;
+        let Hls;
+        try { Hls = await loadHlsLib(); } catch (_) { Hls = null; }
+        if (destroyed || v !== video) return;
+        if (!Hls || !Hls.isSupported()) { v.src = proxyUrl(url, headers); return; } // native HLS (if any) through the proxy
+        // every playlist, key and segment goes through /proxy; hls.js still sees the real address (relative links work)
+        const Base = Hls.DefaultConfig.loader;
+        class ProxyLoader extends Base {
+            load(context, config, callbacks) {
+                const real = context.url;
+                const ok = callbacks.onSuccess;
+                context.url = proxyUrl(real, headers);
+                super.load(context, config, { ...callbacks, onSuccess: (response, stats, ctx, net) => {
+                    response.url = real; if (ctx) ctx.url = real; ok(response, stats, ctx, net);
+                } });
+            }
+        }
+        hls = new Hls({ loader: ProxyLoader, enableWorker: true, lowLatencyMode: false });
+        let recovered = false;
+        hls.on(Hls.Events.ERROR, (_e, d) => {
+            if (!d || !d.fatal) return;
+            if (d.type === Hls.ErrorTypes.MEDIA_ERROR && !recovered) { recovered = true; hls.recoverMediaError(); return; }
+            toast(T("streamFailed"));
+        });
+        hls.loadSource(url);
+        hls.attachMedia(v);
     }
 
     function toast(msg) {
@@ -429,6 +580,7 @@ function injectStyle() {
 .salik-lp .lp-item { display: flex; justify-content: space-between; gap: 10px; text-align: start; padding: 10px 12px; border-radius: 10px; border: 1px solid rgba(127,127,127,.25); background: transparent; color: inherit; font: inherit; cursor: pointer; }
 .salik-lp .lp-item.on { border-color: var(--lp-accent); background: rgba(31,138,92,.12); font-weight: 700; }
 .salik-lp .lp-item small { opacity: .7; }
+.salik-lp .lp-pl { display: flex; flex-direction: column; gap: 8px; padding: 10px; border-radius: 12px; border: 1px dashed rgba(127,127,127,.4); }
 .salik-lp .lp-stage { position: fixed; inset: 0; background: #000; z-index: 9999; display: flex; flex-direction: column; }
 .salik-lp video { flex: 1; width: 100%; min-height: 0; background: #000; }
 .salik-lp video.lp-blurred { filter: blur(48px) brightness(.6); }

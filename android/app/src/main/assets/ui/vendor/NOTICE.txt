@@ -1,0 +1,2 @@
+hls.js 1.7.5 (https://github.com/video-dev/hls.js), Apache License 2.0 — see LICENSE-hls.txt.
+Used by the Android, Android TV and Windows apps to play HLS (.m3u8) stream links in the local player.

@@ -348,3 +348,7 @@ img { display: block; }
 .guide .guide-sec { margin-top: 16px; }
 .guide .guide-sec ul { margin: 8px 0 0; padding-inline-start: 20px; display: flex; flex-direction: column; gap: 8px; line-height: 1.7; color: var(--ink-soft); }
 .guide .guide-sec h3 { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; }
+
+/* update banner (home) */
+.upd-banner { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; border-color: var(--green); }
+.upd-banner .hint { margin: 0; }
