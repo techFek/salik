@@ -22,6 +22,7 @@ const FILES = [
     ["app/services.js", "ui/ext-app/services.js"],
     ["app/i18n.js", "ui/ext-app/i18n.js"],
     ["app/local-player.js", "ui/ext-app/local-player.js"],
+    ["app/m3u.js", "ui/ext-app/m3u.js"],
     ["app/timings-file.js", "ui/ext-app/timings-file.js"],
     ["importer/importer.js", "ui/ext-app/importer.js"],
     ["library.json", "data/library.json"]

@@ -1,7 +1,7 @@
 {
   "name": "salik-windows",
   "productName": "سالك",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "description": "سالك لويندوز: نفس تطبيق الأندرويد والتلفزيون — المنصات بالفلترة وأفلامك المحلية",
   "main": "main.js",
   "license": "MIT",
@@ -25,6 +25,7 @@
     "artifactName": "Salik-Windows-${version}-${arch}.${ext}",
     "files": [
       "main.js",
+      "updater.js",
       "preload-home.js",
       "preload-platform.js",
       "preload-detector.js",

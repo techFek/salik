@@ -4,6 +4,8 @@
  *  - Platforms open in their own window with the Salik engine injected at document start (like MainActivity.kt)
  *  - Local files play in the shared local player, with the "No sound?" ffmpeg fix
  *  - Experimental hide women / men / nsfw on YouTube, Dailymotion & Stremio (frames are readable there only)
+ *  - Stream links / .m3u lists in the local player go through salik://app/proxy (no CORS, no mixed content)
+ *  - Updates itself from app-status.json (updater.js)
  */
 const { app, BrowserWindow, ipcMain, net, shell, Menu, protocol, session, dialog } = require("electron");
 const path = require("path");
@@ -11,6 +13,7 @@ const fs = require("fs");
 const crypto = require("crypto");
 const { spawn } = require("child_process");
 const { pathToFileURL } = require("url");
+const Updater = require("./updater");
 
 // keep settings & platform sign-ins in %APPDATA%\\Salik even though the app is now named «سالك»
 app.setPath("userData", path.join(app.getPath("appData"), "Salik"));
@@ -98,6 +101,52 @@ function appJson() {
         youtubeTv: false, stremioServer: "", companionEnabled: false };
 }
 
+/* ---------- Stream proxy: salik://app/proxy?u=<http(s) link>&h=<{"User-Agent","Referer","Origin"}> ---------- */
+const PROXY_HEADERS = ["User-Agent", "Referer", "Origin"];
+const PASS_BACK = ["content-type", "content-length", "content-range", "accept-ranges", "last-modified", "etag"];
+async function proxy(req, u) {
+    let target;
+    try { target = new URL(u.searchParams.get("u") || ""); } catch (_) { return new Response("bad url", { status: 400 }); }
+    if (!/^https?:$/.test(target.protocol)) return new Response("bad url", { status: 400 });
+    const headers = {};
+    let extra = {};
+    try { extra = JSON.parse(u.searchParams.get("h") || "{}") || {}; } catch (_) {}
+    for (const k of PROXY_HEADERS) if (typeof extra[k] === "string" && extra[k]) headers[k] = extra[k].slice(0, 500);
+    const range = req.headers.get("range");
+    if (range) headers.Range = range;
+    try {
+        const res = await net.fetch(target.href, { headers, redirect: "follow" });
+        const out = new Headers({ "cache-control": "no-store" });
+        for (const h of PASS_BACK) { const v = res.headers.get(h); if (v) out.set(h, v); }
+        return new Response(res.body, { status: res.status, headers: out });
+    } catch (e) {
+        log("proxy failed:", target.host, e.message);
+        return new Response("proxy error", { status: 502 });
+    }
+}
+
+/* ---------- Updates ---------- */
+const updater = Updater.create({ app, net, shell, spawn, log });
+async function updateJson() {
+    try {
+        const r = await updater.check();
+        return { current: r.current, update: r.update ? { version: r.update.version, notes: r.update.notes } : null, canInstall: r.mode !== "dev" };
+    } catch (e) {
+        return { current: app.getVersion(), update: null, error: e.message };
+    }
+}
+async function installUpdate() {
+    const send = (p) => { if (home && !home.isDestroyed()) home.webContents.send("salik:update-progress", JSON.stringify(p)); };
+    try {
+        const r = await updater.install(send);
+        if (r === "quit") { send({ state: "restarting" }); setTimeout(() => app.quit(), 600); }
+        else send({ state: "saved" });
+    } catch (e) {
+        log("update failed:", e.message);
+        send({ state: "error", error: e.message });
+    }
+}
+
 /* ---------- salik://app/ ---------- */
 function registerProtocol() {
     protocol.handle("salik", async (req) => {
@@ -107,6 +156,13 @@ function registerProtocol() {
         if (p === "/data/library.json") return json(libraryLocal().raw);
         if (p === "/data/library-fresh.json") return json((await libraryFresh()).raw);
         if (p === "/data/app.json") return json(appJson());
+        if (p === "/data/update.json") return json(await updateJson());
+        if (p === "/proxy") {
+            // only the Salik pages (home window) may use it
+            const ref = req.referrer || req.headers.get("referer") || "";
+            if (/^https?:/i.test(ref)) return new Response("forbidden", { status: 403 });
+            return proxy(req, u);
+        }
         if (!p.startsWith("/assets/")) return new Response("not found", { status: 404 });
         const file = path.normalize(path.join(ASSETS, p.slice("/assets/".length)));
         if (!file.startsWith(ASSETS) || !fs.existsSync(file)) return new Response("not found", { status: 404 });
@@ -313,6 +369,7 @@ ipcMain.on("salik:app", async (_e, name, a, b) => {
             if (!r.canceled && r.filePath) fs.writeFileSync(r.filePath, "Salik for Windows " + app.getVersion() + " library=" + lib.source + "\n----\n" + LOG.join("\n"));
             return;
         }
+        case "installUpdate": return installUpdate();
         case "exitApp": return app.quit();
     }
 });
