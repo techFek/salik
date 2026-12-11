@@ -1,0 +1,23 @@
+{
+  "clean_edition": {
+    "credit": "تنقيح أسامة السواف",
+    "credit_en": "Edited by Osama Sawaf",
+    "source": "got-censored.com",
+    "url": "https://www.got-censored.com/37"
+  },
+  "episode": 7,
+  "filters": [],
+  "parent_series_id": "game of thrones",
+  "platforms": {
+    "clean_edition": {
+      "url": "https://www.got-censored.com/37"
+    },
+    "stremio": {
+      "id": "tt0944947:4:7",
+      "url": "https://www.got-censored.com/37"
+    }
+  },
+  "season": 4,
+  "title": "Game of Thrones - S4E7: Mockingbird",
+  "type": "episode"
+}

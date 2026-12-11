@@ -219,235 +219,55 @@
       "start": 2402.12
     },
     {
-      "action_type": "skip",
-      "category": "nudity",
-      "end": 2860.95,
-      "id": 25,
-      "original_description": "Nudity",
-      "reason": "لقطة بصرية إيحائية غير مناسبة عائلياً",
-      "start": 2858.56
-    },
-    {
-      "action_type": "skip",
-      "category": "nudity",
-      "end": 2876.89,
-      "id": 26,
-      "original_description": "Nudity",
-      "reason": "لقطة بصرية إيحائية غير مناسبة عائلياً",
-      "start": 2869.18
-    },
-    {
       "action_type": "mute",
       "category": "Language",
       "end": 2912.19,
-      "id": 27,
+      "id": 25,
       "original_description": "horny",
       "reason": "الفاظ خارجة",
       "start": 2911.68
     },
     {
-      "action_type": "skip",
-      "category": "nudity",
-      "end": 2934.7,
-      "id": 28,
-      "original_description": "Nudity",
-      "reason": "لقطة بصرية إيحائية غير مناسبة عائلياً",
-      "start": 2930.73
-    },
-    {
-      "action_type": "skip",
-      "category": "nudity",
-      "end": 3482.24,
-      "id": 29,
-      "original_description": "Nudity",
-      "reason": "لقطة بصرية إيحائية غير مناسبة عائلياً",
-      "start": 3471
-    },
-    {
-      "action_type": "skip",
-      "category": "Violence",
-      "end": 3503.76,
-      "id": 30,
-      "original_description": "Violence",
-      "reason": "لقطة بصرية إيحائية غير مناسبة عائلياً",
-      "start": 3490.17
-    },
-    {
-      "action_type": "skip",
-      "category": "nudity",
-      "end": 3499.81,
-      "id": 31,
-      "original_description": "Nudity",
-      "reason": "لقطة بصرية إيحائية غير مناسبة عائلياً",
-      "start": 3492.24
-    },
-    {
-      "action_type": "skip",
-      "category": "Violence",
-      "end": 3528.49,
-      "id": 32,
-      "original_description": "Violence",
-      "reason": "لقطة بصرية إيحائية غير مناسبة عائلياً",
-      "start": 3507.99
-    },
-    {
-      "action_type": "skip",
-      "category": "nudity",
-      "end": 3521.68,
-      "id": 33,
-      "original_description": "Nudity",
-      "reason": "لقطة بصرية إيحائية غير مناسبة عائلياً",
-      "start": 3517.15
-    },
-    {
       "action_type": "mute",
       "category": "Language",
       "end": 3534.98,
-      "id": 34,
+      "id": 26,
       "original_description": "god",
       "reason": "الفاظ خارجة",
       "start": 3534.59
     },
     {
-      "action_type": "skip",
-      "category": "nudity",
-      "end": 3707.99,
-      "id": 35,
-      "original_description": "Nudity",
-      "reason": "لقطة بصرية إيحائية غير مناسبة عائلياً",
-      "start": 3703.52
-    },
-    {
       "action_type": "mute",
       "category": "Language",
       "end": 3825.08,
-      "id": 36,
+      "id": 27,
       "original_description": "fuck",
       "reason": "الفاظ خارجة",
       "start": 3824.7
     },
     {
-      "action_type": "skip",
-      "category": "Violence",
-      "end": 3832.1,
-      "id": 37,
-      "original_description": "Violence",
-      "reason": "لقطة بصرية إيحائية غير مناسبة عائلياً",
-      "start": 3824.85
-    },
-    {
-      "action_type": "skip",
-      "category": "Violence",
-      "end": 3908.88,
-      "id": 38,
-      "original_description": "Violence",
-      "reason": "لقطة بصرية إيحائية غير مناسبة عائلياً",
-      "start": 3905.86
-    },
-    {
-      "action_type": "skip",
-      "category": "Violence",
-      "end": 3923.71,
-      "id": 39,
-      "original_description": "Violence",
-      "reason": "لقطة بصرية إيحائية غير مناسبة عائلياً",
-      "start": 3919.46
-    },
-    {
-      "action_type": "skip",
-      "category": "Violence",
-      "end": 3996.36,
-      "id": 40,
-      "original_description": "Violence",
-      "reason": "لقطة بصرية إيحائية غير مناسبة عائلياً",
-      "start": 3991.05
-    },
-    {
       "action_type": "mute",
       "category": "Language",
       "end": 4004.67,
-      "id": 41,
+      "id": 28,
       "original_description": "fuck",
       "reason": "الفاظ خارجة",
       "start": 4003.75
     },
     {
-      "action_type": "skip",
-      "category": "Violence",
-      "end": 4065.99,
-      "id": 42,
-      "original_description": "Violence",
-      "reason": "لقطة بصرية إيحائية غير مناسبة عائلياً",
-      "start": 4043.19
-    },
-    {
-      "action_type": "skip",
-      "category": "Violence",
-      "end": 4072.93,
-      "id": 43,
-      "original_description": "Violence",
-      "reason": "لقطة بصرية إيحائية غير مناسبة عائلياً",
-      "start": 4070.27
-    },
-    {
-      "action_type": "skip",
-      "category": "Violence",
-      "end": 4127.23,
-      "id": 44,
-      "original_description": "Violence",
-      "reason": "لقطة بصرية إيحائية غير مناسبة عائلياً",
-      "start": 4079.5
-    },
-    {
       "action_type": "mute",
       "category": "Language",
       "end": 4182.72,
-      "id": 45,
+      "id": 29,
       "original_description": "hell",
       "reason": "الفاظ خارجة",
       "start": 4182.42
     },
     {
-      "action_type": "skip",
-      "category": "Violence",
-      "end": 4303.85,
-      "id": 46,
-      "original_description": "Violence",
-      "reason": "لقطة بصرية إيحائية غير مناسبة عائلياً",
-      "start": 4299.33
-    },
-    {
-      "action_type": "skip",
-      "category": "Violence",
-      "end": 4323.12,
-      "id": 47,
-      "original_description": "Violence",
-      "reason": "لقطة بصرية إيحائية غير مناسبة عائلياً",
-      "start": 4318.87
-    },
-    {
-      "action_type": "skip",
-      "category": "Violence",
-      "end": 4343.59,
-      "id": 48,
-      "original_description": "Violence",
-      "reason": "لقطة بصرية إيحائية غير مناسبة عائلياً",
-      "start": 4336.39
-    },
-    {
-      "action_type": "skip",
-      "category": "Violence",
-      "end": 4411.28,
-      "id": 49,
-      "original_description": "Violence",
-      "reason": "لقطة بصرية إيحائية غير مناسبة عائلياً",
-      "start": 4349.61
-    },
-    {
       "action_type": "mute",
       "category": "Language",
       "end": 4418.67,
-      "id": 50,
+      "id": 30,
       "original_description": "fuck",
       "reason": "الفاظ خارجة",
       "start": 4417.67
@@ -456,7 +276,7 @@
       "action_type": "mute",
       "category": "Language",
       "end": 4583.99,
-      "id": 51,
+      "id": 31,
       "original_description": "fucking",
       "reason": "الفاظ خارجة",
       "start": 4583.71
@@ -465,34 +285,16 @@
       "action_type": "mute",
       "category": "Language",
       "end": 4590.99,
-      "id": 52,
+      "id": 32,
       "original_description": "fucking",
       "reason": "الفاظ خارجة",
       "start": 4590.64
     },
     {
-      "action_type": "skip",
-      "category": "Violence",
-      "end": 4762.75,
-      "id": 53,
-      "original_description": "Violence",
-      "reason": "لقطة بصرية إيحائية غير مناسبة عائلياً",
-      "start": 4760.37
-    },
-    {
-      "action_type": "skip",
-      "category": "Violence",
-      "end": 4785.91,
-      "id": 54,
-      "original_description": "Violence",
-      "reason": "لقطة بصرية إيحائية غير مناسبة عائلياً",
-      "start": 4776.9
-    },
-    {
       "action_type": "mute",
       "category": "Language",
       "end": 4919.12,
-      "id": 55,
+      "id": 33,
       "original_description": "fuck",
       "reason": "الفاظ خارجة",
       "start": 4916.42
@@ -501,7 +303,7 @@
       "action_type": "mute",
       "category": "Language",
       "end": 5430.15,
-      "id": 56,
+      "id": 34,
       "original_description": "horny",
       "reason": "الفاظ خارجة",
       "start": 5429.76

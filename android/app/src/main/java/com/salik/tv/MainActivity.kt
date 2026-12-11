@@ -54,6 +54,7 @@ class MainActivity : Activity() {
     private lateinit var backend: SalikBackend
     private var bridge: ExtensionBridge? = null
     private var genderDetector: GenderDetector? = null
+    private var cursor: TvCursor? = null
     private var customView: View? = null
     private var customViewCallback: WebChromeClient.CustomViewCallback? = null
     private var documentStartSupported = false
@@ -75,6 +76,7 @@ class MainActivity : Activity() {
         webView = WebView(this)
         root.addView(webView, FrameLayout.LayoutParams(MATCH_PARENT, MATCH_PARENT))
         setContentView(root)
+        if (TvCursor.isTv(this)) cursor = TvCursor(this, root, webView).also { it.enabled = settings.getBoolean("tvCursor", true) }
 
         spoofJs = assets.open("salik/spoof.js").bufferedReader().use { it.readText() }
         diagJs = assets.open("salik/diag.js").bufferedReader().use { it.readText() }
@@ -126,6 +128,7 @@ class MainActivity : Activity() {
     private fun setTvMode(on: Boolean) {
         if (tvMode == on) return
         tvMode = on
+        if (on) cursor?.hide()
         webView.settings.userAgentString = if (on) tvUa else desktopUa
         applyUaMetadata()
         SalikLog.d(TAG, "YouTube TV mode = $on")
@@ -258,6 +261,7 @@ class MainActivity : Activity() {
             override fun onShowCustomView(view: View, callback: CustomViewCallback) {
                 if (customView != null) { callback.onCustomViewHidden(); return }
                 customView = view
+                cursor?.hide()
                 customViewCallback = callback
                 root.addView(view, FrameLayout.LayoutParams(MATCH_PARENT, MATCH_PARENT))
                 webView.visibility = View.GONE
@@ -325,13 +329,14 @@ class MainActivity : Activity() {
     private fun installGenderBlur() {
         val female = settings.getBoolean("hideFemale", false)
         val male = settings.getBoolean("hideMale", false)
-        if (!female && !male) return
+        val nsfw = settings.getBoolean("hideNsfw", false)
+        if (!female && !male && !nsfw) return
         val b = bridge ?: return
-        genderDetector = GenderDetector(this, root).also { b.genderDetector = it }
-        val cfg = org.json.JSONObject().put("female", female).put("male", male).put("ar", !Lang.isEnglish(this))
+        genderDetector = GenderDetector(this, root, faces = female || male, nsfw = nsfw).also { b.genderDetector = it }
+        val cfg = org.json.JSONObject().put("female", female).put("male", male).put("nsfw", nsfw).put("ar", !Lang.isEnglish(this))
         val js = "window.__SALIK_GENDER=$cfg;\n" + assets.open("salik/genderblur.js").bufferedReader().use { it.readText() }
         WebViewCompat.addDocumentStartJavaScript(webView, js, SalikConfig.GENDER_BLUR_ORIGINS + listOfNotNull(SalikConfig.stremioServerOrigin(this)?.takeIf { it.startsWith("https://") }))
-        SalikLog.d(TAG, "Experimental gender blur on: female=$female male=$male")
+        SalikLog.d(TAG, "Experimental auto blur on: female=$female male=$male nsfw=$nsfw")
     }
 
     private fun exitFullscreen() {
@@ -344,24 +349,105 @@ class MainActivity : Activity() {
 
     private fun showMenu() {
         val t = { ar: String, en: String -> Lang.t(this, ar, en) }
-        val items = arrayOf(
+        val c = cursor
+        val items = listOfNotNull(
             t("العودة إلى الرئيسية", "Back to home"),
+            t("مزامنة توقيت الفلاتر", "Sync the filter timings"),
             t("إرسال سجل التشخيص", "Send diagnostic log"),
             if (engineEnabled) t("إيقاف محرك الفلترة مؤقتًا", "Turn off the filtering engine") else t("تشغيل محرك الفلترة", "Turn on the filtering engine"),
-            t("إغلاق التطبيق", "Exit app")
-        )
+            t("إغلاق التطبيق", "Exit app"),
+            c?.let { if (it.enabled) t("إخفاء مؤشر الماوس", "Hide the mouse pointer") else t("إظهار مؤشر الماوس", "Show the mouse pointer") }
+        ).toTypedArray<CharSequence>()
         AlertDialog.Builder(this)
             .setTitle("Salik")
             .setItems(items) { _, which ->
                 when (which) {
                     0 -> finish()
-                    1 -> shareDiagnosticLog(this)
-                    2 -> {
+                    1 -> showSyncDialog()
+                    2 -> shareDiagnosticLog(this)
+                    3 -> {
                         settings.edit().putBoolean("engineEnabled", !engineEnabled).commit()
                         recreate()
                     }
-                    3 -> finishAffinity()
+                    4 -> finishAffinity()
+                    5 -> if (c != null) {
+                        c.enabled = !c.enabled
+                        settings.edit().putBoolean("tvCursor", c.enabled).apply()
+                    }
                 }
+            }
+            .setNegativeButton(t("رجوع", "Back"), null)
+            .show()
+    }
+
+    /** TV remote: arrows/OK drive the mouse pointer on websites (not in fullscreen video or YouTube TV, which use the D-pad). */
+    override fun dispatchKeyEvent(event: KeyEvent): Boolean {
+        val c = cursor
+        if (c != null && customView == null && !tvMode && c.handle(event)) return true
+        return super.dispatchKeyEvent(event)
+    }
+
+    /**
+     * Sync with the release the timings were made on, as a native list (easy with a TV remote).
+     * The engine (isolated.script.js) publishes what it knows in chrome.storage.local "salikSyncState"
+     * and takes the commands as a SALIK_SYNC_CMD runtime message.
+     */
+    private fun showSyncDialog() {
+        val t = { ar: String, en: String -> Lang.t(this, ar, en) }
+        val en = Lang.isEnglish(this)
+        val b = bridge
+        val st = b?.readLocal("salikSyncState") as? org.json.JSONObject
+        if (b == null || st == null) {
+            AlertDialog.Builder(this).setTitle(t("مزامنة سالك", "Salik sync"))
+                .setMessage(t("شغّل فيلمًا له توقيتات في سالك أولًا، ثم افتح المزامنة.", "Play a title that has Salik timings first, then open sync."))
+                .setPositiveButton(t("حسنًا", "OK"), null).show()
+            return
+        }
+        val send = { act: String, value: String? ->
+            b.broadcastRuntime(org.json.JSONObject().put("type", "SALIK_SYNC_CMD").put("act", act).put("value", value ?: org.json.JSONObject.NULL))
+        }
+        val releases = st.optJSONArray("releases") ?: org.json.JSONArray()
+        fun relName(key: String?): String {
+            for (i in 0 until releases.length()) {
+                val r = releases.getJSONObject(i)
+                if (r.optString("key") == key) return r.optString(if (en) "en" else "ar")
+            }
+            return key ?: ""
+        }
+        val chosen = st.optString("release").takeIf { it.isNotEmpty() && it != "null" }
+        val auto = st.optString("autoRelease").takeIf { it.isNotEmpty() && it != "null" }
+        val ref = st.optJSONObject("reference")
+        val offset = st.opt("offset").let { if (it is Number) it.toDouble() else null }
+        fun clock(sec: Double): String {
+            val s = sec.toLong().coerceAtLeast(0); val h = s / 3600; val m = (s % 3600) / 60; val r = s % 60
+            return if (h > 0) "%d:%02d:%02d".format(h, m, r) else "%d:%02d".format(m, r)
+        }
+        val actions = mutableListOf<Pair<String, () -> Unit>>()
+        actions += t("نسخة الفيلم: ", "Your copy: ") + (chosen?.let { relName(it) } ?: auto?.let { t("تلقائي — ", "auto — ") + relName(it) } ?: t("زي نسخة التوقيتات", "same as the timings")) to { showReleaseDialog(releases, chosen, send) }
+        if (ref != null) actions += t("هنا = ", "Here = ") + ref.optString("desc").take(60) + " (" + clock(ref.optDouble("time")) + ")" to { send("here", null) }
+        actions += t("الفلاتر أبكر ½ ث", "Filters ½ s earlier") to { send("earlier", null) }
+        actions += t("الفلاتر أبطأ ½ ث", "Filters ½ s later") to { send("later", null) }
+        if (offset != null || chosen != null) actions += t("إلغاء المزامنة", "Reset sync") to { send("reset", null) }
+        val msg = t("التوقيتات معمولة على: ", "Timings made on: ") + relName(st.optString("timingsRelease")) +
+            (offset?.let { t("\nالإزاحة الحالية: ", "\nCurrent offset: ") + it + t(" ث", " s") } ?: "") +
+            (ref?.let { t("\nلـ «هنا»: وقّف الفيلم على اللقطة دي الأول.", "\nFor \"Here\": pause the film on that moment first.") } ?: "")
+        AlertDialog.Builder(this)
+            .setTitle(t("مزامنة سالك", "Salik sync") + " — " + msg)
+            .setItems(actions.map { it.first }.toTypedArray()) { _, which -> actions[which].second() }
+            .setNegativeButton(t("رجوع", "Back"), null)
+            .show()
+    }
+
+    private fun showReleaseDialog(releases: org.json.JSONArray, chosen: String?, send: (String, String?) -> Unit) {
+        val t = { ar: String, en: String -> Lang.t(this, ar, en) }
+        val en = Lang.isEnglish(this)
+        val keys = listOf<String?>(null) + (0 until releases.length()).map { releases.getJSONObject(it).optString("key") }
+        val names = listOf(t("تلقائي / زي نسخة التوقيتات", "Auto / same as the timings")) +
+            (0 until releases.length()).map { releases.getJSONObject(it).optString(if (en) "en" else "ar") }
+        AlertDialog.Builder(this)
+            .setTitle(t("نسخة الفيلم اللي بتتفرج عليها", "The copy you are watching"))
+            .setSingleChoiceItems(names.toTypedArray(), keys.indexOf(chosen).coerceAtLeast(0)) { d, which ->
+                send("release", keys[which]); d.dismiss()
             }
             .setNegativeButton(t("رجوع", "Back"), null)
             .show()

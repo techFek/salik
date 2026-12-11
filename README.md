@@ -5,7 +5,7 @@
 **Watch movies and series with your family, with peace of mind.**
 **شاهد مع عائلتك وانت مطمئن.**
 
-Free & open-source · Chrome · Android · Android TV · Stremio
+Free & open-source · Chrome · Android · Android TV · Windows
 
 [English](#english) · [العربية](#العربية)
 
@@ -24,11 +24,11 @@ Salik does not host or download any video content. In the browser and the apps i
 | Platform | How to install |
 |---|---|
 | 💻 **Chrome extension** | Install from the [Chrome Web Store](https://chromewebstore.google.com/detail/salik-%E2%80%A2-%D8%B3%D8%A7%D9%84%D9%83/ngehcikconlnhlhhfbgemloihlkmiibb) → **Add to Chrome** (also works in Edge) |
-| 📱 **Android** | Download [Salik-Android.apk](https://github.com/techFek/salik/releases/download/v1.1.0/Salik-Android-1.1.0.apk) → open it → allow installing from unknown sources |
+| 📱 **Android** | Download [Salik-Android.apk](https://github.com/techFek/salik/releases/latest/download/Salik-Android.apk) → open it → allow installing from unknown sources |
 | 📺 **Android TV / Google TV** | On your TV: install **Downloader** from Google Play → allow it to install unknown apps → open it, enter code **2145494** and press Go → Install. Or [download the APK](https://github.com/techFek/salik/releases/latest/download/Salik-AndroidTV.apk) and copy it with a USB drive |
-| 🎬 **Stremio (any device, incl. Samsung TVs)** | Run the [Stremio addon](stremio-addon/README.md) on your computer and install it in Stremio |
+| 🖥️ **Windows 10 / 11** | Download the [installer](https://github.com/techFek/salik/releases/latest/download/Salik-Windows-setup.exe) or the [portable version](https://github.com/techFek/salik/releases/latest/download/Salik-Windows-portable.exe) (no install) → run it. Windows may show SmartScreen because the app is not signed yet: **More info** → **Run anyway** |
 
-All releases: [Releases](https://github.com/techFek/salik/releases)
+All releases: [Releases](https://github.com/techFek/salik/releases). Current versions: extension and Android **1.1.3**, Windows **1.1.0**.
 
 ### Supported platforms
 
@@ -73,11 +73,13 @@ The amber part of the timeline is the filtered segment. A blur can also cover **
 - 🎬 **Stremio** through the Stremio app on a computer at home (see *Platform guide* in Settings).
 - 🧪 **Experimental**: hide women or hide men on YouTube, Dailymotion and Stremio, using open-source face models that run on the device.
 - 📝 Report a scene that was not filtered, or send a suggestion, straight to GitHub Issues from Settings.
+- ✅ **Clean editions**: fully edited versions of some series open from the title's page.
 
-**Stremio addon** ([details](stremio-addon/README.md))
-- Works on **any Stremio**, including Samsung (Tizen) TVs where extensions and apps cannot run.
-- Your computer plays the stream through FFmpeg with the library applied: skipped parts are cut out, mute, full and partial blur.
-- Subtitles from a subtitles addon are retimed after the skipped parts and cleaned.
+**Windows app**
+- 🖥️ The **same app** as Android TV: the same catalog, title pages and settings.
+- 🌐 Every platform (Netflix, Shahid, YouTube…) opens in its own window inside the app, with Salik's filtering. A **Back to Salik** button (or Alt+Home) returns to the catalog.
+- 📁 **Watch from a file on your computer**: play a movie or a season from your drive with the title's filters, plus a **No sound?** button that fixes the audio with ffmpeg.
+- 🧪 **Experimental**: hide women, men or sexual scenes on YouTube, Dailymotion and Stremio, like on Android.
 
 **Privacy**
 - No accounts, no tracking. Settings stay on your device.
@@ -98,7 +100,7 @@ subtitle-censor-core.js     Subtitle word lists (main.script.js has its own copy
 Background.js               Extension service worker: library download, title lookup, SponsorBlock
 app/                        Extension popup (services.js, i18n.js: Arabic RTL / English LTR)
 android/                    Android & Android TV app (Kotlin + WebView)
-stremio-addon/              Stremio addon (Node.js + FFmpeg)
+windows/                    Windows app (Electron); shows the same screens as android/ (see windows/README.md)
 tests/                      Node tests: run `node --test` from the repo root
 ```
 
@@ -124,7 +126,7 @@ Salik is and will always be free. Donations are **optional** and are not commerc
 
 ### License
 
-[MIT](LICENSE). YouTube skip times are SponsorBlock data, under [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/). The experimental face detection uses [Human](https://github.com/vladmandic/human) (MIT) and its models (Apache 2.0).
+[MIT](LICENSE). The Windows app bundles ffmpeg from [ffmpeg-static](https://github.com/eugeneware/ffmpeg-static) (GPL). YouTube skip times are SponsorBlock data, under [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/). The experimental face detection uses [Human](https://github.com/vladmandic/human) (MIT) and its models (Apache 2.0).
 
 ---
 
@@ -141,11 +143,11 @@ Salik is and will always be free. Donations are **optional** and are not commerc
 | المنصة | طريقة التثبيت |
 |---|---|
 | 💻 **إضافة كروم** | ثبّتها من [Chrome Web Store](https://chromewebstore.google.com/detail/salik-%E2%80%A2-%D8%B3%D8%A7%D9%84%D9%83/ngehcikconlnhlhhfbgemloihlkmiibb) ← **Add to Chrome** (تعمل أيضًا على Edge) |
-| 📱 **أندرويد** | [نزّل Salik-Android.apk](https://github.com/techFek/salik/releases/download/v1.1.0/Salik-Android-1.1.0.apk) ← افتح الملف ← اسمح بالتثبيت من مصادر غير معروفة |
+| 📱 **أندرويد** | [نزّل Salik-Android.apk](https://github.com/techFek/salik/releases/latest/download/Salik-Android.apk) ← افتح الملف ← اسمح بالتثبيت من مصادر غير معروفة |
 | 📺 **أندرويد TV و Google TV** | على التلفاز: ثبّت تطبيق **Downloader** من Google Play ← اسمح له بتثبيت التطبيقات ← افتحه وأدخل الرمز **2145494** ثم اضغط Go ← Install. أو [نزّل الملف](https://github.com/techFek/salik/releases/latest/download/Salik-AndroidTV.apk) وانقله إلى التلفاز عبر ذاكرة USB |
-| 🎬 **Stremio (أي جهاز، ومنها تلفزيونات سامسونج)** | شغّل [إضافة Stremio](stremio-addon/README.md) على حاسوبك وثبّتها في Stremio |
+| 🖥️ **ويندوز 10 و11** | نزّل [ملف التثبيت](https://github.com/techFek/salik/releases/latest/download/Salik-Windows-setup.exe) أو [النسخة المحمولة](https://github.com/techFek/salik/releases/latest/download/Salik-Windows-portable.exe) (تعمل دون تثبيت) ← شغّله. قد يظهر تحذير SmartScreen لأن البرنامج غير موقّع بعد: اضغط **More info** ثم **Run anyway** |
 
-كل الإصدارات: [Releases](https://github.com/techFek/salik/releases)
+كل الإصدارات: [Releases](https://github.com/techFek/salik/releases). الإصدارات الحالية: الإضافة والأندرويد **1.1.3**، وويندوز **1.1.0**.
 
 ### المنصات المدعومة
 
@@ -190,11 +192,13 @@ Salik is and will always be free. Donations are **optional** and are not commerc
 - 🎬 **Stremio** عبر برنامج Stremio على حاسوب في المنزل (انظر «دليل ربط المنصات» في الإعدادات).
 - 🧪 **تجريبي**: حجب الظهور النسائي أو الرجالي على يوتيوب وDailymotion وStremio، بنماذج مفتوحة المصدر تعمل على الجهاز نفسه.
 - 📝 الإبلاغ عن مشهد لم تتم تصفيته، أو إرسال اقتراح، مباشرةً إلى GitHub Issues من الإعدادات.
+- ✅ **النسخ المنقّحة**: نسخ منقّحة بالكامل لبعض المسلسلات  تُفتح من صفحة العمل.
 
-**إضافة Stremio** ([التفاصيل](stremio-addon/README.md))
-- تعمل على **أي Stremio**، ومنها تلفزيونات سامسونج (Tizen) التي لا تعمل عليها الإضافات ولا التطبيقات.
-- يشغّل حاسوبك البث عبر FFmpeg مع تطبيق المكتبة: تُحذف المقاطع المتخطاة، ويُطبَّق الكتم والتمويه الكامل والجزئي.
-- تُضبط توقيتات الترجمة القادمة من إضافة ترجمة بعد حذف المقاطع، وتُنقّى ألفاظها.
+**برنامج ويندوز**
+- 🖥️ **نفس تطبيق** أندرويد TV: نفس الكتالوج وصفحات الأعمال والإعدادات.
+- 🌐 تفتح كل منصة (نتفليكس، شاهد، يوتيوب…) في نافذة مستقلة داخل البرنامج مع فلترة سالك، وزر **رجوع لسالك** (أو Alt+Home) يعيدك إلى الكتالوج.
+- 📁 **المشاهدة من ملف على جهازك**: شغّل فيلمًا أو موسمًا من الهارد بفلاتر العمل، مع زر **مفيش صوت؟** لإصلاح الصوت عبر ffmpeg.
+- 🧪 **تجريبي**: حجب الظهور النسائي أو الرجالي أو المشاهد الجنسية على يوتيوب وDailymotion وStremio، كما في أندرويد.
 
 **الخصوصية**
 - بلا حسابات ولا تتبّع، والإعدادات تبقى على جهازك.
@@ -214,6 +218,6 @@ Salik is and will always be free. Donations are **optional** and are not commerc
 
 ### الترخيص
 
-[MIT](LICENSE). أوقات التخطي على يوتيوب من بيانات SponsorBlock بترخيص [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/). ويستخدم كشف الوجوه التجريبي مكتبة [Human](https://github.com/vladmandic/human) (MIT) ونماذجها (Apache 2.0).
+[MIT](LICENSE). ويضم برنامج ويندوز ffmpeg من [ffmpeg-static](https://github.com/eugeneware/ffmpeg-static) (GPL). وأوقات التخطي على يوتيوب من بيانات SponsorBlock بترخيص [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/). ويستخدم كشف الوجوه التجريبي مكتبة [Human](https://github.com/vladmandic/human) (MIT) ونماذجها (Apache 2.0).
 
 </div>

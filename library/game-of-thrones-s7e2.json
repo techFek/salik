@@ -1,0 +1,23 @@
+{
+  "clean_edition": {
+    "credit": "تنقيح أسامة السواف",
+    "credit_en": "Edited by Osama Sawaf",
+    "source": "got-censored.com",
+    "url": "https://www.got-censored.com/62"
+  },
+  "episode": 2,
+  "filters": [],
+  "parent_series_id": "game of thrones",
+  "platforms": {
+    "clean_edition": {
+      "url": "https://www.got-censored.com/62"
+    },
+    "stremio": {
+      "id": "tt0944947:7:2",
+      "url": "https://www.got-censored.com/62"
+    }
+  },
+  "season": 7,
+  "title": "Game of Thrones - S7E2: Stormborn",
+  "type": "episode"
+}

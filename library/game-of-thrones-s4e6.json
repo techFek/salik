@@ -1,0 +1,23 @@
+{
+  "clean_edition": {
+    "credit": "تنقيح أسامة السواف",
+    "credit_en": "Edited by Osama Sawaf",
+    "source": "got-censored.com",
+    "url": "https://www.got-censored.com/36"
+  },
+  "episode": 6,
+  "filters": [],
+  "parent_series_id": "game of thrones",
+  "platforms": {
+    "clean_edition": {
+      "url": "https://www.got-censored.com/36"
+    },
+    "stremio": {
+      "id": "tt0944947:4:6",
+      "url": "https://www.got-censored.com/36"
+    }
+  },
+  "season": 4,
+  "title": "Game of Thrones - S4E6: The Laws of Gods and Men",
+  "type": "episode"
+}

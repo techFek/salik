@@ -1,0 +1,71 @@
+{
+  "name": "salik-windows",
+  "productName": "سالك",
+  "version": "1.2.0",
+  "description": "سالك لويندوز: نفس تطبيق الأندرويد والتلفزيون — المنصات بالفلترة وأفلامك المحلية",
+  "main": "main.js",
+  "license": "MIT",
+  "author": "techFek",
+  "homepage": "https://github.com/techFek/salik",
+  "scripts": {
+    "prepare-shared": "node copy-shared.js",
+    "start": "node copy-shared.js && electron .",
+    "dist": "node copy-shared.js && electron-builder --win --x64 --publish never"
+  },
+  "dependencies": {
+    "ffmpeg-static": "^5.2.0"
+  },
+  "devDependencies": {
+    "electron": "https://github.com/castlabs/electron-releases#v39.8.10+wvcus",
+    "electron-builder": "^25.1.8"
+  },
+  "build": {
+    "appId": "com.salik.windows",
+    "productName": "سالك",
+    "artifactName": "Salik-Windows-${version}-${arch}.${ext}",
+    "files": [
+      "main.js",
+      "updater.js",
+      "preload-home.js",
+      "preload-platform.js",
+      "preload-detector.js",
+      "assets/**/*",
+      "package.json"
+    ],
+    "asarUnpack": [
+      "node_modules/ffmpeg-static/**"
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        },
+        {
+          "target": "portable",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "build/icon.png",
+      "signAndEditExecutable": true
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "language": "1025",
+      "shortcutName": "سالك",
+      "artifactName": "Salik-Windows-${version}-setup.${ext}"
+    },
+    "portable": {
+      "artifactName": "Salik-Windows-${version}-portable.${ext}"
+    },
+    "electronDist": "node_modules/electron/dist",
+    "electronVersion": "39.8.10",
+    "executableName": "Salik",
+    "afterSign": "vmp-sign.js"
+  }
+}

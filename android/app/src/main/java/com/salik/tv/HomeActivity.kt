@@ -30,6 +30,7 @@ class HomeActivity : Activity() {
 
     companion object {
         private const val TAG = "SalikHome"
+        private const val FILE_REQUEST = 41
         private const val ORIGIN = "https://appassets.androidplatform.net"
         const val UI_URL = "$ORIGIN/assets/ui/index.html"
     }
@@ -40,11 +41,48 @@ class HomeActivity : Activity() {
     private val settings by lazy { getSharedPreferences("salik_settings", MODE_PRIVATE) }
     private val extStorage by lazy { getSharedPreferences("salik_ext_storage", MODE_PRIVATE) }
 
+    /** Set when companion mode opened the catalog to ask which title is playing in another app. */
+    @Volatile private var companionAsk: JSONObject? = null
+    private var fileCallback: android.webkit.ValueCallback<Array<Uri>>? = null
+    /** A downloaded update waiting for "install unknown apps" to be allowed. */
+    @Volatile private var pendingApk: java.io.File? = null
+    @Volatile private var updating = false
+
+    @Deprecated("Deprecated in Java")
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        super.onActivityResult(requestCode, resultCode, data)
+        if (requestCode != FILE_REQUEST) return
+        val uri = data?.data
+        fileCallback?.onReceiveValue(if (resultCode == RESULT_OK && uri != null) arrayOf(uri) else null)
+        fileCallback = null
+    }
+
+    private fun canPickFiles(): Boolean =
+        Intent(Intent.ACTION_GET_CONTENT).addCategory(Intent.CATEGORY_OPENABLE).setType("video/*").resolveActivity(packageManager) != null
+
+    private fun readCompanionAsk(intent: Intent?) {
+        val key = intent?.getStringExtra("companionKey") ?: return
+        companionAsk = JSONObject()
+            .put("key", key)
+            .put("package", intent.getStringExtra("companionPackage") ?: "")
+            .put("platform", intent.getStringExtra("companionPlatform") ?: "")
+            .put("duration", intent.getLongExtra("companionDuration", 0L))
+            .put("title", intent.getStringExtra("companionTitle") ?: "")
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        readCompanionAsk(intent)
+        val ask = companionAsk ?: return
+        if (::webView.isInitialized) webView.evaluateJavascript("window.salikCompanionAsk && window.salikCompanionAsk(${ask})", null)
+    }
+
     @SuppressLint("SetJavaScriptEnabled", "JavascriptInterface")
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         SalikLog.init(this)
         backend = SalikBackend.get(this)
+        readCompanionAsk(intent)
         WebView.setWebContentsDebuggingEnabled((applicationInfo.flags and android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE) != 0)
 
         val loader = WebViewAssetLoader.Builder()
@@ -56,13 +94,18 @@ class HomeActivity : Activity() {
             setBackgroundColor(Color.parseColor("#EEF4F2"))
             settings.javaScriptEnabled = true
             settings.domStorageEnabled = true
-            settings.mediaPlaybackRequiresUserGesture = true
+            settings.mediaPlaybackRequiresUserGesture = false
+            // direct http video links in the local player (lists and HLS go through /proxy instead)
+            settings.mixedContentMode = android.webkit.WebSettings.MIXED_CONTENT_COMPATIBILITY_MODE
             isFocusable = true
             isFocusableInTouchMode = true
         }
         webView.webViewClient = object : WebViewClient() {
-            override fun shouldInterceptRequest(view: WebView, request: WebResourceRequest): WebResourceResponse? =
-                loader.shouldInterceptRequest(request.url)
+            override fun shouldInterceptRequest(view: WebView, request: WebResourceRequest): WebResourceResponse? {
+                val u = request.url
+                if (u.scheme == "https" && u.host == "appassets.androidplatform.net" && u.path == "/proxy") return StreamProxy.handle(request)
+                return loader.shouldInterceptRequest(u)
+            }
 
             override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean {
                 if (request.url.toString().startsWith(ORIGIN)) return false
@@ -71,6 +114,22 @@ class HomeActivity : Activity() {
             }
         }
         webView.webChromeClient = object : WebChromeClient() {
+            /** File inputs in the catalog (local player: video and subtitle files). */
+            override fun onShowFileChooser(view: WebView, callback: android.webkit.ValueCallback<Array<Uri>>, params: FileChooserParams): Boolean {
+                fileCallback?.onReceiveValue(null)
+                fileCallback = callback
+                val intent = Intent(Intent.ACTION_GET_CONTENT).addCategory(Intent.CATEGORY_OPENABLE)
+                    .setType(if (params.acceptTypes.any { it.startsWith("video") }) "video/*" else "*/*")
+                return try {
+                    startActivityForResult(Intent.createChooser(intent, null), FILE_REQUEST)
+                    true
+                } catch (e: Exception) {
+                    fileCallback = null
+                    android.widget.Toast.makeText(this@HomeActivity, Lang.t(this@HomeActivity, "لا يوجد منتقي ملفات على هذا الجهاز؛ ثبّت مدير ملفات", "No file picker on this device; install a file manager"), android.widget.Toast.LENGTH_LONG).show()
+                    false
+                }
+            }
+
             override fun onConsoleMessage(msg: ConsoleMessage): Boolean {
                 SalikLog.d(TAG, "JS: ${msg.message()} @${msg.lineNumber()}")
                 return true
@@ -90,6 +149,7 @@ class HomeActivity : Activity() {
                     "library.json" -> backend.libraryRaw(preferLocal = true)
                     "library-fresh.json" -> backend.libraryRaw(preferLocal = false)
                     "app.json" -> appJson().toString()
+                    "update.json" -> AppUpdater.checkJson(this@HomeActivity).toString()
                     else -> return null
                 }
             } catch (e: Exception) {
@@ -109,8 +169,20 @@ class HomeActivity : Activity() {
         .put("stremioServer", settings.getString("stremioServer", "") ?: "")
         .put("hideFemale", settings.getBoolean("hideFemale", false))
         .put("hideMale", settings.getBoolean("hideMale", false))
+        .put("hideNsfw", settings.getBoolean("hideNsfw", false))
         .put("stremioOrigin", SalikConfig.stremioServerOrigin(this) ?: "")
         .put("stremioStreaming", SalikConfig.stremioStreamingUrl(this) ?: "")
+        .put("companionEnabled", CompanionEngine.isEnabled(this))
+        .put("companionAccess", companionAccess())
+        .put("companionOverlay", CompanionEngine.canOverlay(this))
+        .put("companionAsk", companionAsk ?: JSONObject.NULL)
+        .put("canPickFiles", canPickFiles())
+
+    private fun companionAccess(): Boolean {
+        val me = android.content.ComponentName(this, MediaListener::class.java)
+        val enabled = android.provider.Settings.Secure.getString(contentResolver, "enabled_notification_listeners").orEmpty()
+        return enabled.split(":").any { it.equals(me.flattenToString(), true) || it.equals(me.flattenToShortString(), true) }
+    }
 
     private fun readValue(area: String, key: String): Any? =
         extStorage.getString("$area::$key", null)?.let { runCatching { JSONArray(it).get(0) }.getOrNull() }
@@ -190,10 +262,66 @@ class HomeActivity : Activity() {
             settings.edit().putBoolean("hideFemale", female).putBoolean("hideMale", male).apply()
         }
 
+        /** Experimental AI blur of sexual scenes (nsfwjs), same sites as the gender blur. */
+        @JavascriptInterface
+        fun setNsfwBlur(on: Boolean) {
+            settings.edit().putBoolean("hideNsfw", on).apply()
+        }
+
         /** Address of the user's own Stremio server ("192.168.1.10:8080"), "" to clear. */
         @JavascriptInterface
         fun setStremioServer(address: String) {
             settings.edit().putString("stremioServer", address.trim().take(200)).apply()
+        }
+
+        /** Companion mode (experimental): filter video playing in other apps. */
+        @JavascriptInterface
+        fun setCompanionEnabled(enabled: Boolean) {
+            settings.edit().putBoolean("companionEnabled", enabled).apply()
+        }
+
+        @JavascriptInterface
+        fun openCompanionAccess() = runOnUiThread {
+            runCatching { startActivity(Intent(android.provider.Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS)) }
+                .onFailure { android.widget.Toast.makeText(this@HomeActivity, Lang.t(this@HomeActivity, "هذا الجهاز لا يعرض الإعداد؛ راجع دليل وضع المرافق", "This device hides the setting; see the companion guide"), android.widget.Toast.LENGTH_LONG).show() }
+        }
+
+        @JavascriptInterface
+        fun openOverlaySettings() = runOnUiThread {
+            val i = Intent(android.provider.Settings.ACTION_MANAGE_OVERLAY_PERMISSION, android.net.Uri.parse("package:$packageName"))
+            runCatching { startActivity(i) }.onFailure { runCatching { startActivity(Intent(android.provider.Settings.ACTION_MANAGE_OVERLAY_PERMISSION)) } }
+        }
+
+        /** The title the user picked for the app that is playing: filters already chosen by the catalog (settings applied). */
+        @JavascriptInterface
+        fun companionChoose(json: String) {
+            val o = runCatching { JSONObject(json) }.getOrNull() ?: return
+            val key = o.optString("key").takeIf { it.isNotEmpty() } ?: return
+            o.remove("key")
+            CompanionStore.put(this@HomeActivity, key, o)
+            companionAsk = null
+            SalikLog.d(TAG, "companion: $key -> ${o.optString("libraryKey").ifEmpty { "none" }} (${o.optJSONArray("filters")?.length() ?: 0} scenes)")
+            runOnUiThread { moveTaskToBack(true) }
+        }
+
+        @JavascriptInterface
+        fun companionForget() { CompanionStore.clear(this@HomeActivity) }
+
+        /** Downloads + verifies the update from app-status.json, then opens the system installer. Progress: "salik-update" events. */
+        @JavascriptInterface
+        fun installUpdate() {
+            if (updating) return
+            updating = true
+            io.execute {
+                try {
+                    val u = AppUpdater.check(this@HomeActivity) ?: throw IllegalStateException("no update")
+                    val apk = AppUpdater.download(this@HomeActivity, u) { pct -> updateEvent(JSONObject().put("state", "downloading").put("pct", pct)) }
+                    runOnUiThread { installApk(apk) }
+                } catch (e: Exception) {
+                    SalikLog.w(TAG, "update failed: ${e.message}")
+                    updateEvent(JSONObject().put("state", "error").put("error", e.message ?: "FAILED"))
+                } finally { updating = false }
+            }
         }
 
         @JavascriptInterface
@@ -201,6 +329,23 @@ class HomeActivity : Activity() {
 
         @JavascriptInterface
         fun exitApp() = runOnUiThread { finish() }
+    }
+
+    private fun updateEvent(o: JSONObject) {
+        val js = "window.dispatchEvent(new CustomEvent('salik-update',{detail:${JSONObject.quote(o.toString())}}))"
+        runOnUiThread { if (::webView.isInitialized) webView.evaluateJavascript(js, null) }
+    }
+
+    private fun installApk(apk: java.io.File) {
+        if (!AppUpdater.canInstall(this)) {
+            pendingApk = apk
+            updateEvent(JSONObject().put("state", "permission"))
+            if (!AppUpdater.openInstallPermission(this)) updateEvent(JSONObject().put("state", "error").put("error", "NO_PERMISSION_SCREEN"))
+            return
+        }
+        pendingApk = null
+        updateEvent(JSONObject().put("state", "installing"))
+        if (!AppUpdater.launchInstaller(this, apk)) updateEvent(JSONObject().put("state", "error").put("error", "NO_INSTALLER"))
     }
 
     override fun onKeyDown(keyCode: Int, event: KeyEvent): Boolean {
@@ -215,6 +360,7 @@ class HomeActivity : Activity() {
 
     override fun onResume() {
         super.onResume()
+        pendingApk?.let { apk -> if (apk.exists() && AppUpdater.canInstall(this)) installApk(apk) }
         if (::webView.isInitialized) webView.evaluateJavascript("window.salikResume && window.salikResume()", null)
     }
 

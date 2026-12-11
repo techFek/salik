@@ -14,12 +14,17 @@ const ASSETS = path.join(ROOT, "android", "app", "src", "main", "assets");
 
 const FILES = [
     ["shared/filter-core.js", "shared/filter-core.js"],
+    ["shared/credits.js", "shared/credits.js"],
     ["isolated.script.js", "ext/isolated.script.js"],
     ["main.script.js", "ext/main.script.js"],
     ["subtitle-censor-core.js", "ext/subtitle-censor-core.js"],
     ["subtitles.script.js", "ext/subtitles.script.js"],
     ["app/services.js", "ui/ext-app/services.js"],
     ["app/i18n.js", "ui/ext-app/i18n.js"],
+    ["app/local-player.js", "ui/ext-app/local-player.js"],
+    ["app/m3u.js", "ui/ext-app/m3u.js"],
+    ["app/timings-file.js", "ui/ext-app/timings-file.js"],
+    ["importer/importer.js", "ui/ext-app/importer.js"],
     ["library.json", "data/library.json"]
 ];
 
@@ -35,7 +40,8 @@ const SNAPSHOTS = new Set(["library.json"]);
  * gets the shared core under a second name.
  */
 const ROOT_COPIES = [
-    ["shared/filter-core.js", "shared/filter-core.main.js"]
+    ["shared/filter-core.js", "shared/filter-core.main.js"],
+    ["importer/importer.js", "app/importer.js"]   // the local player reads .skp / .mcf timing files
 ];
 
 function compare() {

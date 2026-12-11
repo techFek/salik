@@ -1,0 +1,23 @@
+{
+  "clean_edition": {
+    "credit": "تنقيح أسامة السواف",
+    "credit_en": "Edited by Osama Sawaf",
+    "source": "got-censored.com",
+    "url": "https://www.got-censored.com/32"
+  },
+  "episode": 2,
+  "filters": [],
+  "parent_series_id": "game of thrones",
+  "platforms": {
+    "clean_edition": {
+      "url": "https://www.got-censored.com/32"
+    },
+    "stremio": {
+      "id": "tt0944947:4:2",
+      "url": "https://www.got-censored.com/32"
+    }
+  },
+  "season": 4,
+  "title": "Game of Thrones - S4E2: The Lion and the Rose",
+  "type": "episode"
+}
