@@ -1,0 +1,159 @@
+{
+  "addedAt": 1796991027583,
+  "category": "Hollywood",
+  "description": "القصة عن لايتننج ماكويين سيارة السباق ذات الشخصية البطولية المثالية التي تخاطر بكل شيء في سبيل النجاح والشهرة ولا تئبأ باى شخص حولها ماذا يحدث حين ترغم على العيش في مدينة ريفية فقيرة لا يهتم أحد بها بالمظاهر هناك تبدأ بتعلم الصداقة والوفاء والحب",
+  "filters": [
+    {
+      "action_type": "mute",
+      "category": "language",
+      "end": 449.66,
+      "id": 1,
+      "original_description": "idiot",
+      "start": 448.45
+    },
+    {
+      "action_type": "mute",
+      "category": "language",
+      "end": 1410.62,
+      "id": 2,
+      "original_description": "moron",
+      "start": 1410.3
+    },
+    {
+      "action_type": "mute",
+      "category": "language",
+      "end": 2132.21,
+      "id": 3,
+      "original_description": "dumb",
+      "start": 2131.86
+    },
+    {
+      "action_type": "mute",
+      "category": "language",
+      "end": 2163.22,
+      "id": 4,
+      "original_description": "sexy",
+      "start": 2162.44
+    },
+    {
+      "action_type": "mute",
+      "category": "language",
+      "end": 2163.17,
+      "id": 5,
+      "original_description": "hot",
+      "start": 2162.93
+    },
+    {
+      "action_type": "mute",
+      "category": "language",
+      "end": 2417.33,
+      "id": 6,
+      "original_description": "hell",
+      "start": 2417.05
+    },
+    {
+      "action_type": "mute",
+      "category": "language",
+      "end": 2761.97,
+      "id": 7,
+      "original_description": "freak",
+      "start": 2761.53
+    },
+    {
+      "action_type": "mute",
+      "category": "language",
+      "end": 3000.33,
+      "id": 8,
+      "original_description": "idiot",
+      "start": 2999.68
+    },
+    {
+      "action_type": "mute",
+      "category": "language",
+      "end": 3164.66,
+      "id": 9,
+      "original_description": "hell",
+      "start": 3164.34
+    },
+    {
+      "action_type": "mute",
+      "category": "language",
+      "end": 3324.45,
+      "id": 10,
+      "original_description": "dumb",
+      "start": 3323.97
+    },
+    {
+      "action_type": "mute",
+      "category": "language",
+      "end": 4942.32,
+      "id": 11,
+      "original_description": "ecstasy",
+      "start": 4941.52
+    },
+    {
+      "action_type": "mute",
+      "category": "language",
+      "end": 5198.67,
+      "id": 12,
+      "original_description": "bugger",
+      "start": 5198.29
+    },
+    {
+      "action_type": "mute",
+      "category": "language",
+      "end": 5571.03,
+      "id": 13,
+      "original_description": "hot",
+      "start": 5570.82
+    },
+    {
+      "action_type": "mute",
+      "category": "language",
+      "end": 5602.77,
+      "id": 14,
+      "original_description": "hot",
+      "start": 5602.47
+    },
+    {
+      "action_type": "mute",
+      "category": "language",
+      "end": 5852.35,
+      "id": 15,
+      "original_description": "hot",
+      "start": 5852.14
+    },
+    {
+      "action_type": "mute",
+      "category": "language",
+      "end": 5967.81,
+      "id": 16,
+      "original_description": "git",
+      "start": 5967.42
+    },
+    {
+      "action_type": "mute",
+      "category": "language",
+      "end": 6244.09,
+      "id": 17,
+      "original_description": "hot",
+      "start": 6243.78
+    }
+  ],
+  "genre": "رسوم متحركة, مغامرة, كوميديا, عائلي",
+  "pg": "الكل",
+  "platforms": {
+    "stremio": {
+      "id": "tt0317219",
+      "url": "https://web.stremio.com/#/detail/movie/tt0317219/tt0317219"
+    },
+    "disney": {
+      "id": "9c1b0ec2-2e4e-4717-89fb-bdf3a45523df",
+      "url": "https://www.disneyplus.com/en-gb/browse/entity-9c1b0ec2-2e4e-4717-89fb-bdf3a45523df"
+    }
+  },
+  "poster_url": "https://image.tmdb.org/t/p/w342/wQyTF7K5SknpqWBTM8nPMJw1ztr.jpg",
+  "title": "Cars",
+  "type": "movie",
+  "year": 2006
+}
