@@ -1,0 +1,475 @@
+{
+  "addedAt": 1796977685381,
+  "category": "Hollywood",
+  "description": "غضب المحارب الاسكتلندي ويليام والاس من ذبح مورون وعروسه الجديدة وحبه للطفولة ، ويقتل فصيلة من جنود اللورد الإنجليز المحليين. هذا يقود القرية إلى التمرد ، وفي النهاية ، تنهض الدولة بأكملها ضد الحكم الإنجليزي.",
+  "filters": [
+    {
+      "action_type": "skip",
+      "category": "violence",
+      "end": 239.8,
+      "id": 1,
+      "original_description": "اناس مقتولون شنقا",
+      "start": 216.5
+    },
+    {
+      "action_type": "mute",
+      "category": "language",
+      "end": 217.86,
+      "id": 2,
+      "original_description": "jesus",
+      "start": 217.12
+    },
+    {
+      "action_type": "skip",
+      "category": "violence",
+      "end": 289.35,
+      "id": 3,
+      "original_description": "اناس مقتولون شنقا",
+      "start": 273.78
+    },
+    {
+      "action_type": "mute",
+      "category": "language",
+      "end": 1177.54,
+      "id": 4,
+      "original_description": "sexual",
+      "start": 1176.9
+    },
+    {
+      "action_type": "skip",
+      "category": "nudity",
+      "end": 1660.45,
+      "id": 5,
+      "original_description": "امرأة تقبل رجل",
+      "start": 1650.62
+    },
+    {
+      "action_type": "skip",
+      "category": "nudity",
+      "end": 2145.66,
+      "id": 6,
+      "original_description": "رجل يقبل امرأة",
+      "start": 2128.51
+    },
+    {
+      "action_type": "skip",
+      "category": "nudity",
+      "end": 2389.93,
+      "id": 7,
+      "original_description": "رجل وامرأة يمارسان الجنس عرايا في الطبيعة",
+      "start": 2289.61
+    },
+    {
+      "action_type": "skip",
+      "category": "language",
+      "end": 2555.22,
+      "id": 8,
+      "original_description": "رجل يغتصب امرأة",
+      "start": 2529.6
+    },
+    {
+      "action_type": "mute",
+      "category": "language",
+      "end": 2545.75,
+      "id": 9,
+      "original_description": "bitch",
+      "start": 2544.68
+    },
+    {
+      "action_type": "mute",
+      "category": "language",
+      "end": 2554.59,
+      "id": 10,
+      "original_description": "bitch",
+      "start": 2553.6
+    },
+    {
+      "action_type": "mute",
+      "category": "language",
+      "end": 2590.04,
+      "id": 11,
+      "original_description": "bastard",
+      "start": 2589.15
+    },
+    {
+      "action_type": "mute",
+      "category": "language",
+      "end": 2643.64,
+      "id": 12,
+      "original_description": "bitch",
+      "start": 2643.02
+    },
+    {
+      "action_type": "skip",
+      "category": "violence",
+      "end": 2989.64,
+      "id": 13,
+      "original_description": "رمح في عنق حصان وعنق انسان",
+      "start": 2965.14
+    },
+    {
+      "action_type": "mute",
+      "category": "language",
+      "end": 3044.63,
+      "id": 14,
+      "original_description": "idiot",
+      "start": 3044.29
+    },
+    {
+      "action_type": "skip",
+      "category": "violence",
+      "end": 3100.87,
+      "id": 15,
+      "original_description": "شخص يدخل شوك في ظهره إلى صدره",
+      "start": 3097.98
+    },
+    {
+      "action_type": "skip",
+      "category": "violence",
+      "end": 3179.58,
+      "id": 16,
+      "original_description": "نحر عنق شخص",
+      "start": 3172.86
+    },
+    {
+      "action_type": "skip",
+      "category": "nudity",
+      "end": 3275.35,
+      "id": 17,
+      "original_description": "رجل يقبل امرأة ميتة",
+      "start": 3265.35
+    },
+    {
+      "action_type": "mute",
+      "category": "language",
+      "end": 3392.64,
+      "id": 18,
+      "original_description": "whiskey",
+      "start": 3392.22
+    },
+    {
+      "action_type": "skip",
+      "category": "violence",
+      "end": 3400.16,
+      "id": 19,
+      "original_description": "سيخ حامي لتقطيب الجرح",
+      "start": 3395.25
+    },
+    {
+      "action_type": "mute",
+      "category": "language",
+      "end": 4161.51,
+      "id": 20,
+      "original_description": "fucking",
+      "start": 4161.04
+    },
+    {
+      "action_type": "mute",
+      "category": "language",
+      "end": 4477.5,
+      "id": 21,
+      "original_description": "bastards",
+      "start": 4476.86
+    },
+    {
+      "action_type": "mute",
+      "category": "language",
+      "end": 4638.27,
+      "id": 22,
+      "original_description": "arse",
+      "start": 4637.7
+    },
+    {
+      "action_type": "mute",
+      "category": "language",
+      "end": 4887.12,
+      "id": 23,
+      "original_description": "arse",
+      "start": 4886.58
+    },
+    {
+      "action_type": "mute",
+      "category": "language",
+      "end": 4945.86,
+      "id": 24,
+      "original_description": "bastard",
+      "start": 4945.36
+    },
+    {
+      "action_type": "mute",
+      "category": "language",
+      "end": 5020.6,
+      "id": 25,
+      "original_description": "bastards",
+      "start": 5019.51
+    },
+    {
+      "action_type": "skip",
+      "category": "nudity",
+      "end": 5046.96,
+      "id": 26,
+      "original_description": "شخص يظهر قضيبه استهزاءا",
+      "start": 5032.54
+    },
+    {
+      "action_type": "mute",
+      "category": "language",
+      "end": 5081.47,
+      "id": 27,
+      "original_description": "fucked",
+      "start": 5080.65
+    },
+    {
+      "action_type": "skip",
+      "category": "nudity",
+      "end": 5116.8,
+      "id": 28,
+      "original_description": "اظهار الجنود لمؤخراتهم",
+      "start": 5093.92
+    },
+    {
+      "action_type": "skip",
+      "category": "violence",
+      "end": 5287.16,
+      "id": 29,
+      "original_description": "غرس رماح في جنود",
+      "start": 5252.49
+    },
+    {
+      "action_type": "skip",
+      "category": "violence",
+      "end": 5411.72,
+      "id": 30,
+      "original_description": "مضاربة بالسيوف",
+      "start": 5353.48
+    },
+    {
+      "action_type": "skip",
+      "category": "violence",
+      "end": 5434.92,
+      "id": 31,
+      "original_description": "قتال الخيالة",
+      "start": 5424.92
+    },
+    {
+      "action_type": "skip",
+      "category": "violence",
+      "end": 5509.61,
+      "id": 32,
+      "original_description": "قتل بالسيوف",
+      "start": 5439.37
+    },
+    {
+      "action_type": "mute",
+      "category": "language",
+      "end": 5474.43,
+      "id": 33,
+      "original_description": "bastard",
+      "start": 5471.63
+    },
+    {
+      "action_type": "mute",
+      "category": "language",
+      "end": 5629.81,
+      "id": 34,
+      "original_description": "arse",
+      "start": 5628.79
+    },
+    {
+      "action_type": "mute",
+      "category": "language",
+      "end": 5659.96,
+      "id": 35,
+      "original_description": "damn",
+      "start": 5659.57
+    },
+    {
+      "action_type": "mute",
+      "category": "language",
+      "end": 5874.42,
+      "id": 36,
+      "original_description": "damn",
+      "start": 5874.08
+    },
+    {
+      "action_type": "skip",
+      "category": "violence",
+      "end": 5949.85,
+      "id": 37,
+      "original_description": "رجال يحترقون",
+      "start": 5941.02
+    },
+    {
+      "action_type": "skip",
+      "category": "violence",
+      "end": 6110.41,
+      "id": 38,
+      "original_description": "رأس جثة ابن أخو القائد",
+      "start": 6105.89
+    },
+    {
+      "action_type": "mute",
+      "category": "language",
+      "end": 6906.51,
+      "id": 39,
+      "original_description": "hell",
+      "start": 6906.32
+    },
+    {
+      "action_type": "mute",
+      "category": "language",
+      "end": 7034.72,
+      "id": 40,
+      "original_description": "christ",
+      "start": 7034.06
+    },
+    {
+      "action_type": "skip",
+      "category": "violence",
+      "end": 7412.11,
+      "id": 41,
+      "original_description": "مبارزة بالسيوف",
+      "start": 7378.17
+    },
+    {
+      "action_type": "skip",
+      "category": "violence",
+      "end": 7513.76,
+      "id": 42,
+      "original_description": "اسهم ترشق الجنود",
+      "start": 7496.4
+    },
+    {
+      "action_type": "mute",
+      "category": "language",
+      "end": 7760.71,
+      "id": 43,
+      "original_description": "jesus",
+      "start": 7760.24
+    },
+    {
+      "action_type": "skip",
+      "category": "violence",
+      "end": 8133.86,
+      "id": 44,
+      "original_description": "ضرب رأس شخص",
+      "start": 8132.68
+    },
+    {
+      "action_type": "mute",
+      "category": "language",
+      "end": 8227.44,
+      "id": 45,
+      "original_description": "christ",
+      "start": 8226.14
+    },
+    {
+      "action_type": "mute",
+      "category": "language",
+      "end": 8227.53,
+      "id": 46,
+      "original_description": "shit",
+      "start": 8227.23
+    },
+    {
+      "action_type": "blur",
+      "category": "violence",
+      "end": 8235.4,
+      "id": 47,
+      "original_description": "شخص ميت",
+      "start": 8233.03
+    },
+    {
+      "action_type": "skip",
+      "category": "nudity",
+      "end": 8579.41,
+      "id": 48,
+      "original_description": "رجل يقبل ويزني مع امرأة",
+      "start": 8551.11
+    },
+    {
+      "action_type": "mute",
+      "category": "language",
+      "end": 8739.44,
+      "id": 49,
+      "original_description": "bastards",
+      "start": 8738.74
+    },
+    {
+      "action_type": "mute",
+      "category": "language",
+      "end": 8809.09,
+      "id": 50,
+      "original_description": "jesus",
+      "start": 8807.92
+    },
+    {
+      "action_type": "skip",
+      "category": "violence",
+      "end": 8912.66,
+      "id": 51,
+      "original_description": "ضرب شخص بقوة",
+      "start": 8908.72
+    },
+    {
+      "action_type": "skip",
+      "category": "violence",
+      "end": 8930.64,
+      "id": 52,
+      "original_description": "ضرب بقوة",
+      "start": 8924.92
+    },
+    {
+      "action_type": "mute",
+      "category": "language",
+      "end": 8943.92,
+      "id": 53,
+      "original_description": "bastard",
+      "start": 8943.03
+    },
+    {
+      "action_type": "skip",
+      "category": "nudity",
+      "end": 9234.06,
+      "id": 54,
+      "original_description": "امرأة تقبل رجل",
+      "start": 9224.06
+    },
+    {
+      "action_type": "mute",
+      "category": "language",
+      "end": 9883.94,
+      "id": 55,
+      "original_description": "jesus",
+      "start": 9883.51
+    },
+    {
+      "action_type": "mute",
+      "category": "language",
+      "end": 10070.55,
+      "id": 56,
+      "original_description": "arse",
+      "start": 10069.93
+    }
+  ],
+  "genre": "تاريخ, دراما, حرب, حركة",
+  "pg": "+16",
+  "platforms": {
+    "stremio": {
+      "id": "tt0112573",
+      "url": "https://web.stremio.com/#/detail/movie/tt0112573/tt0112573"
+    },
+    "disney": {
+      "id": "cc282e22-c01d-4c58-b4a3-bcaf59249345",
+      "url": "https://www.disneyplus.com/en-gb/browse/entity-cc282e22-c01d-4c58-b4a3-bcaf59249345"
+    },
+    "apple": {
+      "id": "umc.cmc.6lkfj9wyv04km68kr34nv7t0k",
+      "url": "https://tv.apple.com/eg/movie/braveheart/umc.cmc.6lkfj9wyv04km68kr34nv7t0k?at=1000l3V2&ct=app_tv&itscg=30200&itsct=justwatch_tv&playableId=tvs.sbd.9001%3A875149353"
+    }
+  },
+  "poster_url": "https://image.tmdb.org/t/p/w342/yiUJTWwyw55Lb1RRQWwrgDDW5Xy.jpg",
+  "title": "Braveheart",
+  "type": "movie",
+  "year": 1995
+}
