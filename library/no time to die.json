@@ -1,0 +1,651 @@
+{
+  "addedAt": 1797108137220,
+  "category": "Hollywood",
+  "description": "ترك بوند الخدمة النشطة ويتمتع بحياة هادئة في جامايكا. لم يدم سلامه طويلاً عندما ظهر صديقه القديم فيليكس ليتر من وكالة المخابرات المركزية يطلب المساعدة. اتضح أن مهمة إنقاذ عالم مخطوف أكثر غدرًا مما كان متوقعًا ، مما دفع بوند إلى مسار الشرير الغامض المسلح بتكنولوجيا جديدة خطيرة.",
+  "filters": [
+    {
+      "action_type": "skip",
+      "category": "substance abuse",
+      "end": 56.98,
+      "id": 1,
+      "original_description": "سجائر",
+      "start": 55.02
+    },
+    {
+      "action_type": "skip",
+      "category": "violence",
+      "end": 288.32,
+      "id": 2,
+      "original_description": "طفلة تطلق النار",
+      "start": 285.18
+    },
+    {
+      "action_type": "skip",
+      "category": "nudity",
+      "end": 562.04,
+      "id": 3,
+      "original_description": "رجل يقبل امرأة ويخلعا ملابسهم",
+      "start": 533.73
+    },
+    {
+      "action_type": "blur",
+      "category": "nudity",
+      "end": 616.86,
+      "id": 4,
+      "original_description": "امرأة مكشوفة ساقها",
+      "start": 609.31
+    },
+    {
+      "action_type": "skip",
+      "category": "nudity",
+      "end": 653.66,
+      "id": 5,
+      "original_description": "امرأة مكشوفة ساقها",
+      "start": 642.87
+    },
+    {
+      "action_type": "skip",
+      "category": "nudity",
+      "end": 717.16,
+      "id": 6,
+      "original_description": "امرأة عارية نائمة",
+      "start": 691.16
+    },
+    {
+      "action_type": "skip",
+      "category": "violence",
+      "end": 980.76,
+      "id": 7,
+      "original_description": "رجل يخنق شخص",
+      "start": 973.06
+    },
+    {
+      "action_type": "mute",
+      "category": "language",
+      "end": 1690.82,
+      "id": 8,
+      "original_description": "bloody",
+      "start": 1690.5
+    },
+    {
+      "action_type": "mute",
+      "category": "language",
+      "end": 1975.81,
+      "id": 9,
+      "original_description": "jesus",
+      "start": 1975.34
+    },
+    {
+      "action_type": "mute",
+      "category": "language",
+      "end": 1976.23,
+      "id": 10,
+      "original_description": "christ",
+      "start": 1975.79
+    },
+    {
+      "action_type": "skip",
+      "category": "substance abuse",
+      "end": 2190.96,
+      "id": 11,
+      "original_description": "ديسكو",
+      "start": 2188.46
+    },
+    {
+      "action_type": "blur",
+      "category": "substance abuse",
+      "end": 2200.61,
+      "id": 12,
+      "original_description": "شخص يشرب الخمر",
+      "start": 2199.36
+    },
+    {
+      "action_type": "blur",
+      "category": "substance abuse",
+      "end": 2224.5,
+      "id": 13,
+      "original_description": "شخص يشرب الخمر",
+      "start": 2223.04
+    },
+    {
+      "action_type": "blur",
+      "category": "substance abuse",
+      "end": 2249.23,
+      "id": 14,
+      "original_description": "شخص يشرب الخمر",
+      "start": 2246.84
+    },
+    {
+      "action_type": "skip",
+      "category": "substance abuse",
+      "end": 2271.5,
+      "id": 15,
+      "original_description": "رقص الديسكو",
+      "start": 2255.55
+    },
+    {
+      "action_type": "blur",
+      "category": "substance abuse",
+      "end": 2291.26,
+      "id": 16,
+      "original_description": "شخص يشرب الخمر",
+      "start": 2287.33
+    },
+    {
+      "action_type": "skip",
+      "category": "substance abuse",
+      "end": 2408.48,
+      "id": 17,
+      "original_description": "شخص يشرب الخمر",
+      "start": 2407.32
+    },
+    {
+      "action_type": "mute",
+      "category": "language",
+      "end": 2451.18,
+      "id": 18,
+      "original_description": "christ",
+      "start": 2450.58
+    },
+    {
+      "action_type": "mute",
+      "category": "language",
+      "end": 2451.5,
+      "id": 19,
+      "original_description": "jesus",
+      "start": 2451.12
+    },
+    {
+      "action_type": "blur",
+      "category": "substance abuse",
+      "end": 2469.01,
+      "id": 20,
+      "original_description": "رجل يشرب الخمر",
+      "start": 2467.33
+    },
+    {
+      "action_type": "blur",
+      "category": "nudity",
+      "end": 2705.66,
+      "id": 21,
+      "original_description": "فستان مكشوف",
+      "start": 2702.16
+    },
+    {
+      "action_type": "blur",
+      "category": "nudity",
+      "end": 2709.35,
+      "id": 22,
+      "original_description": "فستان مكشوف",
+      "start": 2707.35
+    },
+    {
+      "action_type": "blur",
+      "category": "nudity",
+      "end": 2723.56,
+      "id": 23,
+      "original_description": "فستان مكشوف",
+      "start": 2712.56
+    },
+    {
+      "action_type": "blur",
+      "category": "nudity",
+      "end": 2729.3,
+      "id": 24,
+      "original_description": "فستان مكشوف",
+      "start": 2726.3
+    },
+    {
+      "action_type": "mute",
+      "category": "language",
+      "end": 2739.47,
+      "id": 25,
+      "original_description": "wine",
+      "start": 2739.17
+    },
+    {
+      "action_type": "skip",
+      "category": "nudity",
+      "end": 2756.79,
+      "id": 26,
+      "original_description": "شخص يقول تعليق اباحي",
+      "start": 2743.29
+    },
+    {
+      "action_type": "skip",
+      "category": "nudity",
+      "end": 2767.87,
+      "id": 27,
+      "original_description": "فستان مكشوف",
+      "start": 2763.39
+    },
+    {
+      "action_type": "blur",
+      "category": "nudity",
+      "end": 2786.5,
+      "id": 28,
+      "original_description": "فستان مكشوف",
+      "start": 2778.34
+    },
+    {
+      "action_type": "blur",
+      "category": "nudity",
+      "end": 2792.03,
+      "id": 29,
+      "original_description": "فستان مكشوف",
+      "start": 2787.76
+    },
+    {
+      "action_type": "blur",
+      "category": "nudity",
+      "end": 2803.6,
+      "id": 30,
+      "original_description": "فستان مكشوف",
+      "start": 2796.6
+    },
+    {
+      "action_type": "blur",
+      "category": "nudity",
+      "end": 2806.86,
+      "id": 31,
+      "original_description": "فستان مكشوف",
+      "start": 2804.86
+    },
+    {
+      "action_type": "mute",
+      "category": "language",
+      "end": 2808.39,
+      "id": 32,
+      "original_description": "vodka",
+      "start": 2808.08
+    },
+    {
+      "action_type": "skip",
+      "category": "substance abuse",
+      "end": 2846.48,
+      "id": 33,
+      "original_description": "شخصان يشربان الخمر",
+      "start": 2836.48
+    },
+    {
+      "action_type": "blur",
+      "category": "nudity",
+      "end": 2929.34,
+      "id": 34,
+      "original_description": "فستان مكشوف",
+      "start": 2925.34
+    },
+    {
+      "action_type": "blur",
+      "category": "nudity",
+      "end": 2965.3,
+      "id": 35,
+      "original_description": "فستان مكشوف",
+      "start": 2961.8
+    },
+    {
+      "action_type": "skip",
+      "category": "nudity",
+      "end": 2993.76,
+      "id": 36,
+      "original_description": "امرأة ترقص بالبكيني",
+      "start": 2988.93
+    },
+    {
+      "action_type": "blur",
+      "category": "nudity",
+      "end": 3001.24,
+      "id": 37,
+      "original_description": "فستان مكشوف",
+      "start": 2998.74
+    },
+    {
+      "action_type": "blur",
+      "category": "nudity",
+      "end": 3013.42,
+      "id": 38,
+      "original_description": "فستان مكشوف",
+      "start": 3011.92
+    },
+    {
+      "action_type": "blur",
+      "category": "nudity",
+      "end": 3052.42,
+      "id": 39,
+      "original_description": "فستان مكشوف",
+      "start": 3050.42
+    },
+    {
+      "action_type": "blur",
+      "category": "violence",
+      "end": 3091.37,
+      "id": 40,
+      "original_description": "شخص وجهه يتحلل ويظهر دماء",
+      "start": 3089.97
+    },
+    {
+      "action_type": "skip",
+      "category": "violence",
+      "end": 3101.28,
+      "id": 41,
+      "original_description": "شخص يتحلل وتظهر نتواءات",
+      "start": 3096.92
+    },
+    {
+      "action_type": "blur",
+      "category": "violence",
+      "end": 3109.81,
+      "id": 42,
+      "original_description": "شخص يتحلل وتظهر نتواءات",
+      "start": 3106.06
+    },
+    {
+      "action_type": "skip",
+      "category": "substance abuse",
+      "end": 3148.92,
+      "id": 43,
+      "original_description": "شخص يشرب الخمر",
+      "start": 3138.25
+    },
+    {
+      "action_type": "blur",
+      "category": "nudity",
+      "end": 3197.99,
+      "id": 44,
+      "original_description": "فستان مكشوف",
+      "start": 3196.49
+    },
+    {
+      "action_type": "blur",
+      "category": "nudity",
+      "end": 3226.62,
+      "id": 45,
+      "original_description": "فستان مكشوف",
+      "start": 3224.12
+    },
+    {
+      "action_type": "blur",
+      "category": "nudity",
+      "end": 3245.51,
+      "id": 46,
+      "original_description": "فستان مكشوف",
+      "start": 3244.01
+    },
+    {
+      "action_type": "skip",
+      "category": "nudity",
+      "end": 3268.54,
+      "id": 47,
+      "original_description": "فتاة بملابس مكشوفة تقاتل",
+      "start": 3260.65
+    },
+    {
+      "action_type": "blur",
+      "category": "nudity",
+      "end": 3275.66,
+      "id": 48,
+      "original_description": "فستان مكشوف",
+      "start": 3272.66
+    },
+    {
+      "action_type": "skip",
+      "category": "nudity",
+      "end": 3290.1,
+      "id": 49,
+      "original_description": "فتاة بملابس مكشوفة تقاتل",
+      "start": 3285.83
+    },
+    {
+      "action_type": "skip",
+      "category": "substance abuse",
+      "end": 3292.62,
+      "id": 50,
+      "original_description": "شخص بيشرب الخمر",
+      "start": 3291.22
+    },
+    {
+      "action_type": "blur",
+      "category": "nudity",
+      "end": 3294.44,
+      "id": 51,
+      "original_description": "فستان مكشوف",
+      "start": 3292.44
+    },
+    {
+      "action_type": "blur",
+      "category": "nudity",
+      "end": 3300.21,
+      "id": 52,
+      "original_description": "فستان مكشوف",
+      "start": 3298.21
+    },
+    {
+      "action_type": "blur",
+      "category": "nudity",
+      "end": 3387.11,
+      "id": 53,
+      "original_description": "فستان مكشوف",
+      "start": 3386.11
+    },
+    {
+      "action_type": "blur",
+      "category": "nudity",
+      "end": 3412.92,
+      "id": 54,
+      "original_description": "فستان مكشوف",
+      "start": 3406.52
+    },
+    {
+      "action_type": "mute",
+      "category": "language",
+      "end": 3456.8,
+      "id": 55,
+      "original_description": "hell",
+      "start": 3456.56
+    },
+    {
+      "action_type": "skip",
+      "category": "violence",
+      "end": 3586.97,
+      "id": 56,
+      "original_description": "ضرب على الوجه",
+      "start": 3576.97
+    },
+    {
+      "action_type": "mute",
+      "category": "language",
+      "end": 4113.68,
+      "id": 57,
+      "original_description": "god",
+      "start": 4113.32
+    },
+    {
+      "action_type": "mute",
+      "category": "language",
+      "end": 4169.7,
+      "id": 58,
+      "original_description": "damn",
+      "start": 4169.32
+    },
+    {
+      "action_type": "mute",
+      "category": "language",
+      "end": 4341.03,
+      "id": 59,
+      "original_description": "god",
+      "start": 4340.65
+    },
+    {
+      "action_type": "mute",
+      "category": "language",
+      "end": 4802.23,
+      "id": 60,
+      "original_description": "god",
+      "start": 4801.99
+    },
+    {
+      "action_type": "mute",
+      "category": "language",
+      "end": 5333.15,
+      "id": 61,
+      "original_description": "god",
+      "start": 5333.11
+    },
+    {
+      "action_type": "blur",
+      "category": "violence",
+      "end": 5525.23,
+      "id": 62,
+      "original_description": "شخص مفقوءة عينه",
+      "start": 5481
+    },
+    {
+      "action_type": "mute",
+      "category": "language",
+      "end": 5529.05,
+      "id": 63,
+      "original_description": "jesus",
+      "start": 5528.58
+    },
+    {
+      "action_type": "mute",
+      "category": "language",
+      "end": 5540.48,
+      "id": 64,
+      "original_description": "hell",
+      "start": 5540.3
+    },
+    {
+      "action_type": "mute",
+      "category": "language",
+      "end": 5549.28,
+      "id": 65,
+      "original_description": "bloody",
+      "start": 5548.92
+    },
+    {
+      "action_type": "mute",
+      "category": "language",
+      "end": 5712.42,
+      "id": 66,
+      "original_description": "fools",
+      "start": 5712.06
+    },
+    {
+      "action_type": "skip",
+      "category": "nudity",
+      "end": 5822.61,
+      "id": 67,
+      "original_description": "بوس",
+      "start": 5815.11
+    },
+    {
+      "action_type": "skip",
+      "category": "nudity",
+      "end": 6496.5,
+      "id": 68,
+      "original_description": "رجل يقبل امرأة",
+      "start": 6494.54
+    },
+    {
+      "action_type": "mute",
+      "category": "language",
+      "end": 7524.23,
+      "id": 69,
+      "original_description": "shit",
+      "start": 7523.88
+    },
+    {
+      "action_type": "mute",
+      "category": "language",
+      "end": 7810.85,
+      "id": 70,
+      "original_description": "god",
+      "start": 7810.37
+    },
+    {
+      "action_type": "mute",
+      "category": "language",
+      "end": 7818.87,
+      "id": 71,
+      "original_description": "god",
+      "start": 7818.53
+    },
+    {
+      "action_type": "mute",
+      "category": "language",
+      "end": 8055.74,
+      "id": 72,
+      "original_description": "hell",
+      "start": 8055.46
+    },
+    {
+      "action_type": "skip",
+      "category": "nudity",
+      "end": 8310.05,
+      "id": 73,
+      "original_description": "رجل يقبل امرأة",
+      "start": 8303.05
+    },
+    {
+      "action_type": "skip",
+      "category": "violence",
+      "end": 8604.86,
+      "id": 74,
+      "original_description": "ضرب وخنق شخص",
+      "start": 8582.55
+    },
+    {
+      "action_type": "mute",
+      "category": "language",
+      "end": 9028.27,
+      "id": 75,
+      "original_description": "god",
+      "start": 9028.03
+    },
+    {
+      "action_type": "mute",
+      "category": "language",
+      "end": 9029.7,
+      "id": 76,
+      "original_description": "god",
+      "start": 9029.52
+    },
+    {
+      "action_type": "mute",
+      "category": "language",
+      "end": 9046.8,
+      "id": 77,
+      "original_description": "stupid",
+      "start": 9046.58
+    },
+    {
+      "action_type": "mute",
+      "category": "language",
+      "end": 9153.22,
+      "id": 78,
+      "original_description": "god",
+      "start": 9152.8
+    }
+  ],
+  "genre": "حركة, إثارة, مغامرة",
+  "pg": "+13",
+  "platforms": {
+    "stremio": {
+      "id": "tt2382320",
+      "url": "https://web.stremio.com/#/detail/movie/tt2382320/tt2382320"
+    },
+    "amazon": {
+      "id": "0QIKPBXTU7QFHEHLT4BMU1N47O",
+      "url": "https://www.primevideo.com/detail/0QIKPBXTU7QFHEHLT4BMU1N47O?ref_=atv_dl_rdr"
+    },
+    "apple": {
+      "id": "umc.cmc.1sk81aco37s8f5grnjp6ydqad",
+      "url": "https://tv.apple.com/eg/movie/no-time-to-die/umc.cmc.1sk81aco37s8f5grnjp6ydqad?playableId=tvs.sbd.9001%3A1589483727"
+    }
+  },
+  "poster_url": "https://image.tmdb.org/t/p/w342/mQxnVTSaI7DnSCksMoc3z8DxVYf.jpg",
+  "title": "No Time to Die",
+  "type": "movie",
+  "year": 2021
+}
