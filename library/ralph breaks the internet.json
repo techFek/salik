@@ -1,0 +1,275 @@
+{
+  "addedAt": 1797139102337,
+  "category": "Hollywood",
+  "description": "بعد ست سنوات من أحداث \"Wreck-It Ralph\" رالف و فيلنوبي الآن أصدقاء، اكتشفوا جهاز الواي فاي في غرفة الاركيد، يقودهم إلى مغامرة جديدة.",
+  "filters": [
+    {
+      "action_type": "mute",
+      "category": "language",
+      "end": 124.79,
+      "id": 1,
+      "original_description": "beer",
+      "start": 124.26
+    },
+    {
+      "action_type": "mute",
+      "category": "language",
+      "end": 197.1,
+      "id": 2,
+      "original_description": "hot",
+      "start": 196.91
+    },
+    {
+      "action_type": "mute",
+      "category": "language",
+      "end": 397.72,
+      "id": 3,
+      "original_description": "butt",
+      "start": 397.46
+    },
+    {
+      "action_type": "mute",
+      "category": "language",
+      "end": 614.63,
+      "id": 4,
+      "original_description": "For Peter's sake",
+      "start": 613.61
+    },
+    {
+      "action_type": "mute",
+      "category": "language",
+      "end": 639.37,
+      "id": 5,
+      "original_description": "idiomatic blasphemy",
+      "start": 638
+    },
+    {
+      "action_type": "mute",
+      "category": "language",
+      "end": 639,
+      "id": 6,
+      "original_description": "lord",
+      "start": 638.66
+    },
+    {
+      "action_type": "mute",
+      "category": "language",
+      "end": 865.12,
+      "id": 7,
+      "original_description": "lame",
+      "start": 864.89
+    },
+    {
+      "action_type": "mute",
+      "category": "language",
+      "end": 917.2,
+      "id": 8,
+      "original_description": "beer",
+      "start": 917
+    },
+    {
+      "action_type": "mute",
+      "category": "language",
+      "end": 1009.36,
+      "id": 9,
+      "original_description": "beer",
+      "start": 1009.17
+    },
+    {
+      "action_type": "mute",
+      "category": "language",
+      "end": 1267.25,
+      "id": 10,
+      "original_description": "Holy cow",
+      "start": 1265.4
+    },
+    {
+      "action_type": "skip",
+      "category": "nudity",
+      "end": 1512.4,
+      "id": 11,
+      "original_description": "ملابس داخلية لانجيري تظهر",
+      "start": 1505.5
+    },
+    {
+      "action_type": "skip",
+      "category": "violence",
+      "end": 1892.08,
+      "id": 12,
+      "original_description": "تنقلب سيارة وتتحطم، وتتعرض سيارة أخرى لاصطدام جانبي عنيف من قِبل شاحنة صهريج",
+      "start": 1886
+    },
+    {
+      "action_type": "skip",
+      "category": "violence",
+      "end": 1898.67,
+      "id": 13,
+      "original_description": "تنفجر سيارة مقلوبة وتشتعل فيها النيران",
+      "start": 1893.59
+    },
+    {
+      "action_type": "skip",
+      "category": "violence",
+      "end": 2163.96,
+      "id": 14,
+      "original_description": "تصطدم سيارة بمؤخرة شاحنة توصيل، مما يتسبب في انقلابها وتحطمها",
+      "start": 2157.63
+    },
+    {
+      "action_type": "blur",
+      "category": "violence",
+      "end": 2166.59,
+      "id": 15,
+      "original_description": "تظهر سيارة مقلوبة في الخلفية",
+      "start": 2164.61
+    },
+    {
+      "action_type": "mute",
+      "category": "language",
+      "end": 2479.12,
+      "id": 16,
+      "original_description": "butt",
+      "start": 2478.87
+    },
+    {
+      "action_type": "mute",
+      "category": "language",
+      "end": 2506.22,
+      "id": 17,
+      "original_description": "butt",
+      "start": 2506.08
+    },
+    {
+      "action_type": "mute",
+      "category": "language",
+      "end": 2507.43,
+      "id": 18,
+      "original_description": "butt",
+      "start": 2507.15
+    },
+    {
+      "action_type": "mute",
+      "category": "language",
+      "end": 2666.88,
+      "id": 19,
+      "original_description": "dope",
+      "start": 2666.55
+    },
+    {
+      "action_type": "mute",
+      "category": "language",
+      "end": 3083.96,
+      "id": 20,
+      "original_description": "dummy",
+      "start": 3083.51
+    },
+    {
+      "action_type": "mute",
+      "category": "language",
+      "end": 3145.16,
+      "id": 21,
+      "original_description": "lame",
+      "start": 3143.84
+    },
+    {
+      "action_type": "mute",
+      "category": "language",
+      "end": 3302.8,
+      "id": 22,
+      "original_description": "lord",
+      "start": 3301.86
+    },
+    {
+      "action_type": "skip",
+      "category": "language",
+      "end": 3482.82,
+      "id": 23,
+      "original_description": "تنمر على ممثلة بريف",
+      "start": 3467.84
+    },
+    {
+      "action_type": "mute",
+      "category": "language",
+      "end": 3610.32,
+      "id": 24,
+      "original_description": "stupid",
+      "start": 3608.91
+    },
+    {
+      "action_type": "mute",
+      "category": "language",
+      "end": 4326.88,
+      "id": 25,
+      "original_description": "stupid",
+      "start": 4326.36
+    },
+    {
+      "action_type": "mute",
+      "category": "language",
+      "end": 4331.68,
+      "id": 26,
+      "original_description": "stupid",
+      "start": 4331.17
+    },
+    {
+      "action_type": "mute",
+      "category": "language",
+      "end": 4338.52,
+      "id": 27,
+      "original_description": "stupid",
+      "start": 4337.91
+    },
+    {
+      "action_type": "mute",
+      "category": "language",
+      "end": 4639.66,
+      "id": 28,
+      "original_description": "stupid",
+      "start": 4639.15
+    },
+    {
+      "action_type": "mute",
+      "category": "language",
+      "end": 4783.52,
+      "id": 29,
+      "original_description": "idiot",
+      "start": 4782.97
+    },
+    {
+      "action_type": "mute",
+      "category": "language",
+      "end": 5277.48,
+      "id": 30,
+      "original_description": "dummy",
+      "start": 5277.07
+    },
+    {
+      "action_type": "skip",
+      "category": "nudity",
+      "end": 5535.308,
+      "id": 31,
+      "original_description": "ضفدع ذكر يقبل رجل من فمه",
+      "start": 5527.22
+    }
+  ],
+  "genre": "رسوم متحركة, كوميديا, مغامرة, خيال علمي, عائلي",
+  "pg": "+7",
+  "platforms": {
+    "stremio": {
+      "id": "tt2382320",
+      "url": "https://web.stremio.com/#/detail/movie/tt2382320/tt2382320"
+    },
+    "apple": {
+      "id": "umc.cmc.4zwfz519ttvahehhgkmaw4e8z0",
+      "url": "https://tv.apple.com/eg/movie/ralph-breaks-the-internet/umc.cmc.4zwfz519ttvahehhgkmaw4e8z?playableId=tvs.sbd.9001%3A1441577900"
+    },
+    "disney": {
+      "id": "4f2c48ef-b3f9-4422-9feb-011a17ff2afb",
+      "url": "https://www.disneyplus.com/en-gb/browse/entity-4f2c48ef-b3f9-4422-9feb-011a17ff2afb"
+    }
+  },
+  "poster_url": "https://image.tmdb.org/t/p/w342/dPjotaHopb6uvm1gRwrQbaYRiJK.jpg",
+  "title": "Ralph Breaks the Internet",
+  "type": "movie",
+  "year": 2018
+}
