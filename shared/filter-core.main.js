@@ -221,6 +221,32 @@
         return settings;
     }
 
+    const FILTER_LANGS = ["all", "ar", "en"];
+
+    function normalizeFilterLang(raw) {
+        const s = String(raw == null ? "" : raw).trim().toLowerCase();
+        if (s === "ar" || s === "arabic" || s === "عربي") return "ar";
+        if (s === "en" || s === "english" || s === "انجليزي" || s === "إنجليزي") return "en";
+        return "all";
+    }
+
+    function filterMatchesLang(filterItem, audioLang) {
+        const wanted = normalizeFilterLang(audioLang);
+        if (wanted === "all") return true;
+        const fl = normalizeFilterLang(filterItem && filterItem.lang);
+        return fl === "all" || fl === wanted;
+    }
+
+    function availableFilterLangs(filters) {
+        const set = new Set();
+        (filters || []).forEach((f) => {
+            if (!f || typeof f !== "object") return;
+            const fl = normalizeFilterLang(f.lang);
+            if (fl !== "all") set.add(fl);
+        });
+        return FILTER_LANGS.filter((k) => k !== "all" && set.has(k));
+    }
+
     function shouldFilter(filterItem, settings) {
         if (!isUnverifiedAllowed(filterItem, settings)) return false;
         const parts = classify(filterItem);
@@ -404,6 +430,7 @@
         const result = { skip: null, blur: null, mute: null, any: false, near: false };
         (filters || []).forEach((f) => {
             if (!f || disabled[f.id]) return;
+            if (o.audioLang && !filterMatchesLang(f, o.audioLang)) return;
             const tm = timing(f);
             if (!tm) return;
             /* SponsorBlock segments are switched on/off by their own YouTube options, not the library groups. */
@@ -704,7 +731,8 @@
         keywordInText, keywordMatches, matchSubcategory, classify, matchAllSubcategories, belongsOnlyTo,
         isUnverifiedAllowed, withCommunityFlag, syncDecision, SYNC_OFFER_S, SYNC_MISMATCH_S,
         RELEASES, RELEASE_KEYS, normalizeRelease, releaseScale, guessRelease,
-        shouldFilter, buildDefaultSettings, categorizeFiltersDetailed, categorizeFilters,
+        shouldFilter, FILTER_LANGS, normalizeFilterLang, filterMatchesLang, availableFilterLangs,
+        buildDefaultSettings, categorizeFiltersDetailed, categorizeFilters,
         titleGroupStates, toggleTitleGroupStore, subtitleCategoryEnabled,
         timing, actionOf, resolveActiveFilters, createMuteArbiter, validateLibrary,
         isAdOrPreviewVideo, titleVideoCandidates,

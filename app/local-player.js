@@ -21,6 +21,17 @@ const STR = {
     file: ["اختيار ملف فيديو", "Choose a video file"],
     orLink: ["أو رابط فيديو مباشر (http)", "or a direct video link (http)"],
     sub: ["ترجمة (اختياري): ملف srt أو vtt", "Subtitles (optional): .srt or .vtt"],
+    dubAudio: ["صوت دبلجة (اختياري): mp3 / m4a / wav", "Dub audio (optional): .mp3 / .m4a / .wav"],
+    clearDub: ["إزالة", "Remove"],
+    filterLang: ["لغة الفلاتر", "Filter language"],
+    langAll: ["الكل (عربي + إنجليزي)", "All (Arabic + English)"],
+    langAr: ["عربي (مدبلج)", "Arabic (dubbed)"],
+    langEn: ["إنجليزي (أصلي)", "English (original)"],
+    dubModeDub: ["الصوت: الدبلجة", "Audio: Dub"],
+    dubModeOrig: ["الصوت: الأصلي", "Audio: Original"],
+    dubTiming: ["تزامن الدبلجة", "Dub sync"],
+    dubEarlier: ["-0.2 ث", "-0.2 s"],
+    dubLater: ["+0.2 ث", "+0.2 s"],
     pick: ["العمل", "Title"],
     search: ["ابحث عن فيلم أو حلقة", "Search a film or episode"],
     guessed: ["اقتراح من اسم الملف", "Suggested from the file name"],
@@ -32,9 +43,9 @@ const STR = {
     earlier: ["أبكر ½ ث", "½ s earlier"],
     later: ["أبطأ ½ ث", "½ s later"],
     scenes: ["{n} مشهدًا يُفلتر", "{n} scenes filtered"],
-    muted: ["🔇 كتم", "🔇 Muted"],
-    skipped: ["⏩ تخطي مشهد", "⏩ Scene skipped"],
-    hidden: ["🛡️ سالك: تم حجب هذا المشهد", "🛡️ Salik: scene hidden"],
+    muted: ["كتم", "Muted"],
+    skipped: ["تخطي مشهد", "Scene skipped"],
+    hidden: ["سالك: تم حجب هذا المشهد", "Salik: scene hidden"],
     cantPlay: ["المتصفح لا يستطيع تشغيل هذا الملف (غالبًا صيغة الصوت أو الفيديو). جرّب نسخة MP4 (H.264 / AAC).",
         "This browser can't play this file (usually its audio or video codec). Try an MP4 (H.264 / AAC) version."],
     noPicker: ["هذا الجهاز لا يفتح منتقي الملفات؛ ثبّت مدير ملفات أو استخدم رابطًا مباشرًا.", "This device has no file picker; install a file manager or use a direct link."],
@@ -53,12 +64,12 @@ const STR = {
     otherCut: ["مدة الفيديو مختلفة عن النسخة اللي اتعملت عليها التوقيتات بـ {d} ث. لو الفلاتر مش مظبوطة، غيّر صيغة نسختك أو اضبط التوقيت.",
         "This video's length differs from the timed copy by {d} s. If filters are off, change your copy's format or nudge the timing."],
     queueN: ["{n} ملفات — هتشتغل ورا بعض بالترتيب", "{n} files — they play one after another"],
-    next: ["التالي ⏭", "Next ⏭"],
+    next: ["التالي →", "Next →"],
     nextNoTitle: ["الملف الجاي ({f}) مش لاقيين له عمل في المكتبة؛ اختاره بنفسك.", "No library title found for the next file ({f}); pick it yourself."],
-    noAudio: ["🔊 مفيش صوت؟", "🔊 No sound?"],
+    noAudio: ["مفيش صوت؟", "No sound?"],
     fixingAudio: ["بنجهّز الصوت… (دقيقة أو اتنين)", "Preparing the audio… (a minute or two)"],
     audioFailed: ["معرفناش نجهّز الصوت للملف ده.", "Couldn't prepare this file's audio."],
-    whatHappened: ["⏭ اللي حصل في المشهد اللي اتعدّى:", "⏭ What happened in the skipped scene:"],
+    whatHappened: ["اللي حصل في المشهد اللي اتعدّى:", "What happened in the skipped scene:"],
     orStream: ["أو رابط فيديو أو بث أو قائمة (mp4 / m3u8 / m3u)", "or a video, stream or list link (mp4 / m3u8 / m3u)"],
     m3uFile: ["قائمة m3u من جهازك", "An .m3u list from your device"],
     listN: ["القائمة: {n} عنصر — اختار واحد", "List: {n} items — pick one"],
@@ -67,7 +78,7 @@ const STR = {
     loading: ["بنفتح الرابط…", "Opening the link…"],
     linkFailed: ["معرفناش نفتح الرابط. اتأكد منه أو من النت.", "Couldn't open the link. Check it or your connection."],
     streamFailed: ["البث وقف أو مش متاح دلوقتي.", "The stream stopped or isn't available now."],
-    pickedEntry: ["▶ {n}", "▶ {n}"]
+    pickedEntry: ["{n}", "{n}"]
 };
 
 const RELEASE_HINT = /\b(blu-?ray|bdrip|brrip|bdremux|remux|web-?dl|webrip|dvd(?:rip)?|ntsc)\b/i;
@@ -141,7 +152,7 @@ export function mountLocalPlayer(root, opts) {
         return s;
     };
     const titles = playableTitles(o.library);
-    const state = { file: null, url: "", subFile: null, chosen: null, q: "", guessed: null, fileTitle: null, release: "", timingsRelease: "",
+    const state = { file: null, url: "", subFile: null, dubFile: null, audioLang: "all", chosen: null, q: "", guessed: null, fileTitle: null, release: "", timingsRelease: "",
         kind: "", headers: null, entry: null, playlist: null, lq: "" };
     const ST = o.streams || null;
     if (o.preselect) state.chosen = titles.find((t) => t.key === o.preselect) || null;
@@ -149,7 +160,12 @@ export function mountLocalPlayer(root, opts) {
     const relName = (k) => (REL && REL[k] ? REL[k][EN ? "en" : "ar"] : k);
     const relOptions = (sel, first) => `<option value="">${esc(first)}</option>` +
         (REL ? Object.keys(REL).map((k) => `<option value="${k}" ${k === sel ? "selected" : ""}>${esc(relName(k))}</option>`).join("") : "");
-    let video = null, raf = 0, objectUrl = "", subUrl = "", destroyed = false, hls = null;
+    const langOptions = (sel) => [
+        ["all", T("langAll")],
+        ["ar", T("langAr")],
+        ["en", T("langEn")]
+    ].map(([k, lbl]) => `<option value="${k}" ${k === sel ? "selected" : ""}>${esc(lbl)}</option>`).join("");
+    let video = null, dubAudio = null, raf = 0, objectUrl = "", subUrl = "", dubUrl = "", destroyed = false, hls = null;
 
     root.classList.add("salik-lp");
     injectStyle();
@@ -161,12 +177,12 @@ export function mountLocalPlayer(root, opts) {
             <h1>${T("title")}</h1>
             <p class="lp-hint">${T("hint")}</p>
             <div class="lp-row">
-              <label class="lp-btn lp-primary" tabindex="0" data-nav data-fid="lp-file">📁 ${T("file")}<input type="file" id="lp-file" accept="video/*,.mkv,.mp4,.webm,.m4v,.mov,.avi,.ts" ${o.multiple ? "multiple" : ""} hidden></label>
+              <label class="lp-btn lp-primary" tabindex="0" data-nav data-fid="lp-file">${T("file")}<input type="file" id="lp-file" accept="video/*,.mkv,.mp4,.webm,.m4v,.mov,.avi,.ts" ${o.multiple ? "multiple" : ""} hidden></label>
               <span class="lp-name" id="lp-file-name">${esc(state.queue && state.queue.length > 1 ? T("queueN", { n: state.queue.length }) : state.file ? state.file.name : "")}</span>
             </div>
             <input class="lp-input" id="lp-url" type="url" dir="ltr" data-nav data-fid="lp-url" placeholder="${T(ST ? "orStream" : "orLink")}" value="${esc(state.url)}">
             ${ST ? `<div class="lp-row">
-              <label class="lp-btn" tabindex="0" data-nav data-fid="lp-m3u">📋 ${T("m3uFile")}<input type="file" id="lp-m3u" accept=".m3u,.m3u8,audio/x-mpegurl,application/x-mpegurl,text/plain" hidden></label>
+              <label class="lp-btn" tabindex="0" data-nav data-fid="lp-m3u">${T("m3uFile")}<input type="file" id="lp-m3u" accept=".m3u,.m3u8,audio/x-mpegurl,application/x-mpegurl,text/plain" hidden></label>
               <span class="lp-name" id="lp-entry">${state.entry ? esc(T("pickedEntry", { n: state.entry.name })) : ""}</span>
             </div>` : ""}
             ${ST && state.playlist ? `<div class="lp-pl">
@@ -175,22 +191,28 @@ export function mountLocalPlayer(root, opts) {
               <div class="lp-list" id="lp-pl"></div>
             </div>` : ""}
             <div class="lp-row">
-              <label class="lp-btn" tabindex="0" data-nav data-fid="lp-sub">💬 ${T("sub")}<input type="file" id="lp-sub" accept=".srt,.vtt,text/vtt" hidden></label>
+              <label class="lp-btn" tabindex="0" data-nav data-fid="lp-sub">${T("sub")}<input type="file" id="lp-sub" accept=".srt,.vtt,text/vtt" hidden></label>
               <span class="lp-name" id="lp-sub-name">${esc(state.subFile ? state.subFile.name : "")}</span>
+            </div>
+            <div class="lp-row">
+              <label class="lp-btn" tabindex="0" data-nav data-fid="lp-dub">${T("dubAudio")}<input type="file" id="lp-dub" accept="audio/*,.mp3,.m4a,.aac,.wav,.ogg,.opus,.flac" hidden></label>
+              <span class="lp-name" id="lp-dub-name">${esc(state.dubFile ? state.dubFile.name : "")}</span>
+              ${state.dubFile ? `<button class="lp-btn" type="button" id="lp-dub-clear" data-nav data-fid="lp-dub-clear">${T("clearDub")}</button>` : ""}
             </div>
             <h2>${T("pick")}</h2>
             <input class="lp-input" id="lp-q" type="search" data-nav data-fid="lp-q" placeholder="${T("search")}" value="${esc(state.q)}" autocomplete="off">
             <div class="lp-list" id="lp-list"></div>
             <div class="lp-row">
               <span>${T("orTimings")}:</span>
-              <label class="lp-btn" tabindex="0" data-nav data-fid="lp-tfile">📄 ${T("timingsFile")}<input type="file" id="lp-tfile" accept=".json,.skp,.mcf,.vtt,.txt,application/json" hidden></label>
+              <label class="lp-btn" tabindex="0" data-nav data-fid="lp-tfile">${T("timingsFile")}<input type="file" id="lp-tfile" accept=".json,.skp,.mcf,.vtt,.txt,application/json" hidden></label>
               <span class="lp-name" id="lp-tfile-name"></span>
             </div>
-            ${REL ? `<div class="lp-row">
-              <label class="lp-field">${T("release")}<select class="lp-input" id="lp-rel" data-nav data-fid="lp-rel">${relOptions(state.release, T("auto"))}</select></label>
-              <label class="lp-field">${T("madeOn")}<select class="lp-input" id="lp-trel" data-nav data-fid="lp-trel">${relOptions(state.timingsRelease, T("auto"))}</select></label>
-            </div>` : ""}
-            <button class="lp-btn lp-primary lp-play" id="lp-play" data-nav data-fid="lp-play">▶ ${T("play")}</button>
+            <div class="lp-row">
+              <label class="lp-field">${T("filterLang")}<select class="lp-input" id="lp-lang" data-nav data-fid="lp-lang">${langOptions(state.audioLang)}</select></label>
+              ${REL ? `<label class="lp-field">${T("release")}<select class="lp-input" id="lp-rel" data-nav data-fid="lp-rel">${relOptions(state.release, T("auto"))}</select></label>
+              <label class="lp-field">${T("madeOn")}<select class="lp-input" id="lp-trel" data-nav data-fid="lp-trel">${relOptions(state.timingsRelease, T("auto"))}</select></label>` : ""}
+            </div>
+            <button class="lp-btn lp-primary lp-play" id="lp-play" data-nav data-fid="lp-play">${T("play")}</button>
             ${o.onExit ? `<button class="lp-btn" id="lp-exit" data-nav data-fid="lp-exit">${T("back")}</button>` : ""}
           </div>`;
         const list = root.querySelector("#lp-list");
@@ -200,7 +222,7 @@ export function mountLocalPlayer(root, opts) {
             if (state.guessed && !q) rows = [state.guessed, ...rows.filter((t) => t !== state.guessed)];
             if (state.fileTitle) rows = [state.fileTitle, ...rows];
             list.innerHTML = rows.slice(0, 60).map((t) => `<button class="lp-item ${state.chosen === t ? "on" : ""}" data-nav data-fid="lp-t-${esc(t.key)}" data-key="${esc(t.key)}">
-                <span>${esc(t.label)}</span>${t === state.fileTitle ? `<small>📄 ${T("fromFile")}</small>` : t === state.guessed ? `<small>${T("guessed")}</small>` : ""}</button>`).join("");
+                <span>${esc(t.label)}</span>${t === state.fileTitle ? `<small>${T("fromFile")}</small>` : t === state.guessed ? `<small>${T("guessed")}</small>` : ""}</button>`).join("");
         };
         drawList();
         root.querySelector("#lp-file").addEventListener("change", (e) => {
@@ -218,6 +240,21 @@ export function mountLocalPlayer(root, opts) {
         root.querySelector("#lp-sub").addEventListener("change", (e) => {
             state.subFile = e.target.files[0] || null;
             root.querySelector("#lp-sub-name").textContent = state.subFile ? state.subFile.name : "";
+        });
+        root.querySelector("#lp-dub").addEventListener("click", (e) => {
+            if (o.canPickFiles === false) { e.preventDefault(); toast(T("noPicker")); }
+        });
+        root.querySelector("#lp-dub").addEventListener("change", (e) => {
+            state.dubFile = e.target.files[0] || null;
+            if (state.dubFile && state.audioLang === "all") state.audioLang = "ar";
+            renderSetup();
+        });
+        root.querySelector("#lp-dub-clear")?.addEventListener("click", () => {
+            state.dubFile = null;
+            renderSetup();
+        });
+        root.querySelector("#lp-lang")?.addEventListener("change", (e) => {
+            state.audioLang = e.target.value || "all";
         });
         root.querySelector("#lp-url").addEventListener("input", (e) => {
             state.url = e.target.value.trim();
@@ -274,7 +311,9 @@ export function mountLocalPlayer(root, opts) {
     async function renderPlayer() {
         const t = state.chosen;
         const disabled = t === state.fileTitle ? {} : (o.disabledStore || {})[t.key] || {};
-        const filters = (t.item.filters || []).filter((f) => !disabled[f.id] && Core.timing(f) && Core.shouldFilter(f, o.settings || null));
+        const baseFilters = (t.item.filters || []).filter((f) => !disabled[f.id] && Core.timing(f) && Core.shouldFilter(f, o.settings || null));
+        const pickFilters = () => Core.filterMatchesLang ? baseFilters.filter((f) => Core.filterMatchesLang(f, state.audioLang)) : baseFilters;
+        let filters = pickFilters();
         let offset = Number(t.item.platforms?.stremio?.offset_seconds) || 0;
         const hasHeaders = !!(state.headers && Object.keys(state.headers).length);
         const viaHls = !!ST && !state.file && state.kind === "hls";
@@ -282,6 +321,9 @@ export function mountLocalPlayer(root, opts) {
             : viaHls ? ""
             : ST && (ST.proxyMedia || hasHeaders) ? proxyUrl(state.url, state.headers)
             : state.url;
+        if (state.dubFile) dubUrl = URL.createObjectURL(state.dubFile);
+        let dubActive = !!dubUrl;
+        let dubOffset = 0;
         // release format: timing seconds = video seconds × scale + offset
         const sync = t.item.sync || {};
         const timingsRel = state.timingsRelease || (REL && Core.normalizeRelease ? Core.normalizeRelease(sync.release) : "webdl");
@@ -299,12 +341,18 @@ export function mountLocalPlayer(root, opts) {
         root.innerHTML = `
           <div class="lp-stage">
             <video id="lp-video" controls autoplay playsinline ${src ? `src="${esc(src)}"` : ""}></video>
+            ${dubUrl ? `<audio id="lp-dub-audio" preload="auto" src="${esc(dubUrl)}"></audio>` : ""}
             <div class="lp-cover" id="lp-cover" hidden><b>${T("hidden")}</b><span id="lp-cover-desc"></span></div>
             <div class="lp-badge" id="lp-badge" hidden></div>
             <div class="lp-summary" id="lp-summary" hidden></div>
             <div class="lp-bar">
               <button class="lp-btn" id="lp-back" data-nav data-fid="lp-back">← ${T("back")}</button>
-              <span class="lp-title">${esc(t.label)} · ${filters.length ? T("scenes", { n: filters.length }) : T("noFilters")}</span>
+              <span class="lp-title" id="lp-title">${esc(t.label)} · ${filters.length ? T("scenes", { n: filters.length }) : T("noFilters")}</span>
+              <label class="lp-timing">${T("filterLang")}<select class="lp-input lp-small" id="lp-plang" data-nav data-fid="lp-plang">${langOptions(state.audioLang)}</select></label>
+              ${dubUrl ? `<button class="lp-btn lp-primary" id="lp-dub-toggle" data-nav data-fid="lp-dub-toggle">${T("dubModeDub")}</button>
+              <span class="lp-timing">${T("dubTiming")}: <b id="lp-dub-off">0.0</b>
+                <button class="lp-btn" id="lp-dub-earlier" data-nav data-fid="lp-dub-earlier">${T("dubEarlier")}</button>
+                <button class="lp-btn" id="lp-dub-later" data-nav data-fid="lp-dub-later">${T("dubLater")}</button></span>` : ""}
               ${REL ? `<label class="lp-timing">${T("release")}<select class="lp-input lp-small" id="lp-prel" data-nav data-fid="lp-prel"></select></label>` : ""}
               ${o.fixAudio && state.file ? `<button class="lp-btn" id="lp-audio" data-nav data-fid="lp-audio">${T("noAudio")}</button>` : ""}
               ${state.queue && state.qi < state.queue.length - 1 ? `<button class="lp-btn" id="lp-next" data-nav data-fid="lp-next">${T("next")}</button>` : ""}
@@ -314,7 +362,15 @@ export function mountLocalPlayer(root, opts) {
             </div>
           </div>`;
         video = root.querySelector("#lp-video");
+        dubAudio = root.querySelector("#lp-dub-audio");
+        if (dubAudio && dubActive) video.muted = true;
         applyRelease();
+        root.querySelector("#lp-plang")?.addEventListener("change", (e) => {
+            state.audioLang = e.target.value || "all";
+            filters = pickFilters();
+            const titleEl = root.querySelector("#lp-title");
+            if (titleEl) titleEl.textContent = `${t.label} · ${filters.length ? T("scenes", { n: filters.length }) : T("noFilters")}`;
+        });
         root.querySelector("#lp-prel")?.addEventListener("change", (e) => {
             autoRel = !e.target.value;
             viewerRel = e.target.value || releaseFromName(fileName, Core) || timingsRel;
@@ -355,18 +411,74 @@ export function mountLocalPlayer(root, opts) {
             summaryTimer = setTimeout(() => { summaryBox.hidden = true; }, Math.min(14000, 5000 + text.length * 60));
         };
         const flash = (text) => { badge.textContent = text; badge.hidden = false; clearTimeout(badgeTimer); badgeTimer = setTimeout(() => { badge.hidden = true; }, 1500); };
-        video.addEventListener("volumechange", () => { if (!weMuted) userMuted = video.muted; });
+        const syncDub = (forceSeek) => {
+            if (!dubAudio || !video) return;
+            if (!dubActive) {
+                if (!dubAudio.paused) dubAudio.pause();
+                dubAudio.muted = true;
+                video.muted = weMuted || userMuted;
+                return;
+            }
+            video.muted = true;
+            dubAudio.muted = weMuted || userMuted;
+            dubAudio.volume = video.volume;
+            if (dubAudio.playbackRate !== video.playbackRate) dubAudio.playbackRate = video.playbackRate;
+            const target = video.currentTime + dubOffset;
+            const dur = isFinite(dubAudio.duration) ? dubAudio.duration : Infinity;
+            if (target < 0 || target > dur) {
+                if (!dubAudio.paused) dubAudio.pause();
+                return;
+            }
+            if (forceSeek || Math.abs(dubAudio.currentTime - target) > 0.25) {
+                try { dubAudio.currentTime = target; } catch (_) {}
+            }
+            if (!video.paused && !video.ended && video.readyState >= 2) {
+                if (dubAudio.paused) dubAudio.play().catch(() => {});
+            } else if (!dubAudio.paused) {
+                dubAudio.pause();
+            }
+        };
+
+        video.addEventListener("volumechange", () => {
+            if (dubActive) {
+                if (dubAudio) dubAudio.volume = video.volume;
+                return;
+            }
+            if (!weMuted) userMuted = video.muted;
+        });
+        if (dubAudio) {
+            ["play", "pause", "seeking", "seeked", "ratechange", "waiting", "playing", "ended"].forEach((ev) => {
+                video.addEventListener(ev, () => syncDub(ev === "seeking" || ev === "seeked"));
+            });
+            dubAudio.addEventListener("loadedmetadata", () => syncDub(true));
+            const toggleBtn = root.querySelector("#lp-dub-toggle");
+            toggleBtn?.addEventListener("click", () => {
+                dubActive = !dubActive;
+                toggleBtn.textContent = T(dubActive ? "dubModeDub" : "dubModeOrig");
+                toggleBtn.classList.toggle("lp-primary", dubActive);
+                syncDub(true);
+            });
+            const setDubOffset = (d) => {
+                dubOffset = Math.round((dubOffset + d) * 10) / 10;
+                const el = root.querySelector("#lp-dub-off");
+                if (el) el.textContent = dubOffset.toFixed(1);
+                syncDub(true);
+            };
+            root.querySelector("#lp-dub-earlier")?.addEventListener("click", () => setDubOffset(-0.2));
+            root.querySelector("#lp-dub-later")?.addEventListener("click", () => setDubOffset(+0.2));
+        }
         video.addEventListener("error", () => toast(T(state.file ? "cantPlay" : ST ? "streamFailed" : "cantPlay")));
 
         const tick = () => {
             if (destroyed || !video) return;
             const time = video.currentTime * scale + offset;
-            const r = Core.resolveActiveFilters(filters, time, { settings: o.settings || null, lead: LEAD_S, muteLead: MUTE_LEAD_S });
+            const r = Core.resolveActiveFilters(filters, time, { settings: o.settings || null, lead: LEAD_S, muteLead: MUTE_LEAD_S, audioLang: state.audioLang });
             if (r.skip && !video.paused) {
                 const now = performance.now();
                 if (lastSkip.id !== r.skip.id || now - lastSkip.at > 3000) {
                     lastSkip = { id: r.skip.id, at: now };
                     video.currentTime = (Core.timing(r.skip).end - offset) / scale + 0.05;
+                    syncDub(true);
                     flash(T("skipped"));
                     if (typeof r.skip.summary === "string" && r.skip.summary.trim()) showSummary(r.skip.summary.trim());
                 }
@@ -374,9 +486,11 @@ export function mountLocalPlayer(root, opts) {
             const mute = !!r.mute && !r.skip;
             if (mute !== weMuted) {
                 weMuted = mute;
-                video.muted = mute || userMuted;
+                if (dubAudio && dubActive) dubAudio.muted = mute || userMuted;
+                else video.muted = mute || userMuted;
                 if (mute) flash(T("muted"));
             }
+            if (dubAudio && dubActive) syncDub(false);
             const blur = r.blur && !r.skip;
             video.classList.toggle("lp-blurred", !!blur);
             cover.hidden = !blur;
@@ -435,8 +549,10 @@ export function mountLocalPlayer(root, opts) {
         if (hls) { try { hls.destroy(); } catch (_) {} hls = null; }
         root.removeEventListener("keydown", onKey);
         if (video) { video.pause(); video.removeAttribute("src"); video.load(); video = null; }
+        if (dubAudio) { dubAudio.pause(); dubAudio.removeAttribute("src"); dubAudio.load(); dubAudio = null; }
         if (objectUrl) { URL.revokeObjectURL(objectUrl); objectUrl = ""; }
         if (subUrl) { URL.revokeObjectURL(subUrl); subUrl = ""; }
+        if (dubUrl) { URL.revokeObjectURL(dubUrl); dubUrl = ""; }
     }
 
     /* ---------- Streams (apps only) ---------- */

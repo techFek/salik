@@ -4,10 +4,24 @@ import { LANG, initI18n, localizeLibrary } from "./i18n.js";
 import { mountLocalPlayer } from "./local-player.js";
 
 (async function () {
-    await initI18n();
-    document.documentElement.lang = LANG;
-    document.documentElement.dir = LANG === "en" ? "ltr" : "rtl";
-    const [library, settings, disabledStore] = await Promise.all([S.fetchLibrary(), S.getFilterSettings(), S.getDisabledFiltersStore()]);
+    const inExt = typeof chrome !== "undefined" && !!(chrome.runtime && chrome.storage && chrome.storage.local);
+    let library = {}, settings = null, disabledStore = {}, lang = LANG;
+    if (inExt) {
+        await initI18n();
+        lang = LANG;
+        [library, settings, disabledStore] = await Promise.all([S.fetchLibrary(), S.getFilterSettings(), S.getDisabledFiltersStore()]);
+    } else {
+        try {
+            const res = await fetch("./library.json");
+            if (res.ok) library = await res.json();
+        } catch (_) {}
+        settings = globalThis.SalikFilterCore ? globalThis.SalikFilterCore.buildDefaultSettings() : null;
+    }
+    document.documentElement.lang = lang;
+    document.documentElement.dir = lang === "en" ? "ltr" : "rtl";
     localizeLibrary(library);
-    mountLocalPlayer(document.getElementById("root"), { library, settings, disabledStore, lang: LANG, preselect: new URLSearchParams(location.search).get("key") });
+    mountLocalPlayer(document.getElementById("root"), {
+        library, settings, disabledStore, lang, multiple: true,
+        preselect: new URLSearchParams(location.search).get("key")
+    });
 })();

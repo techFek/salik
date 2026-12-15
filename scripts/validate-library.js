@@ -65,6 +65,10 @@ function validate(lib) {
                 if (!Core.groupsOf(f).length) errors.push(where + ": unknown category " + JSON.stringify(f.category));
                 const a = Core.actionOf(f);
                 if (!KNOWN_ACTIONS.has(a)) warnings.push(where + ": unknown action " + JSON.stringify(a) + " (ignored by the engine)");
+                if (f.lang !== undefined && f.lang !== null && f.lang !== "") {
+                    const l = String(f.lang).trim().toLowerCase();
+                    if (!Core.FILTER_LANGS.includes(l)) warnings.push(where + ": unknown lang " + JSON.stringify(f.lang) + " (expected all, ar, or en)");
+                }
             });
         }
     } finally { console.warn = origWarn; }
