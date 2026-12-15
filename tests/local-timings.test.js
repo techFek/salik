@@ -48,3 +48,30 @@ test("local player: the copy's format comes from the file name only when the nam
     assert.equal(releaseFromName("The.Palace.2023.mkv", Core), null);
     assert.equal(releaseFromName("my film.mp4", Core), null);
 });
+
+test("filter core: dual-language filters (all / ar / en)", () => {
+    assert.equal(Core.normalizeFilterLang(undefined), "all");
+    assert.equal(Core.normalizeFilterLang(""), "all");
+    assert.equal(Core.normalizeFilterLang("ar"), "ar");
+    assert.equal(Core.normalizeFilterLang("Arabic"), "ar");
+    assert.equal(Core.normalizeFilterLang("en"), "en");
+
+    const common = { id: 1, start: 10, end: 20, category: "nudity", action_type: "skip" };
+    const arOnly = { id: 2, start: 30, end: 32, category: "language", action_type: "mute", lang: "ar", original_description: "وحياتك" };
+    const enOnly = { id: 3, start: 30, end: 32, category: "language", action_type: "mute", lang: "en", original_description: "damn" };
+    const filters = [common, arOnly, enOnly];
+
+    assert.deepEqual(Core.availableFilterLangs(filters), ["ar", "en"]);
+    assert.equal(Core.filterMatchesLang(common, "ar"), true);
+    assert.equal(Core.filterMatchesLang(common, "en"), true);
+    assert.equal(Core.filterMatchesLang(arOnly, "ar"), true);
+    assert.equal(Core.filterMatchesLang(arOnly, "en"), false);
+    assert.equal(Core.filterMatchesLang(enOnly, "en"), true);
+    assert.equal(Core.filterMatchesLang(enOnly, "ar"), false);
+    assert.equal(Core.filterMatchesLang(arOnly, "all"), true);
+
+    assert.equal(Core.resolveActiveFilters(filters, 31, { audioLang: "ar" }).mute?.id, 2);
+    assert.equal(Core.resolveActiveFilters(filters, 31, { audioLang: "en" }).mute?.id, 3);
+    assert.equal(Core.resolveActiveFilters(filters, 15, { audioLang: "ar" }).skip?.id, 1);
+    assert.equal(Core.resolveActiveFilters(filters, 15, { audioLang: "en" }).skip?.id, 1);
+});

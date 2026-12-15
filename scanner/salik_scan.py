@@ -41,7 +41,14 @@ def main():
     r.add_argument("--port", type=int, default=8777)
     sub.add_parser("train", help="train on your reviews")
     sub.add_parser("list", help="list scans")
+    lb = sub.add_parser("lab", help="run local API server for Salik Scan Lab (used by Salik Studio)")
+    lb.add_argument("--port", type=int, default=8777)
     a = ap.parse_args()
+
+    if a.cmd == "lab":
+        from salikscan.lab import serve_lab
+        serve_lab(port=a.port)
+        return
 
     from salikscan import scan as S
     if a.cmd == "scan":
