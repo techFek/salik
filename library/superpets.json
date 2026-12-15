@@ -1,0 +1,235 @@
+{
+  "addedAt": 1797308474053,
+  "category": "Hollywood",
+  "description": "بينما ينشغل سوبرمان في عطلته الخاصة بعيدًا عن محاربة الجريمة، يُصبح على كلبه الأليف التدخل لإنقاذ الأمور وتكوين تحالف بمساعدة قطة تمتلك القدرة على الطيران.",
+  "filters": [
+    {
+      "action_type": "mute",
+      "category": "violence",
+      "end": 441.5,
+      "id": 1,
+      "original_description": "شخص يقول تعليق مقرف",
+      "start": 437.27
+    },
+    {
+      "action_type": "mute",
+      "category": "language",
+      "end": 457.66,
+      "id": 2,
+      "original_description": "butt",
+      "start": 457.4
+    },
+    {
+      "action_type": "skip",
+      "category": "nudity",
+      "end": 504.87,
+      "id": 3,
+      "original_description": "شخص يلقي تعليق ايحائي",
+      "start": 491.92
+    },
+    {
+      "action_type": "skip",
+      "category": "nudity",
+      "end": 510.89,
+      "id": 4,
+      "original_description": "ذكر امرأة شاذة جاء لها خطيبة",
+      "start": 508.28
+    },
+    {
+      "action_type": "skip",
+      "category": "nudity",
+      "end": 550.39,
+      "id": 5,
+      "original_description": "رجل يقبل امرأة",
+      "start": 547.23
+    },
+    {
+      "action_type": "mute",
+      "category": "language",
+      "end": 671.6,
+      "id": 6,
+      "original_description": "dummies",
+      "start": 671.14
+    },
+    {
+      "action_type": "mute",
+      "category": "language",
+      "end": 1081.87,
+      "id": 7,
+      "original_description": "stupid",
+      "start": 1081.41
+    },
+    {
+      "action_type": "mute",
+      "category": "language",
+      "end": 1157.2,
+      "id": 8,
+      "original_description": "stupid",
+      "start": 1156.62
+    },
+    {
+      "action_type": "mute",
+      "category": "language",
+      "end": 1369.86,
+      "id": 9,
+      "original_description": "hot",
+      "start": 1368.09
+    },
+    {
+      "action_type": "mute",
+      "category": "language",
+      "end": 1395.32,
+      "id": 10,
+      "original_description": "stupid",
+      "start": 1394.9
+    },
+    {
+      "action_type": "mute",
+      "category": "language",
+      "end": 2131.47,
+      "id": 11,
+      "original_description": "crap",
+      "start": 2130.99
+    },
+    {
+      "action_type": "mute",
+      "category": "language",
+      "end": 2359.09,
+      "id": 12,
+      "original_description": "dumb",
+      "start": 2358.78
+    },
+    {
+      "action_type": "skip",
+      "category": "nudity",
+      "end": 2576.92,
+      "id": 13,
+      "original_description": "شخص يلقي تعليق ايحائي",
+      "start": 2571.55
+    },
+    {
+      "action_type": "mute",
+      "category": "language",
+      "end": 2909.22,
+      "id": 14,
+      "original_description": "fool",
+      "start": 2909
+    },
+    {
+      "action_type": "mute",
+      "category": "language",
+      "end": 2942.14,
+      "id": 15,
+      "original_description": "dumb",
+      "start": 2941.76
+    },
+    {
+      "action_type": "mute",
+      "category": "language",
+      "end": 3634.38,
+      "id": 16,
+      "original_description": "crack",
+      "start": 3634.2
+    },
+    {
+      "action_type": "mute",
+      "category": "language",
+      "end": 3842.28,
+      "id": 17,
+      "original_description": "idiot",
+      "start": 3841.73
+    },
+    {
+      "action_type": "mute",
+      "category": "language",
+      "end": 4083.27,
+      "id": 18,
+      "original_description": "loser",
+      "start": 4082.69
+    },
+    {
+      "action_type": "mute",
+      "category": "language",
+      "end": 4084.36,
+      "id": 19,
+      "original_description": "loser",
+      "start": 4083.77
+    },
+    {
+      "action_type": "mute",
+      "category": "language",
+      "end": 4085.23,
+      "id": 20,
+      "original_description": "dumb",
+      "start": 4084.91
+    },
+    {
+      "action_type": "mute",
+      "category": "language",
+      "end": 4129.93,
+      "id": 21,
+      "original_description": "idiots",
+      "start": 4129.53
+    },
+    {
+      "action_type": "mute",
+      "category": "language",
+      "end": 4284.07,
+      "id": 22,
+      "original_description": "fool",
+      "start": 4283.89
+    },
+    {
+      "action_type": "mute",
+      "category": "language",
+      "end": 4463.6,
+      "id": 23,
+      "original_description": "crack",
+      "start": 4463.26
+    },
+    {
+      "action_type": "skip",
+      "category": "violence",
+      "end": 4567.25,
+      "id": 24,
+      "original_description": "ضرب شخص",
+      "start": 4553.06
+    },
+    {
+      "action_type": "mute",
+      "category": "language",
+      "end": 5161.9,
+      "id": 25,
+      "original_description": "pathetic",
+      "start": 5161.54
+    },
+    {
+      "action_type": "mute",
+      "category": "language",
+      "end": 5459.29,
+      "id": 26,
+      "original_description": "freak",
+      "start": 5458.91
+    },
+    {
+      "action_type": "mute",
+      "category": "language",
+      "end": 5650.09,
+      "id": 27,
+      "original_description": "hot",
+      "start": 5649.62
+    }
+  ],
+  "genre": "عائلي, كوميديا, مغامرة, رسوم متحركة, خيال علمي, حركة",
+  "pg": "+7",
+  "platforms": {
+    "stremio": {
+      "id": "tt8912936",
+      "url": "https://web.stremio.com/#/detail/movie/tt8912936/tt8912936"
+    }
+  },
+  "poster_url": "https://image.tmdb.org/t/p/w342/bfZF5ja5msCreD1zxTOGSPtOlKw.jpg",
+  "title": "DC League of Super-Pets",
+  "type": "movie",
+  "year": 2022
+}
