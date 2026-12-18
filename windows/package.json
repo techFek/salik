@@ -1,7 +1,7 @@
 {
   "name": "salik-windows",
   "productName": "سالك",
-  "version": "1.2.1",
+  "version": "1.2.2",
   "description": "سالك لويندوز: نفس تطبيق الأندرويد والتلفزيون — المنصات بالفلترة وأفلامك المحلية",
   "main": "main.js",
   "license": "MIT",

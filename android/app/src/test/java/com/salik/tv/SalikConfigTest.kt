@@ -23,4 +23,12 @@ class SalikConfigTest {
         assertTrue(SalikConfig.parseServer("http://10.0.0.5:8080")?.host == "10.0.0.5")
         assertTrue(SalikConfig.parseServer("  ") == null)
     }
+
+    /** WebView's rule parser: "*", or scheme://host where a wildcard is only a leading label (a bare star after the scheme crashes). */
+    @Test fun originRulesAreAcceptedByWebView() {
+        val ok = Regex("""\*|https://(\*\.)?[a-z0-9-]+(\.[a-z0-9-]+)+(:\d+)?""")
+        for (r in SalikConfig.ANY_SITE_ORIGINS + SalikConfig.PLATFORM_ORIGINS.filter { it.startsWith("https://") } + SalikConfig.GENDER_BLUR_ORIGINS)
+            assertTrue(r, ok.matches(r))
+        assertFalse(ok.matches("https://*"))
+    }
 }
