@@ -22,7 +22,7 @@ def run(source, every=1.0, threshold=0.35, whisper="small", language=None, speec
     caps = sorted(tmp.glob("video.*.json3"), key=lambda p: ("-orig" not in p.name, p.name)) if tmp.exists() else []
     folder = SCANS / f"{datetime.now():%Y-%m-%d_%H%M}-{media.slug(info['title'])}"
     folder.mkdir(parents=True, exist_ok=True)
-    if video.parent == tmp:
+    if isinstance(video, Path) and video.parent == tmp:
         target = folder / ("video" + video.suffix)
         shutil.move(str(video), target)
         video = target
@@ -30,7 +30,7 @@ def run(source, every=1.0, threshold=0.35, whisper="small", language=None, speec
         shutil.rmtree(tmp, ignore_errors=True)
     else:
         shutil.rmtree(tmp, ignore_errors=True)
-    info.update({"video": video.name if video.parent == folder else str(video), "created": datetime.now().isoformat(timespec="seconds"),
+    info.update({"video": video.name if (isinstance(video, Path) and video.parent == folder) else str(video), "created": datetime.now().isoformat(timespec="seconds"),
                  "every": every, "threshold": threshold})
 
     frames = media.extract_frames(video, folder / "frames", every=every)

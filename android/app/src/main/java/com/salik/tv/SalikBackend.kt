@@ -139,6 +139,20 @@ class SalikBackend private constructor(private val context: Context) {
         return JSONObject().put("success", true).put("data", normalizePlatformKeys(item))
     }
 
+    /** Direct lookup by library key (used when the user explicitly binds a custom web URL to a title). */
+    fun fetchFiltersByKey(libraryKeyRaw: String): JSONObject {
+        val key = libraryKeyRaw.trim()
+        if (key.isEmpty()) return JSONObject().put("success", false).put("error", "Not Found")
+        val lib = try { library() } catch (e: Exception) {
+            return JSONObject().put("success", false).put("error", e.message ?: "FETCH_FAILED")
+        }
+        val raw = lib.optJSONObject(key) ?: return JSONObject().put("success", false).put("error", "Not Found")
+        if (raw.optString("type") == "series") return JSONObject().put("success", false).put("error", "Not Found")
+        val item = JSONObject(raw.toString()).put("_libraryKey", key)
+        SalikLog.d(TAG, "Found forced item for key=$key: ${item.optString("title")}")
+        return JSONObject().put("success", true).put("forced", true).put("data", normalizePlatformKeys(item))
+    }
+
     /**
      * YouTube skip segments from SponsorBlock (sponsor.ajay.app, CC BY-NC-SA 4.0). Only the first 4 hex chars
      * of sha256(videoId) are sent; the page picks its own video from the answer.

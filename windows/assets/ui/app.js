@@ -87,9 +87,9 @@ const STR = {
   genderHint: ["يموّه الفيديو تلقائيًا عند ظهور الوجه. يعمل على يوتيوب وDailymotion وStremio فقط، وقد يخطئ أو يتأخر لحظة، ويستهلك البطارية", "Blurs the video automatically when a face appears. YouTube, Dailymotion & Stremio only; it can miss or lag a moment and uses more battery"],
   genderOn: ["{g}: مفعّل (تجريبي، يوتيوب وDailymotion وStremio فقط)", "{g}: on (experimental, YouTube, Dailymotion & Stremio only)"],
   genderOff: ["{g}: متوقف", "{g}: off"],
-  ytMute: ["كتم الألفاظ التلقائي على يوتيوب", "Auto-mute bad language on YouTube"],
-  ytMuteShort: ["كتم يوتيوب التلقائي", "YouTube auto-mute"],
-  ytMuteHint: ["يكتم الصوت لحظة نطق اللفظ الخارج اعتمادًا على ترجمة الفيديو", "Mutes the moment a bad word is spoken, using the video's captions"],
+  ytMute: ["كتم الألفاظ تلقائيًا من الترجمة", "Auto-mute bad language from the subtitles"],
+  ytMuteShort: ["كتم الألفاظ من الترجمة", "Subtitle auto-mute"],
+  ytMuteHint: ["يكتم الصوت لحظة نطق اللفظ الخارج اعتمادًا على الترجمة المعروضة، في كل المنصات", "Mutes the moment a bad word is spoken, using the subtitles on screen, on every platform"],
   on: ["مفعّل", "On"],
   ytOnToast: ["كتم يوتيوب التلقائي: مفعّل", "YouTube auto-mute: on"],
   ytOffToast: ["كتم يوتيوب التلقائي: متوقف", "YouTube auto-mute: off"],
@@ -149,6 +149,12 @@ const STR = {
   retry: ["إعادة المحاولة", "Try again"],
   localFile: ["ملف أو رابط", "File or link"],
   watchLocal: ["📁 شاهده من ملف على جهازك", "📁 Watch it from a file on this device"],
+  watchWebLink: ["شاهده من أي رابط ويب (أي موقع)", "Watch on any web link (any site)"],
+  webLinkTitle: ["شاهد «{t}» من أي رابط ويب", "Watch “{t}” on any web link"],
+  webLinkHint: ["الصق رابط صفحة الفيلم من أي موقع وسيطبّق سالك الفلاتر بتوقيتاتها تلقائيًا.", "Paste the movie page URL from any site and Salik will apply the filter timings automatically."],
+  webLinkPlaceholder: ["https://example.com/play?id=...", "https://example.com/play?id=..."],
+  webLinkOpen: ["افتح مع الفلاتر", "Open with filters"],
+  webLinkBad: ["أدخل رابطًا صحيحًا يبدأ بـ https://", "Enter a valid link starting with https://"],
   compTitle: ["سالك: ماذا تشاهد على {p}؟", "Salik: what are you watching on {p}?"],
   compTitleAny: ["سالك: ماذا تشاهد الآن؟", "Salik: what are you watching now?"],
   compHint: ["اختر العمل مرة واحدة، وسيتذكره سالك ويطبّق عليه إعداداتك تلقائيًا ثم يعيدك إلى التطبيق.", "Pick the title once; Salik remembers it, applies your settings and takes you back to the app."],
@@ -511,7 +517,7 @@ async function renderDetails(key) {
     : `<div class="panel"><h3>${T("watchOn")}</h3><p class="hint">${T("watchOnHint")}</p>
         <div class="watch-list">${plats.map((p, i) => `<button class="watch-btn" data-nav data-fid="w-${p}" data-watch="${esc(item.key)}" data-platform="${p}">
           <span><bdi>${esc(p === "clean_edition" && cleanCredit(item) ? cleanCredit(item) : pName(p))}</bdi></span><small>${i === 0 ? T("watchFiltered") : ""}</small></button>`).join("") || `<p class="hint">${T("noLink")}</p>`}
-          ${localBtn(item.key, "w-local")}</div></div>`;
+          ${localBtn(item.key, "w-local")}${customUrlBtn(item.key, "w-web")}</div></div>`;
 
   const credit = cleanCredit(item);
   const cleanCheckSvg = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>`;
@@ -751,6 +757,7 @@ async function renderLocalPlayer() {
     fixAudio: window.salikWin ? (file) => window.salikWin.fixAudio(file) : undefined, // Windows: "No sound?" (ffmpeg)
     // stream links + .m3u lists through the app's /proxy; Windows sends video through it too (no mixed content there)
     streams: { proxyMedia: S.app?.platform === "windows", hlsScript: "vendor/hls.min.js" },
+    openWebUrl: (url, label, key) => openCustomWebUrl(url, label, key),
     onExit: () => window.salikBack()
   });
 }
@@ -856,7 +863,7 @@ function watch(key, platform) {
   if (platform || plats.length === 1) { startWatch(item, platform || plats[0]); return; }
   openModal(`<h3><bdi>${esc(item.title)}</bdi></h3><p>${plats.length ? T("pickPlatform") : T("noPlatform")}</p>
     <div class="watch-list">${plats.map((p) => `<button class="watch-btn" data-nav data-fid="m-${p}" data-watch="${esc(key)}" data-platform="${p}"><span><bdi>${esc(pName(p))}</bdi></span></button>`).join("")}
-      ${localBtn(key, "m-local")}</div>`);
+      ${localBtn(key, "m-local")}${customUrlBtn(key, "m-web")}</div>`);
 }
 
 /* "Watch it from a file on this device": the local player with this title's timings already picked. */
@@ -864,6 +871,42 @@ function localBtn(key, fid) {
   const it = S.byKey[key];
   if (!it || !Array.isArray(it.filters) || !it.filters.length) return "";
   return `<button class="watch-btn" data-nav data-fid="${fid}" data-local-player="${esc(key)}"><span>${T("watchLocal")}</span></button>`;
+}
+
+/* "Watch on any web link": opens any web page URL in Salik's filtered window bound to this title's timings. */
+function customUrlBtn(key, fid) {
+  const it = S.byKey[key];
+  if (!it || !Array.isArray(it.filters) || !it.filters.length) return "";
+  return `<button class="watch-btn" data-nav data-fid="${fid}" data-custom-web="${esc(key)}"><span>${T("watchWebLink")}</span></button>`;
+}
+
+function openCustomWebUrl(urlRaw, label, key) {
+  const url = String(urlRaw || "").trim();
+  const isWindows = S.app?.platform === "windows";
+  const valid = isWindows ? /^https?:\/\//i.test(url) : /^https:\/\//i.test(url);
+  if (!valid) { toast(T("webLinkBad")); return false; }
+  const item = S.byKey[key];
+  const rememberKey = item && item.type === "episode" && item.parent_series_id && S.byKey[item.parent_series_id] ? item.parent_series_id : key;
+  if (rememberKey) {
+    try {
+      const recent = JSON.parse(localStorage.getItem("salik.recent") || "[]").filter((k) => k !== rememberKey);
+      recent.unshift(rememberKey);
+      localStorage.setItem("salik.recent", JSON.stringify(recent.slice(0, 20)));
+    } catch (e) {}
+  }
+  if (typeof native.openUrlForTitle === "function") native.openUrlForTitle(url, label || (item && item.title) || "", key);
+  else native.openUrl(url, label || (item && item.title) || "");
+  return true;
+}
+
+function openCustomWebModal(key) {
+  const item = S.byKey[key];
+  if (!item) return;
+  openModal(`<h3>${T("webLinkTitle", { t: esc(item.title) })}</h3><p>${T("webLinkHint")}</p>
+    <div class="form">
+      <input id="cw-url" class="search" type="url" dir="ltr" data-nav data-fid="cw-url" placeholder="${T("webLinkPlaceholder")}">
+      <button class="watch-btn" data-nav data-fid="cw-open" data-custom-web-go="${esc(key)}"><span>${T("webLinkOpen")}</span></button>
+    </div>`);
 }
 
 function deviceLine() {
@@ -924,6 +967,13 @@ document.addEventListener("click", async (e) => {
   if (d.watch) { closeModal(); watch(d.watch, d.platform); return; }
   if (d.platformHome) { native.openUrl(platformHome(d.platformHome), d.platformHome); return; }
   if (d.localPlayer !== undefined) { closeModal(); go({ name: "player", key: d.localPlayer || null }); return; }
+  if (d.customWeb !== undefined) { closeModal(); openCustomWebModal(d.customWeb); return; }
+  if (d.customWebGo !== undefined) {
+    const url = (document.getElementById("cw-url")?.value || "").trim();
+    const item = S.byKey[d.customWebGo];
+    if (openCustomWebUrl(url, item ? item.title : "", d.customWebGo)) closeModal();
+    return;
+  }
   if (d.companionPick) { companionPick(d.companionPick); return; }
   if (d.companionNone !== undefined) { companionPick(null); return; }
   if (d.companionToggle !== undefined) { const on = !S.app?.companionEnabled; native.setCompanionEnabled(on); S.app = { ...(S.app || {}), companionEnabled: on }; rerender(el.dataset.fid); return; }

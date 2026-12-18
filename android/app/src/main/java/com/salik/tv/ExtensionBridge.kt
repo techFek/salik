@@ -20,7 +20,8 @@ import java.util.concurrent.Executors
  */
 class ExtensionBridge(
     context: Context,
-    private val backend: SalikBackend
+    private val backend: SalikBackend,
+    private val forcedLibraryKey: String? = null
 ) : WebViewCompat.WebMessageListener {
 
     companion object {
@@ -67,8 +68,8 @@ class ExtensionBridge(
     /** Experimental gender detection (YouTube/Dailymotion): set by MainActivity when it is turned on. */
     var genderDetector: GenderDetector? = null
 
-    fun attach(webView: WebView) {
-        WebViewCompat.addWebMessageListener(webView, JS_OBJECT_NAME, SalikConfig.engineOrigins(webView.context), this)
+    fun attach(webView: WebView, origins: Set<String> = SalikConfig.engineOrigins(webView.context)) {
+        WebViewCompat.addWebMessageListener(webView, JS_OBJECT_NAME, origins, this)
     }
 
     override fun onPostMessage(
@@ -125,8 +126,10 @@ class ExtensionBridge(
                 val platform = msg.optString("platform", "").ifEmpty { null }
                 val episode = ((msg.opt("episode") as? Number) ?: (msg.opt("domEpisode") as? Number))?.toInt()?.takeIf { it > 0 }
                 val pageUrl = msg.optString("pageUrl", "").ifEmpty { null }
-                SalikLog.d(TAG, "FETCH_FILTERS_BACKGROUND platform=$platform movieId=$movieId episode=$episode")
-                backend.fetchFilters(movieId, platform, episode, pageUrl)
+                val forcedKey = forcedLibraryKey ?: msg.optString("forcedLibraryKey", "").trim().ifEmpty { null }
+                SalikLog.d(TAG, "FETCH_FILTERS_BACKGROUND platform=$platform movieId=$movieId episode=$episode forcedKey=$forcedKey")
+                if (forcedKey != null) backend.fetchFiltersByKey(forcedKey)
+                else backend.fetchFilters(movieId, platform, episode, pageUrl)
             }
             "FETCH_SPONSORBLOCK" -> backend.fetchSponsorBlock(msg.optString("prefix"), msg.optJSONArray("categories"))
             else -> {

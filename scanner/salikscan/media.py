@@ -5,6 +5,7 @@ import re
 import shutil
 import subprocess
 from pathlib import Path
+from urllib.parse import unquote, urlparse
 
 
 def need(tool):
@@ -17,13 +18,34 @@ def slug(text):
     return (s or "video")[:60]
 
 
+def is_direct_stream(source):
+    """True for local Stremio streaming server URLs (http://127.0.0.1:11470/...) or direct media URLs."""
+    s = str(source or "").strip()
+    if not re.match(r"^https?://", s, re.I):
+        return False
+    u = urlparse(s)
+    host = (u.hostname or "").lower()
+    if host in ("127.0.0.1", "localhost", "::1") or (u.port in (11470, 12470)):
+        return True
+    if re.search(r"\.(mp4|mkv|webm|m4v|mov|avi|m3u8|ts)$", (u.path or "").lower()):
+        return True
+    return False
+
+
 def fetch(source, out_dir: Path, cookies_from=None):
-    """Returns (video_path, info). `source` is a URL or a file path. For links, YouTube's own captions are saved
-    too (video.<lang>.json3): automatic captions carry the time of every word."""
+    """Returns (video_path_or_url, info). `source` is a URL (YouTube / Stremio / direct) or a file path.
+    For YouTube links, automatic captions are saved too (video.<lang>.json3)."""
     out_dir.mkdir(parents=True, exist_ok=True)
     if os.path.exists(source):
         p = Path(source)
         return p, {"title": p.stem, "source": str(p.resolve()), "duration": probe_duration(p)}
+    if is_direct_stream(source):
+        need("ffmpeg")
+        u = urlparse(source)
+        raw_name = Path(unquote(u.path or "")).stem
+        title = slug(raw_name) if raw_name and raw_name not in ("0", "1", "stream", "video") else "stremio-stream"
+        print("Reading direct stream via FFmpeg (no download)...", flush=True)
+        return source, {"title": title, "source": source, "duration": probe_duration(source)}
     need("yt-dlp")
     need("ffmpeg")
     js = []

@@ -173,6 +173,7 @@ function registerProtocol() {
 /* ---------- Windows ---------- */
 let home = null;
 const platformWins = new Set();
+const customWindowKeys = new Map(); // webContents.id -> libraryKey (for "filter any web URL")
 
 function createHome() {
     home = new BrowserWindow({
@@ -203,9 +204,10 @@ function hostMatches(url, hosts) {
     return hosts.some((d) => h === d || h.endsWith("." + d));
 }
 
-function openPlatform(url, label) {
+function openPlatform(url, label, libraryKey) {
     if (!/^https?:\/\//.test(url)) return;
-    log("open", label, "->", url);
+    const key = String(libraryKey || "").trim();
+    log("open", label, key ? "[custom:" + key + "]" : "", "->", url);
     const win = new BrowserWindow({
         width: 1360, height: 820, backgroundColor: "#000000", title: label || "سالك", icon: path.join(ASSETS, "icon.png"),
         webPreferences: { preload: path.join(__dirname, "preload-platform.js"), contextIsolation: true, nodeIntegration: false, sandbox: true,
@@ -213,15 +215,23 @@ function openPlatform(url, label) {
     });
     win.setMenuBarVisibility(false);
     platformWins.add(win);
+    if (key) customWindowKeys.set(win.webContents.id, key);
     win.on("closed", () => {
         platformWins.delete(win);
+        customWindowKeys.delete(win.webContents.id);
         // back from a platform, like onResume on Android: refresh "recently watched" etc.
         if (home) { home.focus(); home.webContents.executeJavaScript("window.salikResume && window.salikResume()").catch(() => {}); }
     });
     // pop-ups (sign-in with Google/Apple, players) stay inside the app and keep the engine
     win.webContents.setWindowOpenHandler(({ url: u }) => /^https?:/.test(u)
-        ? { action: "allow", overrideBrowserWindowOptions: { webPreferences: { preload: path.join(__dirname, "preload-platform.js"), sandbox: true, contextIsolation: true, partition: "persist:platforms" } } }
+        ? { action: "allow", overrideBrowserWindowOptions: { webPreferences: { preload: path.join(__dirname, "preload-platform.js"), sandbox: true, contextIsolation: true, nodeIntegrationInSubFrames: true, partition: "persist:platforms" } } }
         : { action: "deny" });
+    if (key) {
+        win.webContents.on("did-create-window", (childWin) => {
+            customWindowKeys.set(childWin.webContents.id, key);
+            childWin.on("closed", () => customWindowKeys.delete(childWin.webContents.id));
+        });
+    }
     win.webContents.on("will-navigate", (e, u) => { if (!/^https?:/.test(u)) e.preventDefault(); });
     keys(win, () => { if (win.webContents.navigationHistory.canGoBack()) win.webContents.navigationHistory.goBack(); }, () => win.close());
     win.loadURL(url);
@@ -256,7 +266,8 @@ ipcMain.on("salik:bundle", (e, href) => {
     let js = "";
     try {
         js += asset("salik/spoof.js") + "\n;\n";
-        if (store.settings.engineEnabled !== false && hostMatches(href, PLATFORM_HOSTS)) js += engineBundle() + "\n;\n";
+        const isCustomWin = customWindowKeys.has(e.sender.id);
+        if (store.settings.engineEnabled !== false && (isCustomWin || hostMatches(href, PLATFORM_HOSTS))) js += engineBundle() + "\n;\n";
         const s = store.settings;
         if ((s.hideFemale || s.hideMale || s.hideNsfw) && hostMatches(href, GENDER_HOSTS)) {
             js += "window.__SALIK_GENDER=" + JSON.stringify({ female: !!s.hideFemale, male: !!s.hideMale, nsfw: !!s.hideNsfw, ar: true }) + ";\n" + asset("salik/genderblur.js");
@@ -291,20 +302,28 @@ ipcMain.on("salik:native", async (e, text) => {
         case "storage.set": storageSet(d.area || "local", d.items); return reply(req.id, {});
         case "storage.remove": storageRemove(d.area || "local", d.keys); return reply(req.id, {});
         case "runtime": {
-            try { reply(req.id, await runtime(d)); }
+            try { reply(req.id, await runtime(d, customWindowKeys.get(e.sender.id) || null)); }
             catch (err) { log("runtime failed:", err.message); reply(req.id, { success: false, error: err.message }); }
         }
     }
 });
 
 let core = null;
-async function runtime(msg) {
+async function runtime(msg, forcedWinKey) {
     switch (msg && msg.type) {
         case "GET_SUBSCRIPTION_STATUS": return { success: true, isPremium: true, status: "free" };
         case "FETCH_LIBRARY_DATA": return { success: true, data: (await libraryFresh()).data };
         case "FETCH_FILTERS_BACKGROUND": {
             if (!core) core = require(path.join(ASSETS, "shared", "filter-core.js"));
             const { data } = await libraryFresh();
+            const forcedKey = String(forcedWinKey || msg.forcedLibraryKey || "").trim();
+            if (forcedKey && typeof core.findLibraryItemByKey === "function") {
+                const forcedItem = core.findLibraryItemByKey(data, forcedKey);
+                if (forcedItem) {
+                    log("filters [custom]", forcedKey, "found", forcedItem.title);
+                    return { success: true, data: forcedItem, forced: true };
+                }
+            }
             const item = core.findLibraryItem(data, String(msg.movieId || "").trim(), msg.platform,
                 { episode: msg.episode != null ? msg.episode : msg.domEpisode, pageUrl: msg.pageUrl || "" });
             log("filters", msg.platform, msg.movieId, item ? "found " + item.title : "not found");
@@ -357,9 +376,10 @@ const parse = (s, fb) => { try { return JSON.parse(s); } catch (_) { return fb; 
 ipcMain.on("salik:storage-get", (e, area, keysJson) => { e.returnValue = JSON.stringify(storageGet(area, parse(keysJson, null))); });
 ipcMain.on("salik:storage-set", (e, area, itemsJson) => { storageSet(area, parse(itemsJson, {})); e.returnValue = true; });
 ipcMain.on("salik:storage-remove", (e, area, keysJson) => { storageRemove(area, parse(keysJson, [])); e.returnValue = true; });
-ipcMain.on("salik:app", async (_e, name, a, b) => {
+ipcMain.on("salik:app", async (_e, name, a, b, c) => {
     switch (name) {
         case "openUrl": return openPlatform(a, b);
+        case "openUrlForTitle": return openPlatform(a, b, c);
         case "openExternal": if (/^https:\/\//.test(a)) shell.openExternal(a); return;
         case "setting":
             if (["engineEnabled", "hideFemale", "hideMale", "hideNsfw"].includes(a)) { store.settings[a] = !!b; saveStore(); if (a !== "engineEnabled") resetDetector(); }

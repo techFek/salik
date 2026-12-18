@@ -9,6 +9,7 @@ contextBridge.exposeInMainWorld("SalikApp", {
     storageSet: (area, itemsJson) => ipcRenderer.sendSync("salik:storage-set", area, itemsJson),
     storageRemove: (area, keysJson) => ipcRenderer.sendSync("salik:storage-remove", area, keysJson),
     openUrl: (url, label) => send("openUrl", String(url), String(label || "")),
+    openUrlForTitle: (url, label, libraryKey) => send("openUrlForTitle", String(url), String(label || ""), String(libraryKey || "")),
     openExternal: (url) => send("openExternal", String(url)),
     setEngineEnabled: (on) => send("setting", "engineEnabled", !!on),
     setGenderBlur: (female, male) => { send("setting", "hideFemale", !!female); send("setting", "hideMale", !!male); },

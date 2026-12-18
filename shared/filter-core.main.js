@@ -696,6 +696,86 @@
         return withKey(pool[0]);
     }
 
+    function findLibraryItemByKey(lib, keyRaw) {
+        const key = String(keyRaw || "").trim();
+        if (!lib || typeof lib !== "object" || !key) return null;
+        const it = lib[key];
+        if (!it || typeof it !== "object" || it.type === "series") return null;
+        return Object.assign({}, it, { _libraryKey: key });
+    }
+
+    const DIRECT_MEDIA_EXT_RE = /\.(?:mp4|m4v|mkv|webm|mov|avi|ogg|ogv|ts|m3u8|m3u|mpd)(?:[?#]|$)/i;
+    const DIRECT_MEDIA_HINT_RE = /(?:[?&](?:type=m3u(?:_plus)?|output=(?:m3u8|hls|ts|mpegts))|\/get\.php\?[^#]*\busername=)/i;
+
+    function isDirectMediaUrl(rawUrl) {
+        const u = String(rawUrl || "").trim();
+        if (!/^https?:\/\//i.test(u)) return false;
+        return DIRECT_MEDIA_EXT_RE.test(u) || DIRECT_MEDIA_HINT_RE.test(u);
+    }
+
+    function extractExternalIdsFromUrl(rawUrl) {
+        const u = String(rawUrl || "").trim();
+        const out = { imdb: null, tmdb: null, mediaType: null, season: null, episode: null };
+        if (!u) return out;
+        const imdbEp = u.match(/\b(tt\d{7,9}:\d+:\d+)\b/i);
+        const imdbBare = u.match(/\b(tt\d{7,9})\b/i);
+        if (imdbEp) out.imdb = imdbEp[1].toLowerCase();
+        else if (imdbBare) out.imdb = imdbBare[1].toLowerCase();
+
+        const typeParam = u.match(/[?&](?:type|media_type)=(movie|tv|series|show)\b/i);
+        if (typeParam) out.mediaType = /movie/i.test(typeParam[1]) ? "movie" : "tv";
+        else if (/\/(?:tv|series|show)\//i.test(u)) out.mediaType = "tv";
+        else if (/\/(?:movie|movies|film)\//i.test(u)) out.mediaType = "movie";
+
+        const tmdbParam = u.match(/[?&](?:tmdb|tmdb_id|tmdbid|id)=(\d{1,9})\b/i);
+        const tmdbPath = u.match(/\/(?:movie|movies|tv|series|film|watch|play)\/(\d{2,9})(?:[/?#]|$)/i);
+        if (tmdbParam) out.tmdb = tmdbParam[1];
+        else if (tmdbPath) out.tmdb = tmdbPath[1];
+
+        const sMatch = u.match(/[?&](?:s|season)=(\d{1,3})\b/i);
+        const eMatch = u.match(/[?&](?:e|ep|episode)=(\d{1,4})\b/i);
+        if (sMatch) out.season = parseInt(sMatch[1], 10);
+        if (eMatch) out.episode = parseInt(eMatch[1], 10);
+        return out;
+    }
+
+    function suggestLibraryItemsForUrl(lib, rawUrl) {
+        if (!lib || typeof lib !== "object") return [];
+        const ids = extractExternalIdsFromUrl(rawUrl);
+        if (!ids.imdb && !ids.tmdb) return [];
+        const hits = [];
+        const seen = new Set();
+        const addHit = (key, it, reason) => {
+            if (seen.has(key)) return;
+            seen.add(key);
+            hits.push({ key, item: Object.assign({}, it, { _libraryKey: key }), reason });
+        };
+        for (const key of Object.keys(lib)) {
+            const it = lib[key];
+            if (!it || typeof it !== "object" || it.type === "series") continue;
+            if (ids.imdb) {
+                const st = platformEntry(it.platforms, "stremio");
+                const itemImdb = normalizeId(it.imdb_id || it.imdbId || (st && st.id)).toLowerCase();
+                if (itemImdb && (itemImdb === ids.imdb || (!ids.imdb.includes(":") && itemImdb === ids.imdb && it.type !== "episode"))) {
+                    addHit(key, it, "imdb");
+                    continue;
+                }
+            }
+            if (ids.tmdb) {
+                const tmdbEntry = platformEntry(it.platforms, "tmdb");
+                const itemTmdb = normalizeId(it.tmdb_id || it.tmdbId || (tmdbEntry && tmdbEntry.id));
+                if (itemTmdb && itemTmdb === ids.tmdb) {
+                    addHit(key, it, "tmdb");
+                    continue;
+                }
+                const plats = it.platforms && typeof it.platforms === "object" ? Object.values(it.platforms) : [];
+                const tmdbUrlHit = plats.some((p) => p && typeof p.url === "string" && new RegExp("themoviedb\\.org\\/(?:movie|tv)\\/" + ids.tmdb + "(?:\\b|[-/?#])", "i").test(p.url));
+                if (tmdbUrlHit) addHit(key, it, "tmdb");
+            }
+        }
+        return hits;
+    }
+
     /* ---------- Library validation (same rules as SalikBackend.validateLibrary) ---------- */
 
     function validateLibrary(lib) {
@@ -736,7 +816,8 @@
         titleGroupStates, toggleTitleGroupStore, subtitleCategoryEnabled,
         timing, actionOf, resolveActiveFilters, createMuteArbiter, validateLibrary,
         isAdOrPreviewVideo, titleVideoCandidates,
-        normalizeId, findLibraryItem, idAppearsAsWholeSegment,
+        normalizeId, findLibraryItem, findLibraryItemByKey, idAppearsAsWholeSegment,
+        isDirectMediaUrl, extractExternalIdsFromUrl, suggestLibraryItemsForUrl,
         YT_SKIP_OPTIONS, defaultYtSkip, ytSkipCategories, sponsorBlockUrl, sponsorBlockToFilters,
         isReminderText, captionReminderSegments, captionReminderFilters
     };

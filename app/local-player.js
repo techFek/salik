@@ -70,7 +70,7 @@ const STR = {
     fixingAudio: ["بنجهّز الصوت… (دقيقة أو اتنين)", "Preparing the audio… (a minute or two)"],
     audioFailed: ["معرفناش نجهّز الصوت للملف ده.", "Couldn't prepare this file's audio."],
     whatHappened: ["اللي حصل في المشهد اللي اتعدّى:", "What happened in the skipped scene:"],
-    orStream: ["أو رابط فيديو أو بث أو قائمة (mp4 / m3u8 / m3u)", "or a video, stream or list link (mp4 / m3u8 / m3u)"],
+    orStream: ["أو رابط صفحة فيلم أو فيديو أو بث (URL / mp4 / m3u8 / m3u)", "or any movie page, video, stream or list link (URL / mp4 / m3u8 / m3u)"],
     m3uFile: ["قائمة m3u من جهازك", "An .m3u list from your device"],
     listN: ["القائمة: {n} عنصر — اختار واحد", "List: {n} items — pick one"],
     listSearch: ["ابحث في القائمة", "Search the list"],
@@ -259,8 +259,15 @@ export function mountLocalPlayer(root, opts) {
         root.querySelector("#lp-url").addEventListener("input", (e) => {
             state.url = e.target.value.trim();
             state.kind = ""; state.headers = null; state.entry = null;
-            const name = decodeURIComponent(state.url.split(/[?#]/)[0].split("/").pop() || "");
-            const g = guessTitle(name, titles);
+            let g = null;
+            if (Core && typeof Core.suggestLibraryItemsForUrl === "function") {
+                const hits = Core.suggestLibraryItemsForUrl(o.library, state.url);
+                if (hits && hits.length) g = titles.find((t) => t.key === hits[0].key) || null;
+            }
+            if (!g) {
+                const name = decodeURIComponent(state.url.split(/[?#]/)[0].split("/").pop() || "");
+                g = guessTitle(name, titles);
+            }
             if (g) { state.guessed = g; if (!state.chosen) state.chosen = g; drawList(); }
         });
         if (ST) bindStreams(drawList);
@@ -290,6 +297,15 @@ export function mountLocalPlayer(root, opts) {
         });
         root.querySelector("#lp-play").addEventListener("click", async () => {
             if (!state.file && !/^https?:\/\//i.test(state.url)) { toast(T("needFile")); return; }
+            const isWebPageUrl = !state.file && /^https?:\/\//i.test(state.url) && o.openWebUrl
+                && !(Core && typeof Core.isDirectMediaUrl === "function" && Core.isDirectMediaUrl(state.url));
+            if (isWebPageUrl) {
+                if (!state.chosen) { toast(T("needTitle")); return; }
+                if (state.chosen !== state.fileTitle) {
+                    o.openWebUrl(state.url, state.chosen.label, state.chosen.key);
+                    return;
+                }
+            }
             if (ST && !state.file && !state.kind) {
                 state.url = preferHls(state.url);
                 toast(T("loading"));
