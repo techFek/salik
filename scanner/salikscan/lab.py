@@ -5,6 +5,7 @@ Gives salik_scan_lab.html (opened from Salik Studio) a local API to:
   - run a scan on a YouTube URL or local video file with live log output
   - run `train` on reviewed labels
   - list and review existing scans (including ✓ / x verdicts and Salik filter export)
+  - look up scenes you already know about inside a scan (hints.py)
 """
 import json
 import mimetypes
@@ -216,6 +217,10 @@ def serve_lab(port=8777):
                         "labels": read("labels.json", {}),
                         "names": ALL_LABELS,
                     })
+                if sub == "hints":
+                    from . import hints as H_
+                    found = H_.read(d, "hints.json", [])
+                    return self._json({"hints": found, "report": H_.report(found)})
                 if sub == "filters":
                     scenes = json.loads((d / "scenes.json").read_text(encoding="utf-8"))
                     labels = json.loads((d / "labels.json").read_text(encoding="utf-8")) if (d / "labels.json").exists() else {}
@@ -284,6 +289,27 @@ def serve_lab(port=8777):
                     labels.pop(sid, None)
                 lf.write_text(json.dumps(labels, ensure_ascii=False, indent=2), encoding="utf-8")
                 return self._json({"ok": True, "labels": labels})
+            if path.startswith("/api/scan/") and path.endswith("/hints"):
+                from . import hints as H_
+                d = self._scan_dir(path[len("/api/scan/"):-len("/hints")])
+                if not d:
+                    return self._json({"error": "scan not found"}, 404)
+                try:
+                    if body.get("action"):
+                        found = H_.update(d, body.get("id"), body["action"], t=body.get("t"), category=body.get("category"))
+                    else:
+                        new = (H_.parse_mcf(str(body["mcf"]), float(body.get("offset") or 0)) if body.get("mcf")
+                               else H_.parse_notes(str(body.get("notes") or ""), str(body.get("category") or "")))
+                        if not new:
+                            return self._json({"error": "no hints in that text"}, 400)
+                        found = H_.add(d, new)
+                    return self._json({"hints": found, "report": H_.report(found)})
+                except (KeyError, ValueError) as e:
+                    return self._json({"error": str(e).strip("'")}, 400)
+                except ImportError as e:
+                    return self._json({"error": f"missing package: {e.name}. Run install-windows.bat again."}, 500)
+                except Exception as e:  # model download, broken file: say it in the page instead of dropping the connection
+                    return self._json({"error": f"{type(e).__name__}: {e}"}, 500)
             return self._json({"error": "not found"}, 404)
 
     srv = ThreadingHTTPServer(("127.0.0.1", port), H)
