@@ -33,6 +33,7 @@ class MainActivity : Activity() {
     companion object {
         private const val TAG = "SalikTV"
         const val EXTRA_URL = "com.salik.tv.URL"
+        const val EXTRA_LIBRARY_KEY = "com.salik.tv.LIBRARY_KEY"
 
     }
 
@@ -293,8 +294,10 @@ class MainActivity : Activity() {
             if (documentStartSupported) WebViewCompat.addDocumentStartJavaScript(webView, spoofJs, setOf("*"))
             return
         }
+        val forcedLibraryKey = intent.getStringExtra(EXTRA_LIBRARY_KEY)?.trim().orEmpty().ifEmpty { null }
+        val bridgeOrigins = if (forcedLibraryKey != null) setOf("https://*") else SalikConfig.engineOrigins(this)
         if (ExtensionBridge.isSupported()) {
-            bridge = ExtensionBridge(this, backend).also { it.attach(webView) }
+            bridge = ExtensionBridge(this, backend, forcedLibraryKey).also { it.attach(webView, bridgeOrigins) }
         } else {
             SalikLog.e(TAG, "WEB_MESSAGE_LISTENER not supported: filtering disabled")
             Toast.makeText(this, Lang.t(this, "حدّث Android System WebView لتعمل الفلترة", "Update Android System WebView to enable filtering"), Toast.LENGTH_LONG).show()
@@ -317,7 +320,7 @@ class MainActivity : Activity() {
                     WebViewCompat.addDocumentStartJavaScript(webView, "window.__SALIK_STREMIO_ORIGIN=${org.json.JSONObject.quote(origin)};", setOf(origin))
                     SalikLog.d(TAG, "Stremio server: $origin")
                 }
-                WebViewCompat.addDocumentStartJavaScript(webView, extensionBundle, SalikConfig.engineOrigins(this))
+                WebViewCompat.addDocumentStartJavaScript(webView, extensionBundle, bridgeOrigins)
                 installGenderBlur()
             }
         } else {

@@ -232,6 +232,20 @@ class HomeActivity : Activity() {
             }
         }
 
+        /** Opens any web URL in the filtering player bound to a specific library title key. */
+        @JavascriptInterface
+        fun openUrlForTitle(url: String, label: String, libraryKey: String) {
+            if (!url.startsWith("https://") && !url.startsWith("http://")) return
+            SalikLog.d(TAG, "Open [custom:$libraryKey] $label -> $url")
+            runOnUiThread {
+                startActivity(
+                    Intent(this@HomeActivity, MainActivity::class.java)
+                        .putExtra(MainActivity.EXTRA_URL, url)
+                        .putExtra(MainActivity.EXTRA_LIBRARY_KEY, libraryKey.trim())
+                )
+            }
+        }
+
         /** GitHub pages (reports, suggestions, source): the phone's browser, or inside Salik when there is none. */
         @JavascriptInterface
         fun openExternal(url: String) {

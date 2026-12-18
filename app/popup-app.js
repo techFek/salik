@@ -640,6 +640,98 @@ function AccountTab({ ratingTitle, library }) {
     `;
 }
 
+function CustomTabActivator({ tabObj, library, customActiveKey, onActivate, onClear, busy, errorMsg }) {
+    const [open, setOpen] = useState(!customActiveKey);
+    const [query, setQuery] = useState("");
+    if (!tabObj || !/^https?:\/\//i.test(tabObj.url || "")) return null;
+
+    const suggestions = (globalThis.SalikFilterCore && typeof globalThis.SalikFilterCore.suggestLibraryItemsForUrl === "function")
+        ? globalThis.SalikFilterCore.suggestLibraryItemsForUrl(library, tabObj.url)
+        : [];
+    const activeItem = customActiveKey && library[customActiveKey] ? library[customActiveKey] : null;
+
+    const q = query.trim().toLowerCase();
+    const candidates = Object.entries(library || {})
+        .filter(([, it]) => it && typeof it === "object" && it.type !== "series" && it.title && Array.isArray(it.filters) && it.filters.length > 0)
+        .filter(([k, it]) => {
+            if (!q) return false;
+            const t = String(it.title || "").toLowerCase();
+            const p = it.parent_series_id && library[it.parent_series_id] ? String(library[it.parent_series_id].title || "").toLowerCase() : "";
+            return t.includes(q) || p.includes(q) || k.toLowerCase().includes(q);
+        })
+        .slice(0, 12);
+
+    const displayLabel = (it) => {
+        if (it.type === "episode" && it.parent_series_id && library[it.parent_series_id]) {
+            const pTitle = library[it.parent_series_id].title || "";
+            if (pTitle && !String(it.title || "").includes(pTitle)) return pTitle + " - " + it.title;
+        }
+        return it.title + (it.year ? " (" + it.year + ")" : "");
+    };
+
+    return html`
+        <div class="card" style=${{ margin: "8px 0 10px", border: "1px solid var(--border-color, #e2e8f0)" }}>
+            <div style=${{ padding: "10px 12px" }}>
+                ${activeItem ? html`
+                    <div style=${{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: "8px", flexWrap: "wrap" }}>
+                        <div style=${{ fontSize: "0.82rem", fontWeight: 700, color: "#0f766e" }}>
+                            مفعّل على هذه الصفحة: ${displayLabel(activeItem)}
+                        </div>
+                        <div style=${{ display: "flex", gap: "6px" }}>
+                            <button class="btn-secondary" style=${{ padding: "4px 10px", fontSize: "0.75rem", cursor: "pointer" }}
+                                onClick=${() => setOpen(!open)} disabled=${busy}>${open ? "إغلاق" : "تغيير"}</button>
+                            <button class="btn-secondary" style=${{ padding: "4px 10px", fontSize: "0.75rem", cursor: "pointer", color: "#b91c1c" }}
+                                onClick=${onClear} disabled=${busy}>إيقاف</button>
+                        </div>
+                    </div>
+                ` : html`
+                    <div style=${{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: "8px" }}>
+                        <span style=${{ fontSize: "0.82rem", fontWeight: 700 }}>تفعيل الفلاتر على هذه الصفحة (أي موقع)</span>
+                        <button class="btn-secondary" style=${{ padding: "4px 10px", fontSize: "0.75rem", cursor: "pointer" }}
+                            onClick=${() => setOpen(!open)}>${open ? "إخفاء" : "اختيار عمل"}</button>
+                    </div>
+                `}
+
+                ${open ? html`
+                    <div style=${{ marginTop: "8px" }}>
+                        ${suggestions.length > 0 ? html`
+                            <div style=${{ marginBottom: "8px" }}>
+                                <div style=${{ fontSize: "0.72rem", color: "var(--text-muted)", marginBottom: "4px" }}>اقتراح تلقائي من الرابط:</div>
+                                ${suggestions.slice(0, 3).map((s) => html`
+                                    <button key=${s.key} onClick=${() => { onActivate(s.key); setOpen(false); }} disabled=${busy}
+                                        style=${{ width: "100%", textAlign: "right", padding: "7px 10px", marginBottom: "4px", borderRadius: "8px",
+                                            border: "1px solid #10b981", background: "#ecfdf5", color: "#065f46", fontWeight: 700, fontSize: "0.8rem", cursor: "pointer" }}>
+                                        ${displayLabel(s.item)} — فعّل الآن
+                                    </button>
+                                `)}
+                            </div>
+                        ` : null}
+                        <input type="text" class="search-input" placeholder="ابحث عن اسم الفيلم أو المسلسل في مكتبة سالك..."
+                            value=${query} onInput=${(e) => setQuery(e.target.value)}
+                            style=${{ width: "100%", boxSizing: "border-box", padding: "7px 10px", borderRadius: "8px", fontSize: "0.8rem" }} />
+                        ${q && candidates.length === 0 ? html`
+                            <div style=${{ fontSize: "0.75rem", color: "var(--text-muted)", padding: "6px 2px" }}>لا توجد نتائج مطابقة</div>
+                        ` : null}
+                        ${candidates.length > 0 ? html`
+                            <div style=${{ maxHeight: "180px", overflowY: "auto", marginTop: "6px", display: "flex", flexDirection: "column", gap: "4px" }}>
+                                ${candidates.map(([k, it]) => html`
+                                    <button key=${k} onClick=${() => { onActivate(k); setOpen(false); setQuery(""); }} disabled=${busy}
+                                        style=${{ width: "100%", textAlign: "right", padding: "7px 10px", borderRadius: "8px",
+                                            border: "1px solid var(--border-color, #e2e8f0)", background: "var(--card-bg, #fff)", color: "var(--text-dark, #1e293b)",
+                                            fontSize: "0.8rem", cursor: "pointer" }}>
+                                        ${displayLabel(it)}
+                                    </button>
+                                `)}
+                            </div>
+                        ` : null}
+                    </div>
+                ` : null}
+                ${errorMsg ? html`<div style=${{ marginTop: "6px", fontSize: "0.75rem", color: "#b91c1c" }}>${errorMsg}</div>` : null}
+            </div>
+        </div>
+    `;
+}
+
 function App() {
     const [gateState, setGateState] = useState("loading");
     const [activeTab, setActiveTab] = useState("control");
@@ -657,6 +749,10 @@ function App() {
     const [connectionStatus, setConnectionStatus] = useState("جاري الفحص والربط مع قاعدة البيانات...");
     const [unlistedWork, setUnlistedWork] = useState(null);
     const [promptDone, setPromptDone] = useState(false);
+    const [activeTabObj, setActiveTabObj] = useState(null);
+    const [customActiveKey, setCustomActiveKey] = useState(null);
+    const [customBusy, setCustomBusy] = useState(false);
+    const [customError, setCustomError] = useState("");
     const initializedRef = useRef(false);
 
     async function checkGate() {
@@ -674,6 +770,8 @@ function App() {
     async function bootstrapApp() {
         try { chrome.storage.local.get(["nazafaPopupOpens"], (r) => chrome.storage.local.set({ nazafaPopupOpens: (r.nazafaPopupOpens || 0) + 1 })); } catch (e) {}
         setConnectionStatus("جاري الفحص والربط مع قاعدة البيانات...");
+        const currentTab = await new Promise((resolve) => chrome.tabs.query({ active: true, currentWindow: true }, (t) => resolve(t && t[0] ? t[0] : null)));
+        setActiveTabObj(currentTab);
         const tabInfo = await S.getCurrentTabInfo();
         if (tabInfo.platform !== "unknown") {
             setActivePlatformFilter(tabInfo.platform);
@@ -684,9 +782,22 @@ function App() {
             setLibrary(lib);
 
             let hasActiveItem = false;
+            const customResp = currentTab ? await new Promise((resolve) => {
+                chrome.runtime.sendMessage({ type: "GET_CUSTOM_TAB", tabId: currentTab.id }, (r) => {
+                    if (chrome.runtime.lastError) resolve(null);
+                    else resolve(r);
+                });
+            }) : null;
+            const customKey = customResp && customResp.override && customResp.override.libraryKey;
             const storageData = await new Promise(resolve => chrome.storage.local.get(['currentMovieId'], resolve));
 
-            if (storageData.currentMovieId && lib[storageData.currentMovieId]) {
+            if (customKey && lib[customKey]) {
+                hasActiveItem = true;
+                setCustomActiveKey(customKey);
+                setCurrentItem({ key: customKey, item: lib[customKey] });
+                await loadCurrentItemFilters(customKey, lib[customKey]);
+                setConnectionStatus("");
+            } else if (storageData.currentMovieId && lib[storageData.currentMovieId]) {
                 hasActiveItem = true;
                 const item = lib[storageData.currentMovieId];
                 setCurrentItem({ key: storageData.currentMovieId, item });
@@ -807,6 +918,45 @@ function App() {
         await S.setSubtitleCensorEnabled(enabled);
     }
 
+    async function handleActivateCustomTab(libraryKey) {
+        if (!activeTabObj || !activeTabObj.id || !library[libraryKey]) return;
+        setCustomBusy(true);
+        setCustomError("");
+        const res = await new Promise((resolve) => {
+            chrome.runtime.sendMessage({ type: "ACTIVATE_CUSTOM_TAB", tabId: activeTabObj.id, libraryKey }, (r) => {
+                if (chrome.runtime.lastError) resolve({ success: false, error: chrome.runtime.lastError.message });
+                else resolve(r);
+            });
+        });
+        setCustomBusy(false);
+        if (res && res.success) {
+            setCustomActiveKey(libraryKey);
+            setCurrentItem({ key: libraryKey, item: library[libraryKey] });
+            await loadCurrentItemFilters(libraryKey, library[libraryKey]);
+            setConnectionStatus("");
+            setActiveTab("control");
+        } else {
+            setCustomError("تعذر تفعيل الفلاتر على هذه الصفحة" + (res && res.error ? ": " + res.error : ""));
+        }
+    }
+
+    async function handleClearCustomTab() {
+        if (!activeTabObj || !activeTabObj.id) return;
+        setCustomBusy(true);
+        setCustomError("");
+        await new Promise((resolve) => {
+            chrome.runtime.sendMessage({ type: "CLEAR_CUSTOM_TAB", tabId: activeTabObj.id }, () => {
+                void chrome.runtime.lastError;
+                resolve();
+            });
+        });
+        setCustomBusy(false);
+        setCustomActiveKey(null);
+        setCurrentItem(null);
+        setCurrentFilters([]);
+        setConnectionStatus("تم إيقاف الفلترة على هذه الصفحة");
+    }
+
     function handleTabChange(key) {
         setActiveTab(key);
     }
@@ -840,6 +990,11 @@ function App() {
             </div>
             <${UpdateBanner} />
             ${connectionStatus ? html`<div class="info-bar">${connectionStatus}</div>` : null}
+            ${activeTabObj && (!currentItem || customActiveKey) ? html`
+                <${CustomTabActivator} tabObj=${activeTabObj} library=${library} customActiveKey=${customActiveKey}
+                    onActivate=${handleActivateCustomTab} onClear=${handleClearCustomTab}
+                    busy=${customBusy} errorMsg=${customError} />
+            ` : null}
             ${unlistedWork && unlistedWork.already ? html`<${UnlistedWorkPrompt} work=${unlistedWork} />` : null}
             <${TabsHeader} activeTab=${activeTab} onChange=${handleTabChange} />
             ${activeTab === "control" ? html`

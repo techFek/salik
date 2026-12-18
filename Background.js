@@ -6,6 +6,61 @@ let __salikLibMem = null;
 let __salikLibInflight = null;
 const SALIK_FETCH_TIMEOUT_MS = 10000;
 
+/* Custom per-tab title bindings ("filter any web URL" via activeTab + scripting). */
+const __salikCustomTabs = new Map();
+const CUSTOM_TABS_KEY = "salikCustomTabOverrides";
+
+async function getCustomTabOverride(tabId) {
+    if (tabId == null) return null;
+    const k = String(tabId);
+    if (__salikCustomTabs.has(k)) return __salikCustomTabs.get(k);
+    try {
+        if (chrome.storage && chrome.storage.session) {
+            const stored = (await chrome.storage.session.get([CUSTOM_TABS_KEY]))[CUSTOM_TABS_KEY] || {};
+            if (stored[k]) {
+                __salikCustomTabs.set(k, stored[k]);
+                return stored[k];
+            }
+        }
+    } catch (e) {}
+    return null;
+}
+
+async function setCustomTabOverride(tabId, entry) {
+    if (tabId == null) return;
+    const k = String(tabId);
+    if (entry) __salikCustomTabs.set(k, entry);
+    else __salikCustomTabs.delete(k);
+    try {
+        if (chrome.storage && chrome.storage.session) {
+            const stored = (await chrome.storage.session.get([CUSTOM_TABS_KEY]))[CUSTOM_TABS_KEY] || {};
+            if (entry) stored[k] = entry;
+            else delete stored[k];
+            await chrome.storage.session.set({ [CUSTOM_TABS_KEY]: stored });
+        }
+    } catch (e) {}
+}
+
+async function injectEngineIntoTab(tabId) {
+    await chrome.scripting.executeScript({
+        target: { tabId, allFrames: true },
+        files: ["shared/filter-core.main.js", "main.script.js"],
+        world: "MAIN"
+    });
+    const probe = await chrome.scripting.executeScript({
+        target: { tabId, allFrames: true },
+        func: () => !!window.__salikIsolatedLoaded
+    });
+    const frameIds = (probe || []).filter((r) => !r.result && typeof r.frameId === "number").map((r) => r.frameId);
+    if (frameIds.length) {
+        await chrome.scripting.executeScript({
+            target: { tabId, frameIds },
+            files: ["shared/filter-core.js", "isolated.script.js", "subtitle-censor-core.js", "subtitles.script.js"],
+            world: "ISOLATED"
+        });
+    }
+}
+
 async function fetchAuthenticatedLibrary() {
     const maxAge = (SALIK_CONFIG.LIBRARY_CACHE_MINUTES || 360) * 60 * 1000;
     if (__salikLibMem && Date.now() - __salikLibMem.at < maxAge) {
@@ -120,6 +175,20 @@ if (request.type === "FETCH_FILTERS_BACKGROUND") {
                 return;
             }
             const library = libResult.data;
+            const tabOverride = tabId !== null ? await getCustomTabOverride(tabId) : null;
+            const forcedKey = (tabOverride && tabOverride.libraryKey) || String(request.forcedLibraryKey || "").trim();
+
+            if (forcedKey && library && typeof library === "object" && !library.error) {
+                const forcedItem = SalikFilterCore.findLibraryItemByKey(library, forcedKey);
+                if (forcedItem) {
+                    if (tabId !== null) {
+                        chrome.action.setBadgeText({ text: "ON", tabId: tabId });
+                        chrome.action.setBadgeBackgroundColor({ color: "#10b981", tabId: tabId });
+                    }
+                    sendResponse({ success: true, data: forcedItem, forced: true });
+                    return;
+                }
+            }
 
             const foundItem = (library && typeof library === "object" && !library.error)
                 ? SalikFilterCore.findLibraryItem(library, movieId, request.platform, {
@@ -181,6 +250,55 @@ if (request.type === "FETCH_FILTERS_BACKGROUND") {
         return;
     }
 
+    if (request.type === "GET_CUSTOM_TAB") {
+        (async () => {
+            const override = await getCustomTabOverride(request.tabId);
+            sendResponse({ success: true, override });
+        })();
+        return true;
+    }
+
+    if (request.type === "ACTIVATE_CUSTOM_TAB") {
+        const tabId = Number(request.tabId);
+        const libraryKey = String(request.libraryKey || "").trim();
+        (async () => {
+            try {
+                if (!tabId || !libraryKey) { sendResponse({ success: false, error: "Invalid tab or title" }); return; }
+                const tab = await chrome.tabs.get(tabId);
+                if (!tab || !/^https?:\/\//i.test(tab.url || "")) {
+                    sendResponse({ success: false, error: "Unsupported page URL" });
+                    return;
+                }
+                await setCustomTabOverride(tabId, { libraryKey, url: tab.url || "" });
+                await injectEngineIntoTab(tabId);
+                chrome.tabs.sendMessage(tabId, { type: "NAZAFA_FORCE_LIBRARY_KEY", libraryKey }, () => { void chrome.runtime.lastError; });
+                chrome.action.setBadgeText({ text: "ON", tabId });
+                chrome.action.setBadgeBackgroundColor({ color: "#10b981", tabId });
+                sendResponse({ success: true, libraryKey });
+            } catch (e) {
+                sendResponse({ success: false, error: (e && e.message) || String(e) });
+            }
+        })();
+        return true;
+    }
+
+    if (request.type === "CLEAR_CUSTOM_TAB") {
+        const tabId = Number(request.tabId);
+        (async () => {
+            try {
+                await setCustomTabOverride(tabId, null);
+                if (tabId) {
+                    chrome.tabs.sendMessage(tabId, { type: "NAZAFA_FORCE_LIBRARY_KEY", libraryKey: null }, () => { void chrome.runtime.lastError; });
+                    chrome.action.setBadgeText({ text: "", tabId });
+                }
+                sendResponse({ success: true });
+            } catch (e) {
+                sendResponse({ success: false, error: (e && e.message) || String(e) });
+            }
+        })();
+        return true;
+    }
+
     if (request.type === "NAZAFA_REQUEST_UPDATE") {
         try {
             chrome.runtime.requestUpdateCheck((status) => {
@@ -193,9 +311,23 @@ if (request.type === "FETCH_FILTERS_BACKGROUND") {
 });
 
 chrome.tabs.onUpdated.addListener((tabId, changeInfo) => {
-    if (changeInfo.status === 'loading') {
-        chrome.action.setBadgeText({ text: "", tabId: tabId });
+    if (changeInfo.url) {
+        getCustomTabOverride(tabId).then((ov) => {
+            if (ov && ov.url && ov.url !== changeInfo.url) {
+                setCustomTabOverride(tabId, null);
+                chrome.action.setBadgeText({ text: "", tabId });
+            }
+        });
     }
+    if (changeInfo.status === 'loading') {
+        getCustomTabOverride(tabId).then((ov) => {
+            if (!ov) chrome.action.setBadgeText({ text: "", tabId: tabId });
+        });
+    }
+});
+
+chrome.tabs.onRemoved.addListener((tabId) => {
+    setCustomTabOverride(tabId, null);
 });
 
 chrome.runtime.onInstalled.addListener((details) => {

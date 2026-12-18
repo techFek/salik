@@ -1,5 +1,5 @@
 (function () {
-const NAZAFA_MAIN_VER = "1.1.3";
+const NAZAFA_MAIN_VER = "1.1.4";
 if (window.__salikMainVer === NAZAFA_MAIN_VER) return;
 window.__salikMainVer = NAZAFA_MAIN_VER;
 /* A newer copy injected after an update takes over; this one stops its timers and listeners. */
@@ -1226,15 +1226,19 @@ window.addEventListener("message", (event) => {
         }
     }
     else if (action === "mute") {
+        // "subs": a word found in the subtitles; held apart so it never ends a library mute (and the reverse)
+        const fromSubs = event.data.source === "subs";
         nazafaMuteContext(video, platform);
-        if (nazafaMute.holding("library")) {
+        if (nazafaMute.holding(fromSubs ? "subs" : "library")) {
             nazafaMute.reassert();
             if (nazafaMute.weMuted && nazafaMuteIsNetflix()) setNetflixMuted(true);
-        } else nazafaMute.acquire("library");
+        } else if (fromSubs) nazafaMute.acquire("subs");
+        else nazafaMute.acquire("library");
     }
     else if (action === "unmute") {
         nazafaMuteContext(video, platform);
-        nazafaMute.release("library");
+        if (event.data.source === "subs") nazafaMute.release("subs");
+        else nazafaMute.release("library");
     }
     else if (action === "blur") {
         if (video.dataset.nazafaBlurred !== "1") {

@@ -1,4 +1,5 @@
-console.log("🧠 Nazafa Engine: Isolated Brain Active.");
+window.__salikIsolatedLoaded = true;
+console.log("Salik Engine: Isolated Brain Active.");
 
 /* Sent with every NAZAFA_* message so main.script.js can tell our messages from the page's. */
 const NAZAFA_NONCE = (typeof crypto !== "undefined" && crypto.randomUUID) ? crypto.randomUUID()
@@ -92,6 +93,7 @@ chrome.runtime.onMessage.addListener((request) => {
 
 let currentMovieId = null;
 let currentLibraryKey = null;
+let forcedLibraryKey = null;
 let currentItemPlatforms = {};
 let currentItemSync = null; // { runtimeSec, platformVersion, reference: {time, desc} } of the release the timings were made on
 let currentEpisodeNumber = 1;
@@ -296,8 +298,31 @@ chrome.runtime.onMessage.addListener((request) => {
 });
 
 chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
-    if (request.type !== "NAZAFA_GET_CURRENT_ITEM") return;
-    sendResponse({ movieId: currentMovieId, platform: detectPlatform() });
+    if (request.type === "NAZAFA_GET_CURRENT_ITEM") {
+        sendResponse({ movieId: currentMovieId, platform: detectPlatform(), libraryKey: currentLibraryKey, forcedLibraryKey });
+        return;
+    }
+    if (request.type === "NAZAFA_FORCE_LIBRARY_KEY") {
+        const key = String(request.libraryKey || "").trim();
+        if (key) {
+            forcedLibraryKey = key;
+            currentMovieId = "__forced__:" + key;
+            fetchFiltersFromBackground("__custom__", currentEpisodeNumber);
+            sendResponse({ success: true, libraryKey: key });
+        } else {
+            forcedLibraryKey = null;
+            currentMovieId = null;
+            currentLibraryKey = null;
+            window.activeFilters = [];
+            currentItemPlatforms = {};
+            currentItemSync = null;
+            disabledFilterIds = {};
+            nazafaReleaseEngineState();
+            broadcastToAllFrames({ type: "NAZAFA_SYNC_FILTERS", filters: [], libraryKey: null, disabledFilterIds: {}, platforms: {} });
+            sendResponse({ success: true, cleared: true });
+        }
+        return;
+    }
 });
 
 function detectPlatform() {
@@ -439,7 +464,8 @@ function getActiveVideoElement() {
 function fetchFiltersFromBackground(movieId, episodeNumber) {
     chrome.runtime.sendMessage({
         type: "FETCH_FILTERS_BACKGROUND", movieId: movieId, episode: episodeNumber,
-        platform: detectPlatform(), domEpisode: nazafaDomEpisodeOrNull(), pageUrl: location.href
+        platform: detectPlatform(), domEpisode: nazafaDomEpisodeOrNull(), pageUrl: location.href,
+        forcedLibraryKey: forcedLibraryKey || undefined
     }, (response) => {
         if (chrome.runtime.lastError) {
             setTimeout(() => { if (currentMovieId === movieId) currentMovieId = null; }, 3000);
@@ -448,6 +474,10 @@ function fetchFiltersFromBackground(movieId, episodeNumber) {
         if (response && response.success) {
             window.activeFilters = response.data.filters || [];
             currentLibraryKey = response.data._libraryKey || movieId;
+            if (response.forced && response.data._libraryKey) {
+                forcedLibraryKey = response.data._libraryKey;
+                currentMovieId = "__forced__:" + response.data._libraryKey;
+            }
             currentItemPlatforms = response.data.platforms || {};
             currentItemSync = response.data.sync || null;
             loadDisabledFiltersForCurrentItem();
@@ -506,6 +536,13 @@ function brainLoop(timestamp) {
             currentMovieId = detectedId;
             currentEpisodeNumber = detectedEpisode;
             fetchFiltersFromBackground(currentMovieId, currentEpisodeNumber);
+        } else if (!detectedId && nazafaDetectedPlatformNow === "general") {
+            const customProbeId = forcedLibraryKey ? ("__forced__:" + forcedLibraryKey) : ("__custom__:" + location.href);
+            if (currentMovieId !== customProbeId) {
+                currentMovieId = customProbeId;
+                currentEpisodeNumber = detectedEpisode;
+                fetchFiltersFromBackground("__custom__", currentEpisodeNumber);
+            }
         }
         processActiveFilters();
     } else if (nazafaNearFilter) {
