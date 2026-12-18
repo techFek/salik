@@ -5,3 +5,5 @@ functions/node_modules/
 *serviceAccount*.json
 *-export.json
 *.zip
+studio-extension/
+Salik_studio*.html
