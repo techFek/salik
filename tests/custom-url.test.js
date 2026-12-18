@@ -120,3 +120,10 @@ test("custom-url: Windows, Android, and Extension wiring are intact", () => {
     const bridgeKt = fs.readFileSync(path.join(H.ROOT, "android/app/src/main/java/com/salik/tv/ExtensionBridge.kt"), "utf8");
     assert.match(bridgeKt, /fetchFiltersByKey/);
 });
+
+test("custom-url: no invalid WebView origin rule, and Windows never reads webContents inside \"closed\"", () => {
+    const mainKt = fs.readFileSync(path.join(H.ROOT, "android/app/src/main/java/com/salik/tv/MainActivity.kt"), "utf8");
+    assert.doesNotMatch(mainKt, /setOf\("https?:\/\/\*"\)/); // IllegalArgumentException in WebView
+    const winMain = fs.readFileSync(path.join(H.ROOT, "windows", "main.js"), "utf8");
+    assert.doesNotMatch(winMain, /customWindowKeys\.delete\(\w+\.webContents/); // "Object has been destroyed"
+});

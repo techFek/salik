@@ -295,7 +295,7 @@ class MainActivity : Activity() {
             return
         }
         val forcedLibraryKey = intent.getStringExtra(EXTRA_LIBRARY_KEY)?.trim().orEmpty().ifEmpty { null }
-        val bridgeOrigins = if (forcedLibraryKey != null) setOf("https://*") else SalikConfig.engineOrigins(this)
+        val bridgeOrigins = if (forcedLibraryKey != null) SalikConfig.ANY_SITE_ORIGINS else SalikConfig.engineOrigins(this)
         if (ExtensionBridge.isSupported()) {
             bridge = ExtensionBridge(this, backend, forcedLibraryKey).also { it.attach(webView, bridgeOrigins) }
         } else {

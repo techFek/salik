@@ -113,6 +113,12 @@ object SalikConfig {
         "https://*.stremio.com", "https://stremio.com"
     )
 
+    /**
+     * "Watch on any web link": the engine runs on whatever site the user pasted. WebView only takes "*" for
+     * "every site" (a scheme with a bare star throws IllegalArgumentException); ExtensionBridge refuses non-https senders.
+     */
+    val ANY_SITE_ORIGINS = setOf("*")
+
     /** Origins that get the engine (+ SalikNative bridge): https only. */
     fun engineOrigins(context: android.content.Context): Set<String> =
         (PLATFORM_ORIGINS + listOfNotNull(stremioServerOrigin(context)))

@@ -79,6 +79,7 @@ class ExtensionBridge(
         isMainFrame: Boolean,
         replyProxy: JavaScriptReplyProxy
     ) {
+        if (sourceOrigin.scheme != "https") return // "*" (any web link) also matches http and opaque frames
         if (frames.size > 50) frames.remove(frames.first())
         frames.add(replyProxy)
 

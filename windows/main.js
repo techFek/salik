@@ -215,10 +215,11 @@ function openPlatform(url, label, libraryKey) {
     });
     win.setMenuBarVisibility(false);
     platformWins.add(win);
-    if (key) customWindowKeys.set(win.webContents.id, key);
+    const wcId = win.webContents.id; // read now: webContents is already destroyed inside "closed"
+    if (key) customWindowKeys.set(wcId, key);
     win.on("closed", () => {
         platformWins.delete(win);
-        customWindowKeys.delete(win.webContents.id);
+        customWindowKeys.delete(wcId);
         // back from a platform, like onResume on Android: refresh "recently watched" etc.
         if (home) { home.focus(); home.webContents.executeJavaScript("window.salikResume && window.salikResume()").catch(() => {}); }
     });
@@ -228,8 +229,9 @@ function openPlatform(url, label, libraryKey) {
         : { action: "deny" });
     if (key) {
         win.webContents.on("did-create-window", (childWin) => {
-            customWindowKeys.set(childWin.webContents.id, key);
-            childWin.on("closed", () => customWindowKeys.delete(childWin.webContents.id));
+            const childId = childWin.webContents.id;
+            customWindowKeys.set(childId, key);
+            childWin.on("closed", () => customWindowKeys.delete(childId));
         });
     }
     win.webContents.on("will-navigate", (e, u) => { if (!/^https?:/.test(u)) e.preventDefault(); });
