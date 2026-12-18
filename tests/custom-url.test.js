@@ -1,5 +1,5 @@
 "use strict";
-/* Tests for custom web URL filtering (e.g. https://ghostflix.st/play?id=539681&type=movie). */
+/* Tests for custom web URL filtering (e.g. https://example.com/play?id=539681&type=movie). */
 const test = require("node:test");
 const assert = require("node:assert/strict");
 const fs = require("fs");
@@ -22,7 +22,7 @@ test("custom-url: findLibraryItemByKey resolves playable items and skips series 
 });
 
 test("custom-url: isDirectMediaUrl separates web player pages from direct streams", () => {
-    assert.equal(Core.isDirectMediaUrl("https://ghostflix.st/play?id=539681&type=movie"), false);
+    assert.equal(Core.isDirectMediaUrl("https://example.com/play?id=539681&type=movie"), false);
     assert.equal(Core.isDirectMediaUrl("https://any-site.example/watch/super-pets"), false);
     assert.equal(Core.isDirectMediaUrl("https://cdn.example.com/movies/film.mp4?token=123"), true);
     assert.equal(Core.isDirectMediaUrl("https://cdn.example.com/hls/master.m3u8"), true);
@@ -31,7 +31,7 @@ test("custom-url: isDirectMediaUrl separates web player pages from direct stream
 });
 
 test("custom-url: extractExternalIdsFromUrl and suggestLibraryItemsForUrl match TMDB and IMDb IDs", () => {
-    const ids1 = Core.extractExternalIdsFromUrl("https://ghostflix.st/play?id=539681&type=movie");
+    const ids1 = Core.extractExternalIdsFromUrl("https://example.com/play?id=539681&type=movie");
     assert.equal(ids1.tmdb, "539681");
     assert.equal(ids1.mediaType, "movie");
 
@@ -44,7 +44,7 @@ test("custom-url: extractExternalIdsFromUrl and suggestLibraryItemsForUrl match 
         "2012": { title: "2012", type: "movie", platforms: { stremio: { id: "tt1190080" } }, filters: [{ id: 1, start: 5, end: 8, action_type: "mute", category: "language" }] },
         "super-pets": { title: "DC League of Super-Pets", type: "movie", tmdb_id: 539681, filters: [{ id: 1, start: 10, end: 15, action_type: "skip", category: "violence" }] }
     };
-    const byTmdb = Core.suggestLibraryItemsForUrl(lib, "https://ghostflix.st/play?id=539681&type=movie");
+    const byTmdb = Core.suggestLibraryItemsForUrl(lib, "https://example.com/play?id=539681&type=movie");
     assert.equal(byTmdb.length, 1);
     assert.equal(byTmdb[0].key, "super-pets");
     assert.equal(byTmdb[0].reason, "tmdb");
@@ -58,12 +58,12 @@ test("custom-url: extractExternalIdsFromUrl and suggestLibraryItemsForUrl match 
 test("custom-url: isolated.script.js probes __custom__ on unknown domains and applies forced filters", () => {
     const video = H.fakeVideo({ currentTime: 12, duration: 5400 });
     const page = H.makePage({
-        hostname: "ghostflix.st",
-        href: "https://ghostflix.st/play?id=539681&type=movie",
+        hostname: "example.com",
+        href: "https://example.com/play?id=539681&type=movie",
         videos: [video]
     });
     page.ctx.location.pathname = "/play";
-    page.ctx.location.origin = "https://ghostflix.st";
+    page.ctx.location.origin = "https://example.com";
     const calls = [];
     page.ctx.chrome.runtime.id = "test-ext";
     page.ctx.chrome.runtime.sendMessage = (msg, cb) => {

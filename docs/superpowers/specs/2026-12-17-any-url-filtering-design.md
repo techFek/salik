@@ -4,7 +4,7 @@ Date: 2026-12-17
 Branch target: `feat/dub-audio-lang` (or new branch off it)
 
 ## Intent & Why
-Users often watch movies or episodes on arbitrary web streaming pages (for example `https://ghostflix.st/play?id=539681&type=movie`) whose domains are not in Salik's fixed platform list and whose players are frequently embedded inside cross-origin `<iframe>` elements. Today, Salik's engine only injects on whitelisted platforms (`manifest.json`, `PLATFORM_HOSTS`) and only matches items via `platforms[platform].id`, while `local-player.js` only accepts direct media URLs (`.mp4`, `.m3u8`, `.m3u`).
+Users often watch movies or episodes on arbitrary web streaming pages (for example `https://example.com/play?id=539681&type=movie`) whose domains are not in Salik's fixed platform list and whose players are frequently embedded inside cross-origin `<iframe>` elements. Today, Salik's engine only injects on whitelisted platforms (`manifest.json`, `PLATFORM_HOSTS`) and only matches items via `platforms[platform].id`, while `local-player.js` only accepts direct media URLs (`.mp4`, `.m3u8`, `.m3u`).
 
 This feature lets a user open or activate Salik's full filtering engine (mute, skip, blur, subtitle censoring, and the existing sync offset UI) on **any** web URL for any title in Salik's library, regardless of the site domain, platform name, or video filename.
 
