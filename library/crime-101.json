@@ -1,0 +1,1809 @@
+{
+  "addedAt": 1797587391740,
+  "category": "Hollywood",
+  "description": "بينما يخطط لص غامض لسرقة العمر الكبرى على طريق 101 السريع الشهير في لوس أنجلوس لتكون عمليته الأخيرة، تتعقد خيوط اللعبة حين تتقاطع طرقه مع وسيطة تأمين تواجه أزمتها الخاصة. وفي ظل مطاردة شرسة من محقق لا يرحم، يجد الجميع أنفسهم في سباق مع الزمن، حيث الخطأ الواحد يعني النهاية، والقاعدة الأولى هي: احرص دائماً على وجود مخرج.",
+  "filters": [
+    {
+      "action_type": "mute",
+      "category": "language",
+      "end": 605.92,
+      "id": 1,
+      "original_description": "fucking",
+      "start": 605.58
+    },
+    {
+      "action_type": "skip",
+      "category": "violence",
+      "end": 635.36,
+      "id": 2,
+      "original_description": "شخص يدخل على شخص بالحمام وهو يتبول",
+      "start": 623.66
+    },
+    {
+      "action_type": "mute",
+      "category": "language",
+      "end": 633.8,
+      "id": 3,
+      "original_description": "jesus",
+      "start": 633.45
+    },
+    {
+      "action_type": "mute",
+      "category": "language",
+      "end": 635,
+      "id": 4,
+      "original_description": "sexy",
+      "start": 634.33
+    },
+    {
+      "action_type": "mute",
+      "category": "language",
+      "end": 696.21,
+      "id": 5,
+      "original_description": "fuck",
+      "start": 695.83
+    },
+    {
+      "action_type": "mute",
+      "category": "language",
+      "end": 705.98,
+      "id": 6,
+      "original_description": "fucking",
+      "start": 705.64
+    },
+    {
+      "action_type": "mute",
+      "category": "language",
+      "end": 720.91,
+      "id": 7,
+      "original_description": "stupid",
+      "start": 720.49
+    },
+    {
+      "action_type": "mute",
+      "category": "language",
+      "end": 789.75,
+      "id": 8,
+      "original_description": "fuckin'",
+      "start": 789.36
+    },
+    {
+      "action_type": "mute",
+      "category": "language",
+      "end": 873.32,
+      "id": 9,
+      "original_description": "fuck",
+      "start": 871.78
+    },
+    {
+      "action_type": "partial_blur",
+      "category": "nudity",
+      "end": 1034.7,
+      "id": 10,
+      "original_description": "امرأة صدرها عاري",
+      "start": 1007.51,
+      "blur_region": {
+        "x": 0.336,
+        "y": 0.667,
+        "width": 0.309,
+        "height": 0.306
+      }
+    },
+    {
+      "action_type": "mute",
+      "category": "language",
+      "end": 1015.11,
+      "id": 11,
+      "original_description": "fucking",
+      "start": 1014.73
+    },
+    {
+      "action_type": "mute",
+      "category": "language",
+      "end": 1064.6,
+      "id": 12,
+      "original_description": "god",
+      "start": 1064
+    },
+    {
+      "action_type": "partial_blur",
+      "category": "nudity",
+      "end": 1083.39,
+      "id": 13,
+      "original_description": "امرأة صدرها عاري",
+      "start": 1073.39,
+      "blur_region": {
+        "x": 0.283,
+        "y": 0.456,
+        "width": 0.392,
+        "height": 0.474
+      }
+    },
+    {
+      "action_type": "skip",
+      "category": "nudity",
+      "end": 1140.9,
+      "id": 14,
+      "original_description": "خطيبة الرجل الثري امرأة بالبكيني",
+      "start": 1106.07
+    },
+    {
+      "action_type": "mute",
+      "category": "language",
+      "end": 1177.23,
+      "id": 15,
+      "original_description": "fucking",
+      "start": 1176.82
+    },
+    {
+      "action_type": "mute",
+      "category": "language",
+      "end": 1178.07,
+      "id": 16,
+      "original_description": "shit",
+      "start": 1177.77
+    },
+    {
+      "action_type": "mute",
+      "category": "language",
+      "end": 1180.44,
+      "id": 17,
+      "original_description": "jesus",
+      "start": 1180.04
+    },
+    {
+      "action_type": "mute",
+      "category": "language",
+      "end": 1180.75,
+      "id": 18,
+      "original_description": "christ",
+      "start": 1180.45
+    },
+    {
+      "action_type": "mute",
+      "category": "language",
+      "end": 1181.95,
+      "id": 19,
+      "original_description": "shit",
+      "start": 1181.67
+    },
+    {
+      "action_type": "mute",
+      "category": "language",
+      "end": 1184.62,
+      "id": 20,
+      "original_description": "shit",
+      "start": 1184.36
+    },
+    {
+      "action_type": "mute",
+      "category": "language",
+      "end": 1186.85,
+      "id": 21,
+      "original_description": "wine",
+      "start": 1186.36
+    },
+    {
+      "action_type": "mute",
+      "category": "language",
+      "end": 1192.79,
+      "id": 22,
+      "original_description": "fucking",
+      "start": 1192.49
+    },
+    {
+      "action_type": "mute",
+      "category": "language",
+      "end": 1228.43,
+      "id": 23,
+      "original_description": "fuck",
+      "start": 1228.26
+    },
+    {
+      "action_type": "mute",
+      "category": "language",
+      "end": 1231.19,
+      "id": 24,
+      "original_description": "shit",
+      "start": 1230.91
+    },
+    {
+      "action_type": "mute",
+      "category": "language",
+      "end": 1253.81,
+      "id": 25,
+      "original_description": "fucking",
+      "start": 1253.41
+    },
+    {
+      "action_type": "mute",
+      "category": "language",
+      "end": 1266.43,
+      "id": 26,
+      "original_description": "shit",
+      "start": 1266.17
+    },
+    {
+      "action_type": "mute",
+      "category": "language",
+      "end": 1285.42,
+      "id": 27,
+      "original_description": "shit",
+      "start": 1285.14
+    },
+    {
+      "action_type": "mute",
+      "category": "language",
+      "end": 1287.08,
+      "id": 28,
+      "original_description": "shit",
+      "start": 1286.72
+    },
+    {
+      "action_type": "blur",
+      "category": "substance abuse",
+      "end": 1293.53,
+      "id": 29,
+      "original_description": "شخص يشرب سيجارة",
+      "start": 1291.04
+    },
+    {
+      "action_type": "partial_blur",
+      "category": "substance abuse",
+      "end": 1305.53,
+      "id": 30,
+      "original_description": "شخص يشرب سيجارة",
+      "start": 1300.22,
+      "blur_region": {
+        "x": 0.322,
+        "y": 0.501,
+        "width": 0.221,
+        "height": 0.331
+      }
+    },
+    {
+      "action_type": "mute",
+      "category": "language",
+      "end": 1321.86,
+      "id": 31,
+      "original_description": "fucking",
+      "start": 1321.48
+    },
+    {
+      "action_type": "skip",
+      "category": "nudity",
+      "end": 1410.06,
+      "id": 32,
+      "original_description": "امرأة صدرها عاري",
+      "start": 1392.07
+    },
+    {
+      "action_type": "mute",
+      "category": "language",
+      "end": 1504,
+      "id": 33,
+      "original_description": "fuck",
+      "start": 1503.64
+    },
+    {
+      "action_type": "mute",
+      "category": "language",
+      "end": 1556.58,
+      "id": 34,
+      "original_description": "get laid",
+      "start": 1555.41
+    },
+    {
+      "action_type": "skip",
+      "category": "nudity",
+      "end": 1656.46,
+      "id": 35,
+      "original_description": "امرأة تخلع ملابسها",
+      "start": 1638.96
+    },
+    {
+      "action_type": "mute",
+      "category": "language",
+      "end": 1915.84,
+      "id": 36,
+      "original_description": "god",
+      "start": 1915.46
+    },
+    {
+      "action_type": "mute",
+      "category": "language",
+      "end": 1969.6,
+      "id": 37,
+      "original_description": "fuck",
+      "start": 1968.51
+    },
+    {
+      "action_type": "mute",
+      "category": "language",
+      "end": 1971.96,
+      "id": 38,
+      "original_description": "fuck",
+      "start": 1971.21
+    },
+    {
+      "action_type": "mute",
+      "category": "language",
+      "end": 1980.51,
+      "id": 39,
+      "original_description": "fuck",
+      "start": 1980.16
+    },
+    {
+      "action_type": "mute",
+      "category": "language",
+      "end": 1993.47,
+      "id": 40,
+      "original_description": "shit",
+      "start": 1993.11
+    },
+    {
+      "action_type": "mute",
+      "category": "language",
+      "end": 2024.69,
+      "id": 41,
+      "original_description": "fucking",
+      "start": 2024.11
+    },
+    {
+      "action_type": "mute",
+      "category": "language",
+      "end": 2069.36,
+      "id": 42,
+      "original_description": "god",
+      "start": 2069
+    },
+    {
+      "action_type": "mute",
+      "category": "language",
+      "end": 2074.95,
+      "id": 43,
+      "original_description": "shit",
+      "start": 2074.67
+    },
+    {
+      "action_type": "skip",
+      "category": "nudity",
+      "end": 2112.15,
+      "id": 44,
+      "original_description": "رجل بملابسه لداخلية",
+      "start": 2111
+    },
+    {
+      "action_type": "mute",
+      "category": "language",
+      "end": 2173.8,
+      "id": 45,
+      "original_description": "damn",
+      "start": 2173.44
+    },
+    {
+      "action_type": "mute",
+      "category": "language",
+      "end": 2344.84,
+      "id": 46,
+      "original_description": "fuck",
+      "start": 2344.42
+    },
+    {
+      "action_type": "mute",
+      "category": "language",
+      "end": 2350.84,
+      "id": 47,
+      "original_description": "fuck",
+      "start": 2350.46
+    },
+    {
+      "action_type": "mute",
+      "category": "language",
+      "end": 2355.85,
+      "id": 48,
+      "original_description": "fucking",
+      "start": 2355.46
+    },
+    {
+      "action_type": "mute",
+      "category": "language",
+      "end": 2359.68,
+      "id": 49,
+      "original_description": "fucking",
+      "start": 2358.96
+    },
+    {
+      "action_type": "mute",
+      "category": "language",
+      "end": 2364.04,
+      "id": 50,
+      "original_description": "fucking",
+      "start": 2363.56
+    },
+    {
+      "action_type": "mute",
+      "category": "language",
+      "end": 2375.67,
+      "id": 51,
+      "original_description": "fucking",
+      "start": 2374.91
+    },
+    {
+      "action_type": "mute",
+      "category": "language",
+      "end": 2376.78,
+      "id": 52,
+      "original_description": "fucking",
+      "start": 2376.24
+    },
+    {
+      "action_type": "mute",
+      "category": "language",
+      "end": 2382.61,
+      "id": 53,
+      "original_description": "fucking",
+      "start": 2382.23
+    },
+    {
+      "action_type": "mute",
+      "category": "language",
+      "end": 2386.31,
+      "id": 54,
+      "original_description": "fucking",
+      "start": 2386.02
+    },
+    {
+      "action_type": "mute",
+      "category": "language",
+      "end": 2388.11,
+      "id": 55,
+      "original_description": "fucking",
+      "start": 2387.65
+    },
+    {
+      "action_type": "mute",
+      "category": "language",
+      "end": 2390.09,
+      "id": 56,
+      "original_description": "fuck",
+      "start": 2389.81
+    },
+    {
+      "action_type": "skip",
+      "category": "violence",
+      "end": 2396.36,
+      "id": 57,
+      "original_description": "ضرب شخص على وجهه",
+      "start": 2393.64
+    },
+    {
+      "action_type": "mute",
+      "category": "language",
+      "end": 2396.51,
+      "id": 58,
+      "original_description": "fucking",
+      "start": 2395.49
+    },
+    {
+      "action_type": "mute",
+      "category": "language",
+      "end": 2397.62,
+      "id": 59,
+      "original_description": "fucking",
+      "start": 2397.26
+    },
+    {
+      "action_type": "mute",
+      "category": "language",
+      "end": 2401.68,
+      "id": 60,
+      "original_description": "fuckin'",
+      "start": 2401.46
+    },
+    {
+      "action_type": "mute",
+      "category": "language",
+      "end": 2404.66,
+      "id": 61,
+      "original_description": "fuckin'",
+      "start": 2404.48
+    },
+    {
+      "action_type": "mute",
+      "category": "language",
+      "end": 2415.38,
+      "id": 62,
+      "original_description": "fucking",
+      "start": 2414.9
+    },
+    {
+      "action_type": "mute",
+      "category": "language",
+      "end": 2416.91,
+      "id": 63,
+      "original_description": "fuck",
+      "start": 2416.53
+    },
+    {
+      "action_type": "mute",
+      "category": "language",
+      "end": 2423.9,
+      "id": 64,
+      "original_description": "fuck",
+      "start": 2423.56
+    },
+    {
+      "action_type": "mute",
+      "category": "language",
+      "end": 2429.01,
+      "id": 65,
+      "original_description": "fucking",
+      "start": 2428.52
+    },
+    {
+      "action_type": "mute",
+      "category": "language",
+      "end": 2443.89,
+      "id": 66,
+      "original_description": "fuck",
+      "start": 2443.57
+    },
+    {
+      "action_type": "mute",
+      "category": "language",
+      "end": 2449.49,
+      "id": 67,
+      "original_description": "fuck",
+      "start": 2449.23
+    },
+    {
+      "action_type": "mute",
+      "category": "language",
+      "end": 2457.54,
+      "id": 68,
+      "original_description": "fuck",
+      "start": 2456.04
+    },
+    {
+      "action_type": "mute",
+      "category": "language",
+      "end": 2458.42,
+      "id": 69,
+      "original_description": "fucking",
+      "start": 2458.13
+    },
+    {
+      "action_type": "mute",
+      "category": "language",
+      "end": 2464.82,
+      "id": 70,
+      "original_description": "fuck",
+      "start": 2464.54
+    },
+    {
+      "action_type": "mute",
+      "category": "language",
+      "end": 2465.3,
+      "id": 71,
+      "original_description": "fuck",
+      "start": 2465.12
+    },
+    {
+      "action_type": "mute",
+      "category": "language",
+      "end": 2474.34,
+      "id": 72,
+      "original_description": "fuck",
+      "start": 2473.36
+    },
+    {
+      "action_type": "mute",
+      "category": "language",
+      "end": 2475.31,
+      "id": 73,
+      "original_description": "fuck",
+      "start": 2474.34
+    },
+    {
+      "action_type": "mute",
+      "category": "language",
+      "end": 2476.78,
+      "id": 74,
+      "original_description": "fucking",
+      "start": 2476.19
+    },
+    {
+      "action_type": "mute",
+      "category": "language",
+      "end": 2477.36,
+      "id": 75,
+      "original_description": "fucking",
+      "start": 2476.78
+    },
+    {
+      "action_type": "mute",
+      "category": "language",
+      "end": 2482.89,
+      "id": 76,
+      "original_description": "fucking",
+      "start": 2482.36
+    },
+    {
+      "action_type": "mute",
+      "category": "language",
+      "end": 2495.18,
+      "id": 77,
+      "original_description": "fucking",
+      "start": 2494.67
+    },
+    {
+      "action_type": "mute",
+      "category": "language",
+      "end": 2551.6,
+      "id": 78,
+      "original_description": "fucking",
+      "start": 2551.16
+    },
+    {
+      "action_type": "mute",
+      "category": "language",
+      "end": 2682.33,
+      "id": 79,
+      "original_description": "hot",
+      "start": 2682.11
+    },
+    {
+      "action_type": "mute",
+      "category": "language",
+      "end": 2890.94,
+      "id": 80,
+      "original_description": "bullshit",
+      "start": 2889.78
+    },
+    {
+      "action_type": "skip",
+      "category": "nudity",
+      "end": 2919.13,
+      "id": 81,
+      "original_description": "شخص يسأل سؤال ايحائي",
+      "start": 2909.13
+    },
+    {
+      "action_type": "mute",
+      "category": "language",
+      "end": 3044.88,
+      "id": 82,
+      "original_description": "shit",
+      "start": 3044.64
+    },
+    {
+      "action_type": "mute",
+      "category": "language",
+      "end": 3048.9,
+      "id": 83,
+      "original_description": "shit",
+      "start": 3048.56
+    },
+    {
+      "action_type": "mute",
+      "category": "language",
+      "end": 3117.02,
+      "id": 84,
+      "original_description": "fucking",
+      "start": 3116.6
+    },
+    {
+      "action_type": "mute",
+      "category": "language",
+      "end": 3300.08,
+      "id": 85,
+      "original_description": "butt",
+      "start": 3299.57
+    },
+    {
+      "action_type": "mute",
+      "category": "language",
+      "end": 3300.45,
+      "id": 86,
+      "original_description": "sex",
+      "start": 3300.08
+    },
+    {
+      "action_type": "skip",
+      "category": "nudity",
+      "end": 3359.27,
+      "id": 87,
+      "original_description": "صور اباحية",
+      "start": 3348.77
+    },
+    {
+      "action_type": "skip",
+      "category": "nudity",
+      "end": 3839.56,
+      "id": 88,
+      "original_description": "لمس اغرائي وامرأة تقبل رجل",
+      "start": 3678.38
+    },
+    {
+      "action_type": "skip",
+      "category": "violence",
+      "end": 3964.97,
+      "id": 89,
+      "original_description": "كسر انف شخص",
+      "start": 3957.86
+    },
+    {
+      "action_type": "mute",
+      "category": "language",
+      "end": 3968.57,
+      "id": 90,
+      "original_description": "fucking",
+      "start": 3968.25
+    },
+    {
+      "action_type": "mute",
+      "category": "language",
+      "end": 3971.22,
+      "id": 91,
+      "original_description": "fucking",
+      "start": 3970.86
+    },
+    {
+      "action_type": "mute",
+      "category": "language",
+      "end": 3975.9,
+      "id": 92,
+      "original_description": "fucking",
+      "start": 3975.66
+    },
+    {
+      "action_type": "mute",
+      "category": "language",
+      "end": 4090.29,
+      "id": 93,
+      "original_description": "hot",
+      "start": 4090.03
+    },
+    {
+      "action_type": "mute",
+      "category": "language",
+      "end": 4108.42,
+      "id": 94,
+      "original_description": "hot",
+      "start": 4108.12
+    },
+    {
+      "action_type": "mute",
+      "category": "language",
+      "end": 4149.71,
+      "id": 95,
+      "original_description": "fuck",
+      "start": 4148.57
+    },
+    {
+      "action_type": "mute",
+      "category": "language",
+      "end": 4158.02,
+      "id": 96,
+      "original_description": "alcoholic",
+      "start": 4157.69
+    },
+    {
+      "action_type": "mute",
+      "category": "language",
+      "end": 4282.22,
+      "id": 97,
+      "original_description": "fuck",
+      "start": 4282.01
+    },
+    {
+      "action_type": "mute",
+      "category": "language",
+      "end": 4333.47,
+      "id": 98,
+      "original_description": "fuck",
+      "start": 4333.13
+    },
+    {
+      "action_type": "mute",
+      "category": "language",
+      "end": 4346.24,
+      "id": 99,
+      "original_description": "fucked",
+      "start": 4345.94
+    },
+    {
+      "action_type": "mute",
+      "category": "language",
+      "end": 4552.91,
+      "id": 100,
+      "original_description": "fuck",
+      "start": 4552.4
+    },
+    {
+      "action_type": "mute",
+      "category": "language",
+      "end": 4592.41,
+      "id": 101,
+      "original_description": "fuck",
+      "start": 4591.58
+    },
+    {
+      "action_type": "mute",
+      "category": "language",
+      "end": 4663.07,
+      "id": 102,
+      "original_description": "asshole",
+      "start": 4662.07
+    },
+    {
+      "action_type": "mute",
+      "category": "language",
+      "end": 4693.9,
+      "id": 103,
+      "original_description": "fucking",
+      "start": 4693.77
+    },
+    {
+      "action_type": "mute",
+      "category": "language",
+      "end": 4697.11,
+      "id": 104,
+      "original_description": "fuckin'",
+      "start": 4696.86
+    },
+    {
+      "action_type": "mute",
+      "category": "language",
+      "end": 4700.98,
+      "id": 105,
+      "original_description": "fucking",
+      "start": 4700.58
+    },
+    {
+      "action_type": "mute",
+      "category": "language",
+      "end": 4702.6,
+      "id": 106,
+      "original_description": "fucking",
+      "start": 4702.04
+    },
+    {
+      "action_type": "mute",
+      "category": "language",
+      "end": 4702.6,
+      "id": 107,
+      "original_description": "fucking",
+      "start": 4702.2
+    },
+    {
+      "action_type": "mute",
+      "category": "language",
+      "end": 4703.94,
+      "id": 108,
+      "original_description": "fucking",
+      "start": 4703.66
+    },
+    {
+      "action_type": "mute",
+      "category": "language",
+      "end": 4708.49,
+      "id": 109,
+      "original_description": "fucking",
+      "start": 4708.2
+    },
+    {
+      "action_type": "mute",
+      "category": "language",
+      "end": 4715.8,
+      "id": 110,
+      "original_description": "fuck",
+      "start": 4715.52
+    },
+    {
+      "action_type": "skip",
+      "category": "violence",
+      "end": 4717.88,
+      "id": 111,
+      "original_description": "ضرب وجه شخص",
+      "start": 4715.85
+    },
+    {
+      "action_type": "mute",
+      "category": "language",
+      "end": 4732.09,
+      "id": 112,
+      "original_description": "fuck",
+      "start": 4730.77
+    },
+    {
+      "action_type": "mute",
+      "category": "language",
+      "end": 4888.43,
+      "id": 113,
+      "original_description": "fuck",
+      "start": 4887.35
+    },
+    {
+      "action_type": "mute",
+      "category": "language",
+      "end": 4902.6,
+      "id": 114,
+      "original_description": "fucking",
+      "start": 4901.96
+    },
+    {
+      "action_type": "mute",
+      "category": "language",
+      "end": 4912.51,
+      "id": 115,
+      "original_description": "fuck",
+      "start": 4911.53
+    },
+    {
+      "action_type": "mute",
+      "category": "language",
+      "end": 4946,
+      "id": 116,
+      "original_description": "fucking",
+      "start": 4945.68
+    },
+    {
+      "action_type": "mute",
+      "category": "language",
+      "end": 4948.61,
+      "id": 117,
+      "original_description": "fucking",
+      "start": 4948.21
+    },
+    {
+      "action_type": "mute",
+      "category": "language",
+      "end": 5054.34,
+      "id": 118,
+      "original_description": "god",
+      "start": 5054.08
+    },
+    {
+      "action_type": "mute",
+      "category": "language",
+      "end": 5654.3,
+      "id": 119,
+      "original_description": "jesus",
+      "start": 5653.7
+    },
+    {
+      "action_type": "mute",
+      "category": "language",
+      "end": 5655.38,
+      "id": 120,
+      "original_description": "christ",
+      "start": 5654.9
+    },
+    {
+      "action_type": "mute",
+      "category": "language",
+      "end": 5817.47,
+      "id": 121,
+      "original_description": "fuck",
+      "start": 5817.11
+    },
+    {
+      "action_type": "skip",
+      "category": "violence",
+      "end": 5819.07,
+      "id": 122,
+      "original_description": "ضرب شخص",
+      "start": 5817.67
+    },
+    {
+      "action_type": "mute",
+      "category": "language",
+      "end": 5821.39,
+      "id": 123,
+      "original_description": "fucking",
+      "start": 5820.88
+    },
+    {
+      "action_type": "mute",
+      "category": "language",
+      "end": 5825.7,
+      "id": 124,
+      "original_description": "fuck",
+      "start": 5825.46
+    },
+    {
+      "action_type": "mute",
+      "category": "language",
+      "end": 5829.82,
+      "id": 125,
+      "original_description": "fuckin'",
+      "start": 5829.34
+    },
+    {
+      "action_type": "mute",
+      "category": "language",
+      "end": 5829.79,
+      "id": 126,
+      "original_description": "dumb",
+      "start": 5829.72
+    },
+    {
+      "action_type": "mute",
+      "category": "language",
+      "end": 5830.6,
+      "id": 127,
+      "original_description": "bitch",
+      "start": 5830.22
+    },
+    {
+      "action_type": "mute",
+      "category": "language",
+      "end": 5833.71,
+      "id": 128,
+      "original_description": "fucking",
+      "start": 5832.94
+    },
+    {
+      "action_type": "mute",
+      "category": "language",
+      "end": 5834.95,
+      "id": 129,
+      "original_description": "fucking",
+      "start": 5834.7
+    },
+    {
+      "action_type": "mute",
+      "category": "language",
+      "end": 5841.65,
+      "id": 130,
+      "original_description": "fucking",
+      "start": 5841.25
+    },
+    {
+      "action_type": "mute",
+      "category": "language",
+      "end": 5926.46,
+      "id": 131,
+      "original_description": "fuck",
+      "start": 5925.95
+    },
+    {
+      "action_type": "mute",
+      "category": "language",
+      "end": 6100.46,
+      "id": 132,
+      "original_description": "fucked",
+      "start": 6100.13
+    },
+    {
+      "action_type": "mute",
+      "category": "language",
+      "end": 6158.27,
+      "id": 133,
+      "original_description": "shit",
+      "start": 6157.97
+    },
+    {
+      "action_type": "mute",
+      "category": "language",
+      "end": 6165.15,
+      "id": 134,
+      "original_description": "shit",
+      "start": 6164.81
+    },
+    {
+      "action_type": "mute",
+      "category": "language",
+      "end": 6822.43,
+      "id": 135,
+      "original_description": "fuck",
+      "start": 6822.17
+    },
+    {
+      "action_type": "mute",
+      "category": "language",
+      "end": 6837.09,
+      "id": 136,
+      "original_description": "assholes",
+      "start": 6836.64
+    },
+    {
+      "action_type": "mute",
+      "category": "language",
+      "end": 7064.12,
+      "id": 137,
+      "original_description": "fuck",
+      "start": 7063.88
+    },
+    {
+      "action_type": "mute",
+      "category": "language",
+      "end": 7072.54,
+      "id": 138,
+      "original_description": "fucking",
+      "start": 7071.92
+    },
+    {
+      "action_type": "mute",
+      "category": "language",
+      "end": 7074.42,
+      "id": 139,
+      "original_description": "fuck",
+      "start": 7074.22
+    },
+    {
+      "action_type": "mute",
+      "category": "language",
+      "end": 7076.19,
+      "id": 140,
+      "original_description": "fucking",
+      "start": 7075.74
+    },
+    {
+      "action_type": "mute",
+      "category": "language",
+      "end": 7077.67,
+      "id": 141,
+      "original_description": "shit",
+      "start": 7077.42
+    },
+    {
+      "action_type": "mute",
+      "category": "language",
+      "end": 7093.07,
+      "id": 142,
+      "original_description": "fucking",
+      "start": 7092.71
+    },
+    {
+      "action_type": "mute",
+      "category": "language",
+      "end": 7099.24,
+      "id": 143,
+      "original_description": "fucking",
+      "start": 7098.73
+    },
+    {
+      "action_type": "mute",
+      "category": "language",
+      "end": 7114.05,
+      "id": 144,
+      "original_description": "jesus",
+      "start": 7113.46
+    },
+    {
+      "action_type": "mute",
+      "category": "language",
+      "end": 7114.88,
+      "id": 145,
+      "original_description": "fucking",
+      "start": 7114.05
+    },
+    {
+      "action_type": "mute",
+      "category": "language",
+      "end": 7115.59,
+      "id": 146,
+      "original_description": "christ",
+      "start": 7114.88
+    },
+    {
+      "action_type": "mute",
+      "category": "language",
+      "end": 7120.23,
+      "id": 147,
+      "original_description": "fucked",
+      "start": 7120.19
+    },
+    {
+      "action_type": "mute",
+      "category": "language",
+      "end": 7120.3,
+      "id": 148,
+      "original_description": "fucked",
+      "start": 7120.25
+    },
+    {
+      "action_type": "mute",
+      "category": "language",
+      "end": 7125.03,
+      "id": 149,
+      "original_description": "fucking",
+      "start": 7124.71
+    },
+    {
+      "action_type": "mute",
+      "category": "language",
+      "end": 7125.89,
+      "id": 150,
+      "original_description": "fucking",
+      "start": 7125.01
+    },
+    {
+      "action_type": "mute",
+      "category": "language",
+      "end": 7127.23,
+      "id": 151,
+      "original_description": "fuck",
+      "start": 7126.91
+    },
+    {
+      "action_type": "mute",
+      "category": "language",
+      "end": 7127.34,
+      "id": 152,
+      "original_description": "fuck",
+      "start": 7127.01
+    },
+    {
+      "action_type": "mute",
+      "category": "language",
+      "end": 7142.91,
+      "id": 153,
+      "original_description": "fuck",
+      "start": 7141.28
+    },
+    {
+      "action_type": "mute",
+      "category": "language",
+      "end": 7143.02,
+      "id": 154,
+      "original_description": "shit",
+      "start": 7142.84
+    },
+    {
+      "action_type": "mute",
+      "category": "language",
+      "end": 7213.65,
+      "id": 155,
+      "original_description": "jesus",
+      "start": 7213.23
+    },
+    {
+      "action_type": "mute",
+      "category": "language",
+      "end": 7214.05,
+      "id": 156,
+      "original_description": "fuck",
+      "start": 7213.61
+    },
+    {
+      "action_type": "mute",
+      "category": "language",
+      "end": 7214.12,
+      "id": 157,
+      "original_description": "fucking",
+      "start": 7213.65
+    },
+    {
+      "action_type": "mute",
+      "category": "language",
+      "end": 7214.53,
+      "id": 158,
+      "original_description": "christ",
+      "start": 7214.12
+    },
+    {
+      "action_type": "mute",
+      "category": "language",
+      "end": 7217.1,
+      "id": 159,
+      "original_description": "shit",
+      "start": 7216.82
+    },
+    {
+      "action_type": "mute",
+      "category": "language",
+      "end": 7218.46,
+      "id": 160,
+      "original_description": "jesus",
+      "start": 7218
+    },
+    {
+      "action_type": "mute",
+      "category": "language",
+      "end": 7219.06,
+      "id": 161,
+      "original_description": "christ",
+      "start": 7218.62
+    },
+    {
+      "action_type": "mute",
+      "category": "language",
+      "end": 7219.78,
+      "id": 162,
+      "original_description": "fuck",
+      "start": 7219.49
+    },
+    {
+      "action_type": "mute",
+      "category": "language",
+      "end": 7220.82,
+      "id": 163,
+      "original_description": "fucking",
+      "start": 7220.42
+    },
+    {
+      "action_type": "mute",
+      "category": "language",
+      "end": 7241.06,
+      "id": 164,
+      "original_description": "fucking",
+      "start": 7240.7
+    },
+    {
+      "action_type": "mute",
+      "category": "language",
+      "end": 7241.6,
+      "id": 165,
+      "original_description": "prick",
+      "start": 7241.32
+    },
+    {
+      "action_type": "mute",
+      "category": "language",
+      "end": 7261.51,
+      "id": 166,
+      "original_description": "fucking",
+      "start": 7260.99
+    },
+    {
+      "action_type": "mute",
+      "category": "language",
+      "end": 7261.43,
+      "id": 167,
+      "original_description": "fucking",
+      "start": 7261.01
+    },
+    {
+      "action_type": "mute",
+      "category": "language",
+      "end": 7262.95,
+      "id": 168,
+      "original_description": "fucking",
+      "start": 7262.75
+    },
+    {
+      "action_type": "mute",
+      "category": "language",
+      "end": 7267.44,
+      "id": 169,
+      "original_description": "fuck",
+      "start": 7266.71
+    },
+    {
+      "action_type": "mute",
+      "category": "language",
+      "end": 7268.16,
+      "id": 170,
+      "original_description": "fuck",
+      "start": 7267.44
+    },
+    {
+      "action_type": "mute",
+      "category": "language",
+      "end": 7270.9,
+      "id": 171,
+      "original_description": "fucking",
+      "start": 7270.45
+    },
+    {
+      "action_type": "mute",
+      "category": "language",
+      "end": 7277.8,
+      "id": 172,
+      "original_description": "fuck",
+      "start": 7277.27
+    },
+    {
+      "action_type": "mute",
+      "category": "language",
+      "end": 7279.5,
+      "id": 173,
+      "original_description": "fucking",
+      "start": 7278.98
+    },
+    {
+      "action_type": "mute",
+      "category": "language",
+      "end": 7280.95,
+      "id": 174,
+      "original_description": "fucking",
+      "start": 7280.52
+    },
+    {
+      "action_type": "mute",
+      "category": "language",
+      "end": 7282.18,
+      "id": 175,
+      "original_description": "god",
+      "start": 7282.09
+    },
+    {
+      "action_type": "mute",
+      "category": "language",
+      "end": 7283.37,
+      "id": 176,
+      "original_description": "fucking",
+      "start": 7283.02
+    },
+    {
+      "action_type": "mute",
+      "category": "language",
+      "end": 7284.59,
+      "id": 177,
+      "original_description": "god",
+      "start": 7284.49
+    },
+    {
+      "action_type": "mute",
+      "category": "language",
+      "end": 7286.31,
+      "id": 178,
+      "original_description": "fuck",
+      "start": 7286.1
+    },
+    {
+      "action_type": "mute",
+      "category": "language",
+      "end": 7288.04,
+      "id": 179,
+      "original_description": "fucking",
+      "start": 7287.61
+    },
+    {
+      "action_type": "mute",
+      "category": "language",
+      "end": 7287.94,
+      "id": 180,
+      "original_description": "fucking",
+      "start": 7287.73
+    },
+    {
+      "action_type": "mute",
+      "category": "language",
+      "end": 7291.26,
+      "id": 181,
+      "original_description": "fucking",
+      "start": 7290.64
+    },
+    {
+      "action_type": "mute",
+      "category": "language",
+      "end": 7291.27,
+      "id": 182,
+      "original_description": "fuck",
+      "start": 7290.95
+    },
+    {
+      "action_type": "mute",
+      "category": "language",
+      "end": 7295.49,
+      "id": 183,
+      "original_description": "fucking",
+      "start": 7294.97
+    },
+    {
+      "action_type": "mute",
+      "category": "language",
+      "end": 7301.97,
+      "id": 184,
+      "original_description": "fucking",
+      "start": 7301.52
+    },
+    {
+      "action_type": "mute",
+      "category": "language",
+      "end": 7307.41,
+      "id": 185,
+      "original_description": "fucking",
+      "start": 7307.1
+    },
+    {
+      "action_type": "mute",
+      "category": "language",
+      "end": 7311.63,
+      "id": 186,
+      "original_description": "fucking",
+      "start": 7311.06
+    },
+    {
+      "action_type": "mute",
+      "category": "language",
+      "end": 7314.5,
+      "id": 187,
+      "original_description": "fucking",
+      "start": 7314.08
+    },
+    {
+      "action_type": "mute",
+      "category": "language",
+      "end": 7315.79,
+      "id": 188,
+      "original_description": "fucking",
+      "start": 7315.36
+    },
+    {
+      "action_type": "mute",
+      "category": "language",
+      "end": 7318.51,
+      "id": 189,
+      "original_description": "fuck",
+      "start": 7318.23
+    },
+    {
+      "action_type": "mute",
+      "category": "language",
+      "end": 7320.3,
+      "id": 190,
+      "original_description": "fuck",
+      "start": 7319.98
+    },
+    {
+      "action_type": "mute",
+      "category": "language",
+      "end": 7320.8,
+      "id": 191,
+      "original_description": "fucking",
+      "start": 7320.36
+    },
+    {
+      "action_type": "mute",
+      "category": "language",
+      "end": 7323.64,
+      "id": 192,
+      "original_description": "fuckin'",
+      "start": 7323.22
+    },
+    {
+      "action_type": "mute",
+      "category": "language",
+      "end": 7325.54,
+      "id": 193,
+      "original_description": "fucking",
+      "start": 7324.92
+    },
+    {
+      "action_type": "mute",
+      "category": "language",
+      "end": 7326.14,
+      "id": 194,
+      "original_description": "god",
+      "start": 7325.82
+    },
+    {
+      "action_type": "mute",
+      "category": "language",
+      "end": 7327.45,
+      "id": 195,
+      "original_description": "shit",
+      "start": 7327.05
+    },
+    {
+      "action_type": "mute",
+      "category": "language",
+      "end": 7329.96,
+      "id": 196,
+      "original_description": "fuck",
+      "start": 7329.72
+    },
+    {
+      "action_type": "mute",
+      "category": "language",
+      "end": 7340.46,
+      "id": 197,
+      "original_description": "fucking",
+      "start": 7339.53
+    },
+    {
+      "action_type": "mute",
+      "category": "language",
+      "end": 7346.21,
+      "id": 198,
+      "original_description": "fucking",
+      "start": 7345.75
+    },
+    {
+      "action_type": "mute",
+      "category": "language",
+      "end": 7354.17,
+      "id": 199,
+      "original_description": "fucking",
+      "start": 7353.75
+    },
+    {
+      "action_type": "mute",
+      "category": "language",
+      "end": 7355.45,
+      "id": 200,
+      "original_description": "fuck",
+      "start": 7354.85
+    },
+    {
+      "action_type": "mute",
+      "category": "language",
+      "end": 7363.91,
+      "id": 201,
+      "original_description": "fucking",
+      "start": 7363.33
+    },
+    {
+      "action_type": "mute",
+      "category": "language",
+      "end": 7368.37,
+      "id": 202,
+      "original_description": "fucking",
+      "start": 7367.9
+    },
+    {
+      "action_type": "mute",
+      "category": "language",
+      "end": 7373.22,
+      "id": 203,
+      "original_description": "fucking",
+      "start": 7372.6
+    },
+    {
+      "action_type": "mute",
+      "category": "language",
+      "end": 7376.09,
+      "id": 204,
+      "original_description": "fuck",
+      "start": 7375.79
+    },
+    {
+      "action_type": "mute",
+      "category": "language",
+      "end": 7380.07,
+      "id": 205,
+      "original_description": "shit",
+      "start": 7379.69
+    },
+    {
+      "action_type": "mute",
+      "category": "language",
+      "end": 7382.77,
+      "id": 206,
+      "original_description": "fuck",
+      "start": 7381.92
+    },
+    {
+      "action_type": "mute",
+      "category": "language",
+      "end": 7383.87,
+      "id": 207,
+      "original_description": "god",
+      "start": 7383.42
+    },
+    {
+      "action_type": "mute",
+      "category": "language",
+      "end": 7387.84,
+      "id": 208,
+      "original_description": "god",
+      "start": 7387.44
+    },
+    {
+      "action_type": "mute",
+      "category": "language",
+      "end": 7400.67,
+      "id": 209,
+      "original_description": "fucking",
+      "start": 7399.98
+    },
+    {
+      "action_type": "mute",
+      "category": "language",
+      "end": 7415.01,
+      "id": 210,
+      "original_description": "fuck",
+      "start": 7414.71
+    },
+    {
+      "action_type": "mute",
+      "category": "language",
+      "end": 7420.59,
+      "id": 211,
+      "original_description": "shit",
+      "start": 7419.73
+    },
+    {
+      "action_type": "mute",
+      "category": "language",
+      "end": 7499.48,
+      "id": 212,
+      "original_description": "shit",
+      "start": 7499.03
+    },
+    {
+      "action_type": "mute",
+      "category": "language",
+      "end": 7500.77,
+      "id": 213,
+      "original_description": "god",
+      "start": 7500.43
+    },
+    {
+      "action_type": "mute",
+      "category": "language",
+      "end": 7504.36,
+      "id": 214,
+      "original_description": "fuckin'",
+      "start": 7503.78
+    },
+    {
+      "action_type": "mute",
+      "category": "language",
+      "end": 7522.64,
+      "id": 215,
+      "original_description": "fuck",
+      "start": 7522.36
+    },
+    {
+      "action_type": "mute",
+      "category": "language",
+      "end": 7534.64,
+      "id": 216,
+      "original_description": "fucking",
+      "start": 7533.96
+    },
+    {
+      "action_type": "mute",
+      "category": "language",
+      "end": 7537.89,
+      "id": 217,
+      "original_description": "fuck",
+      "start": 7537.71
+    },
+    {
+      "action_type": "mute",
+      "category": "language",
+      "end": 7540.82,
+      "id": 218,
+      "original_description": "fuck",
+      "start": 7540.56
+    },
+    {
+      "action_type": "mute",
+      "category": "language",
+      "end": 7546.61,
+      "id": 219,
+      "original_description": "fuck",
+      "start": 7545.61
+    },
+    {
+      "action_type": "mute",
+      "category": "language",
+      "end": 7559.38,
+      "id": 220,
+      "original_description": "fucking",
+      "start": 7558.94
+    },
+    {
+      "action_type": "mute",
+      "category": "language",
+      "end": 7559.73,
+      "id": 221,
+      "original_description": "fucking",
+      "start": 7559.36
+    }
+  ],
+  "genre": "جريمة, إثارة",
+  "pg": "+16",
+  "platforms": {
+    "stremio": {
+      "id": "tt32430579",
+      "url": "https://web.stremio.com/#/detail/movie/tt32430579/tt32430579"
+    },
+    "amazon": {
+      "id": "0POWEB96I8FC2W0GIT68SKMQ2V",
+      "url": "https://www.primevideo.com/detail/0POWEB96I8FC2W0GIT68SKMQ2V?ref_=atv_dl_rdr"
+    }
+  },
+  "poster_url": "https://image.tmdb.org/t/p/w342/cZY1IOguquyYhJdRbuLcdypXnDA.jpg",
+  "title": "Crime 101",
+  "type": "movie",
+  "year": 2026
+}
