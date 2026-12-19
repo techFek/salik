@@ -146,6 +146,23 @@ class MainActivity : Activity() {
             "Sign in through YouTube for TV: enter the code shown at youtube.com/activate on your phone"), Toast.LENGTH_LONG).show()
     }
 
+    private var signInHelp: AlertDialog? = null
+
+    /** "Continue with Google" on any other platform: Google blocks it in WebViews, so say what to do instead of showing its error page. */
+    private fun explainGoogleSignIn() {
+        if (isFinishing || isDestroyed || signInHelp?.isShowing == true) return
+        SalikLog.d(TAG, "Google sign-in blocked in WebView -> explained (page ${webView.url?.substringBefore('?')})")
+        signInHelp = AlertDialog.Builder(this)
+            .setTitle(Lang.t(this, "الدخول بحساب جوجل لا يعمل داخل التطبيقات", "Google sign-in doesn't work inside apps"))
+            .setMessage(Lang.t(this,
+                "لا تسمح جوجل بتسجيل الدخول من داخل التطبيقات مثل سالك. سجّل الدخول في هذه الصفحة بالبريد وكلمة المرور بدلًا منه.\n\n" +
+                    "إن أنشأت حسابك بجوجل وليست له كلمة مرور: افتح موقع المنصة من متصفح هاتفك، واختر «نسيت كلمة المرور» بالبريد نفسه، وأنشئ كلمة مرور، ثم عُد واستخدمها هنا.",
+                "Google doesn't allow signing in from inside apps like Salik. Sign in with your e-mail and password on this page instead.\n\n" +
+                    "If you created the account with Google and it has no password: open the platform's site in your phone's browser, choose \"Forgot password\" with the same e-mail, set a password, then come back and use it here."))
+            .setPositiveButton(Lang.t(this, "حسنًا", "OK"), null)
+            .show()
+    }
+
     private fun applyUaMetadata() {
         if (!WebViewFeature.isFeatureSupported(WebViewFeature.USER_AGENT_METADATA)) return
         val brands = listOf("Chromium", "Google Chrome").map {
@@ -205,6 +222,12 @@ class MainActivity : Activity() {
                 }
                 if (request.isForMainFrame) {
                     if (isYouTubeGoogleSignIn(request.url)) { switchToYouTubeTv(request.url); return true }
+                    if (SalikConfig.isGoogleSignIn(request.url.host, request.url.path)) {
+                        // a helper page (Firebase "/__/auth/handler") may already have replaced the platform's page
+                        if (view.url?.contains("/__/auth/") == true && view.canGoBack()) view.goBack()
+                        explainGoogleSignIn()
+                        return true
+                    }
                     val url = request.url.toString()
                     val tv = youTubeTvUrl(url)
                     if (tv != null && tv != url) { setTvMode(true); view.loadUrl(tv); return true }
@@ -223,6 +246,12 @@ class MainActivity : Activity() {
                 SalikLog.d(TAG, "Page started: $url")
                 updateMixedContent(Uri.parse(url))
                 if (isYouTubeGoogleSignIn(Uri.parse(url))) { switchToYouTubeTv(Uri.parse(url)); return }
+                if (Uri.parse(url).let { SalikConfig.isGoogleSignIn(it.host, it.path) }) { // opened by script or POST: shouldOverrideUrlLoading isn't asked
+                    view.stopLoading()
+                    if (view.canGoBack()) view.goBack()
+                    explainGoogleSignIn()
+                    return
+                }
                 if (!documentStartSupported) {
                     view.evaluateJavascript(spoofJs, null)
                     view.evaluateJavascript(diagJs, null)
@@ -501,6 +530,7 @@ class MainActivity : Activity() {
     override fun onStop() { memHandler.removeCallbacks(memTick); super.onStop() }
 
     override fun onDestroy() {
+        signInHelp?.dismiss()
         genderDetector?.destroy()
         io.shutdownNow()
         if (::webView.isInitialized && !webViewDead) webView.destroy()

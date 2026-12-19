@@ -14,6 +14,7 @@ const crypto = require("crypto");
 const { spawn } = require("child_process");
 const { pathToFileURL } = require("url");
 const Updater = require("./updater");
+const GoogleSignIn = require("./google-signin");
 
 // keep settings & platform sign-ins in %APPDATA%\\Salik even though the app is now named «سالك»
 app.setPath("userData", path.join(app.getPath("appData"), "Salik"));
@@ -42,7 +43,7 @@ const asset = (p) => fs.readFileSync(path.join(ASSETS, p), "utf8");
 
 /* ---------- Settings + chrome.storage (one JSON file, like SharedPreferences on Android) ---------- */
 const STORE_FILE = path.join(app.getPath("userData"), "salik-store.json");
-let store = { settings: { engineEnabled: true, hideFemale: false, hideMale: false, hideNsfw: false }, ext: {} };
+let store = { settings: { engineEnabled: true, hideFemale: false, hideMale: false, hideNsfw: false, youtubeTv: false }, ext: {} };
 try { const s = JSON.parse(fs.readFileSync(STORE_FILE, "utf8")); store = { settings: { ...store.settings, ...s.settings }, ext: s.ext || {} }; } catch (_) {}
 if (!("local::salikLang" in store.ext)) store.ext["local::salikLang"] = "ar"; // Arabic first, like the Android app on an Arabic phone
 let saveTimer = null;
@@ -98,7 +99,7 @@ function libraryLocal() { if (!lib.data) lib = localLibrary(); return lib; }
 
 function appJson() {
     return { ...store.settings, platform: "windows", appVersion: app.getVersion(), librarySource: lib.source, canPickFiles: true,
-        youtubeTv: false, stremioServer: "", companionEnabled: false };
+        stremioServer: "", companionEnabled: false };
 }
 
 /* ---------- Stream proxy: salik://app/proxy?u=<http(s) link>&h=<{"User-Agent","Referer","Origin"}> ---------- */
@@ -223,8 +224,22 @@ function openPlatform(url, label, libraryKey) {
         // back from a platform, like onResume on Android: refresh "recently watched" etc.
         if (home) { home.focus(); home.webContents.executeJavaScript("window.salikResume && window.salikResume()").catch(() => {}); }
     });
-    // pop-ups (sign-in with Google/Apple, players) stay inside the app and keep the engine
-    win.webContents.setWindowOpenHandler(({ url: u }) => /^https?:/.test(u)
+    // Google blocks sign-in in embedded browsers: YouTube switches to the TV site (code from the phone), others get an explanation
+    const guardGoogle = (w) => {
+        const onNav = (e, u) => {
+            if (!GoogleSignIn.isGoogleSignIn(u)) return;
+            e.preventDefault();
+            setImmediate(() => { if (w !== win && !w.isDestroyed()) w.close(); googleSignInBlocked(win, u); });
+        };
+        w.webContents.on("will-navigate", onNav);
+        w.webContents.on("will-redirect", (e, u, _inPlace, isMainFrame) => { if (isMainFrame) onNav(e, u); });
+    };
+    guardGoogle(win);
+    win.webContents.on("did-create-window", guardGoogle);
+    // other pop-ups (sign-in with Apple, players) stay inside the app and keep the engine
+    win.webContents.setWindowOpenHandler(({ url: u }) => GoogleSignIn.isGoogleSignIn(u)
+        ? (setImmediate(() => googleSignInBlocked(win, u)), { action: "deny" })
+        : /^https?:/.test(u)
         ? { action: "allow", overrideBrowserWindowOptions: { webPreferences: { preload: path.join(__dirname, "preload-platform.js"), sandbox: true, contextIsolation: true, nodeIntegrationInSubFrames: true, partition: "persist:platforms" } } }
         : { action: "deny" });
     if (key) {
@@ -236,7 +251,37 @@ function openPlatform(url, label, libraryKey) {
     }
     win.webContents.on("will-navigate", (e, u) => { if (!/^https?:/.test(u)) e.preventDefault(); });
     keys(win, () => { if (win.webContents.navigationHistory.canGoBack()) win.webContents.navigationHistory.goBack(); }, () => win.close());
+    const tv = store.settings.youtubeTv && !key ? GoogleSignIn.youTubeTvUrl(url) : null;
+    if (tv) openYouTubeTv(win, tv); else win.loadURL(url);
+}
+
+function openYouTubeTv(win, url) {
+    win.webContents.setUserAgent(GoogleSignIn.TV_UA); // youtube.com/tv is served to TVs only
     win.loadURL(url);
+}
+
+const signInHelpOpen = new WeakSet();
+async function googleSignInBlocked(win, url) {
+    if (win.isDestroyed() || signInHelpOpen.has(win)) return;
+    signInHelpOpen.add(win);
+    const en = store.ext["local::salikLang"] === "en";
+    const page = win.webContents.getURL();
+    try {
+        if (GoogleSignIn.isYouTubeSignIn(url)) {
+            log("Google sign-in is blocked in apps -> YouTube TV sign-in by code");
+            store.settings.youtubeTv = true; saveStore();
+            openYouTubeTv(win, GoogleSignIn.youTubeTvUrl(page) || "https://www.youtube.com/tv#/");
+            await dialog.showMessageBox(win, { type: "info", noLink: true, title: "Salik", buttons: [en ? "OK" : "حسنًا"],
+                message: en ? "Sign in with a code from your phone" : "سجّل الدخول برمز من هاتفك",
+                detail: en ? "YouTube for TV is opening. Choose \"Sign in\" with the arrow keys and Enter, then type the code it shows at youtube.com/activate on your phone.\n\nTo go back to the normal YouTube: Salik settings > App > YouTube TV interface."
+                    : "سيُفتح «يوتيوب للتلفزيون». اختر «تسجيل الدخول» بالأسهم وEnter، ثم اكتب الرمز الظاهر في youtube.com/activate من هاتفك.\n\nللعودة إلى يوتيوب العادي: إعدادات سالك ← التطبيق ← يوتيوب بواجهة التلفزيون." });
+            return;
+        }
+        log("Google sign-in is blocked in apps -> explained on", page);
+        const t = GoogleSignIn.helpText(en);
+        const r = await dialog.showMessageBox(win, { type: "info", noLink: true, title: "Salik", message: t.title, detail: t.message, buttons: [t.ok, t.browser], defaultId: 0, cancelId: 0 });
+        if (r.response === 1 && /^https:\/\//.test(page)) shell.openExternal(new URL(page).origin);
+    } finally { signInHelpOpen.delete(win); }
 }
 
 /* ---------- Engine bundle (ExtensionBridge.buildBundle) ---------- */
@@ -384,7 +429,7 @@ ipcMain.on("salik:app", async (_e, name, a, b, c) => {
         case "openUrlForTitle": return openPlatform(a, b, c);
         case "openExternal": if (/^https:\/\//.test(a)) shell.openExternal(a); return;
         case "setting":
-            if (["engineEnabled", "hideFemale", "hideMale", "hideNsfw"].includes(a)) { store.settings[a] = !!b; saveStore(); if (a !== "engineEnabled") resetDetector(); }
+            if (["engineEnabled", "hideFemale", "hideMale", "hideNsfw", "youtubeTv"].includes(a)) { store.settings[a] = !!b; saveStore(); if (a.startsWith("hide")) resetDetector(); }
             return;
         case "shareLog": {
             const r = await dialog.showSaveDialog(home, { defaultPath: "salik-log.txt" });

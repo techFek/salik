@@ -31,4 +31,14 @@ class SalikConfigTest {
             assertTrue(r, ok.matches(r))
         assertFalse(ok.matches("https://*"))
     }
+
+    @Test fun googleSignInPages() {
+        for (p in listOf("/o/oauth2/v2/auth", "/o/oauth2/auth", "/signin/v2/identifier", "/v3/signin/identifier", "/ServiceLogin", "/AccountChooser", "/gsi/select"))
+            assertTrue(p, SalikConfig.isGoogleSignIn("accounts.google.com", p))
+        assertFalse(SalikConfig.isGoogleSignIn("accounts.google.com", "/Logout"))
+        assertFalse(SalikConfig.isGoogleSignIn("accounts.google.com", "/gsi/button"))
+        assertFalse(SalikConfig.isGoogleSignIn("accounts.google.com.evil.com", "/ServiceLogin"))
+        assertFalse(SalikConfig.isGoogleSignIn("shahid.mbc.net", "/signin"))
+        assertFalse(SalikConfig.isGoogleSignIn(null, null))
+    }
 }
