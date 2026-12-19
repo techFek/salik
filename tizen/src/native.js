@@ -9,7 +9,9 @@ var SalikNative = (function () {
   var carried = SalikCarrier.open();
   var store = carried.store;
   var listeners = [];
-  var lib = { data: carried.lib || null, at: carried.lib ? Infinity : 0, pending: null };
+  /* The titles in the tab are those of the platform opened from the home; elsewhere (a link followed to another site) they don't help. */
+  var YT = /(^|\.)youtube\.com$/i.test(location.hostname), fits = !!carried.lib && (!!carried.forcedKey || (carried.platform === "youtube") === YT);
+  var lib = { data: fits ? carried.lib : null, at: fits ? Infinity : 0, pending: null };
 
   function emit(obj) {
     var text = JSON.stringify(obj);
@@ -48,6 +50,7 @@ var SalikNative = (function () {
   /* Opened without the Salik home (YouTube only): fetch the library here and keep what plays on YouTube. */
   function youtubeOnly(all) {
     var out = {};
+    if (!YT) return all;
     Object.keys(all).forEach(function (k) { if (/youtu/i.test(JSON.stringify(all[k].platforms || {}))) out[k] = all[k]; });
     return out;
   }
@@ -61,7 +64,7 @@ var SalikNative = (function () {
       var yt = youtubeOnly(all);
       if (!Object.keys(yt).length) throw new Error("empty library");
       lib.data = yt; lib.at = Date.now();
-      try { localStorage.setItem(CACHE_KEY, JSON.stringify(yt)); } catch (e) {}
+      if (YT) try { localStorage.setItem(CACHE_KEY, JSON.stringify(yt)); } catch (e) {}
       return yt;
     }).catch(function (e) {
       console.warn("[Salik] library online failed:", e.message);

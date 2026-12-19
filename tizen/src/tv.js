@@ -178,6 +178,21 @@
     if (m && typeof m === "object" && m.__salikKey && (m.type === "keydown" || m.type === "keyup")) onKey({ isTrusted: true, keyCode: +m.__salikKey, type: m.type, repeat: !!m.repeat, preventDefault: function () {}, stopImmediatePropagation: function () {} });
   });
 
+  /* The video chosen on the home page (see youTubeTv in home.js). */
+  function playChosen() {
+    var id = SalikNative.carried.ytVideo, tries = 0;
+    if (!YT_TV || !/^[\w-]{6,20}$/.test(id || "")) return;
+    var t = setInterval(function () {
+      var app = window._yttv || {}, k, ok = false;
+      for (k in app) {
+        if (!app[k] || !app[k].instance || typeof app[k].instance.resolveCommand !== "function") continue;
+        try { ok = app[k].instance.resolveCommand({ watchEndpoint: { videoId: id } }) !== false; } catch (e) { console.warn("[Salik] youtube open", e.message); }
+        if (ok) break;
+      }
+      if (ok || ++tries > 60) { clearInterval(t); if (ok) { SalikNative.carried.ytVideo = ""; SalikCarrier.flush(); } else toast("تعذّر فتح الفيديو تلقائيًا. ابحث عنه في يوتيوب وسيعمل سالك."); }
+    }, 1000);
+  }
+
   /* ---------- Messages ---------- */
   var state = "لا توجد توقيتات لما تشاهده الآن. الفلترة من الترجمة تعمل إن وُجدت.";
   var lastId = null;
@@ -193,6 +208,6 @@
     }
   };
   var off = false;
-  function start() { css(); toast(off ? "الفلترة متوقفة من إعدادات سالك" : YT_TV ? "سالك يعمل. زر ملوّن في الريموت يفتح القائمة" : "سالك يعمل. الأسهم تحرّك المؤشر، وOK مطوّلًا يفتح القائمة"); }
+  function start() { css(); playChosen(); toast(off ? "الفلترة متوقفة من إعدادات سالك" : YT_TV ? "سالك يعمل. زر ملوّن في الريموت يفتح القائمة" : "سالك يعمل. الأسهم تحرّك المؤشر، وOK مطوّلًا يفتح القائمة"); }
   if (document.body) setTimeout(start, 0); else document.addEventListener("DOMContentLoaded", start, { once: true });
 })();

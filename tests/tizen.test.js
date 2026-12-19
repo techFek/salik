@@ -41,3 +41,18 @@ test("tizen: blurred scenes get an opaque cover (ids still match the engine)", (
     for (const id of ["nazafa-partial-blur-overlay", "nazafa-blur-overlay"]) { assert.ok(tv.includes("#" + id)); assert.ok(main.includes(`"${id}"`)); }
     assert.match(tv, /background:#0b0f14 !important/);
 });
+test("tizen: a skip that lands short (key frame before the target) is pushed past the scene, without a loop", async () => {
+    const vm = require("node:vm");
+    const listeners = []; const seeks = []; let onSeeked = null;
+    const video = { isConnected: true, clientWidth: 10, clientHeight: 10, duration: 6686, ct: 97.4, addEventListener(_t, f) { onSeeked = f; }, removeEventListener() { onSeeked = null; },
+        get currentTime() { return this.ct; }, set currentTime(t) { seeks.push(t); this.ct = Math.floor(t / 5.45) * 5.45; setTimeout(() => onSeeked && onSeeked(), 5); } };
+    const w = { document: { querySelectorAll: () => [video] }, setTimeout, clearTimeout, addEventListener: (_t, f) => listeners.push(f) }; w.window = w;
+    vm.runInNewContext(read("tizen/src/skip.js"), w);
+    let repeats = 0;
+    const msg = () => { let stopped = false; listeners[0]({ data: { type: "NAZAFA_EXECUTE_ACTION", action: "skip", targetTime: 113.36 }, stopImmediatePropagation() { stopped = true; } }); if (stopped) repeats++; else video.currentTime = 113.36; };
+    msg(); msg();
+    await new Promise((r) => setTimeout(r, 600));
+    assert.equal(repeats, 1);
+    assert.ok(video.ct >= 113.06 && video.ct < 120, String(video.ct));
+    assert.ok(seeks.length <= 4, seeks.join());
+});

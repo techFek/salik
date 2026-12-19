@@ -42,6 +42,7 @@ if (typeof globalThis === "undefined") window.globalThis = window; // Chromium <
 ${VERSION}
 ${IS_PLATFORM}
 ${read("tizen/src/pointer.js")}
+${read("tizen/src/skip.js")}
 function __salikEngine(SalikNative) {
 ${shim}
 ${engine}

@@ -52,16 +52,20 @@
     });
     return out;
   }
+  /* YouTube for TV drops the video in its address, so the id travels in the tab and tv.js asks YouTube to play it.
+     launch=dial: straight in with the account used last, as when a phone starts a video. */
+  function youTubeId(u) {
+    return /(^|\.)youtube\.com$/.test(u.hostname) ? u.searchParams.get("v") || (/\/shorts\/([\w-]+)/.exec(u.pathname) || [])[1] || "" : "";
+  }
   function youTubeTv(u) {
     if (!/(^|\.)youtube\.com$/.test(u.hostname) || u.pathname.indexOf("/tv") === 0) return u.href;
-    var id = u.searchParams.get("v") || (/\/shorts\/([\w-]+)/.exec(u.pathname) || [])[1];
-    return "https://www.youtube.com/tv#/" + (id ? "watch?v=" + id : "");
+    return youTubeId(u) ? "https://www.youtube.com/tv?launch=dial#/" : "https://www.youtube.com/tv#/";
   }
   function open(url, forcedKey) {
     var u; try { u = new URL(url); } catch (e) { return; }
     if (u.protocol !== "https:" && u.protocol !== "http:") return;
     library(false).catch(function () { return {}; }).then(function (lib) {
-      window.name = SalikCarrier.pack({ v: 1, store: store(), app: json(APP, {}), forcedKey: forcedKey || "", lib: titlesFor(lib, u.hostname, forcedKey), home: location.href.split("#")[0] });
+      window.name = SalikCarrier.pack({ v: 1, store: store(), app: json(APP, {}), forcedKey: forcedKey || "", lib: titlesFor(lib, u.hostname, forcedKey), platform: platformOf(u.hostname), ytVideo: youTubeId(u), home: location.href.split("#")[0] });
       location.href = youTubeTv(u);
     });
   }
