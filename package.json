@@ -1,11 +1,11 @@
 {
   "name": "salik-tizen",
-  "version": "0.1.0",
-  "description": "سالك على يوتيوب لشاشات سامسونج",
+  "version": "1.0.0",
+  "description": "سالك لشاشات سامسونج: الصفحة الرئيسية والمكتبة والفلترة على كل المنصات",
   "license": "MIT",
   "packageType": "mods",
   "appName": "Salik",
-  "websiteURL": "https://www.youtube.com/tv",
+  "websiteURL": "http://127.0.0.1:8081/module/gh%2FtechFek%2Fsalik@tizen/app/index.html",
   "main": "userScript.js",
   "keys": [
     "ColorF0Red",
