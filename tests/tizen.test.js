@@ -1,5 +1,5 @@
 "use strict";
-/* Samsung TV module (TizenBrew): the old TV engine (Chromium 69) must get solid covers and a globalThis shim. */
+/* Samsung TV module (TizenBrew): the whole app. Home page = Android's, engine = the extension's, on every platform. */
 const test = require("node:test");
 const assert = require("node:assert/strict");
 const fs = require("fs");
@@ -11,13 +11,30 @@ test("tizen: module manifest has what TizenBrew reads", () => {
     const m = JSON.parse(read("tizen/package.json")).tizenbrew;
     assert.equal(m.packageType, "mods");
     assert.equal(m.main, "userScript.js");
-    assert.match(m.websiteURL, /^https:\/\/www\.youtube\.com\/tv$/);
+    assert.equal(m.websiteURL, "http://127.0.0.1:8081/module/gh%2FtechFek%2Fsalik@tizen/app/index.html");
     assert.ok(m.keys.includes("ColorF3Blue"));
 });
 test("tizen: every engine file exists, and globalThis is set before the engine", () => {
     const b = read("tizen/build.js");
-    for (const f of b.match(/"[\w./-]+\.js"/g).map((x) => x.slice(1, -1)).filter((f) => /script|core/.test(f) && f !== "userScript.js")) assert.ok(fs.existsSync(path.join(H.ROOT, f)), f);
+    for (const f of [...b.matchAll(/const (?:ISOLATED|MAIN) = \[(.*?)\]/g)].flatMap((m) => JSON.parse(`[${m[1]}]`))) assert.ok(fs.existsSync(path.join(H.ROOT, f)), f);
     assert.ok(b.indexOf("window.globalThis = window") < b.indexOf('read("shared/filter-core.js")'));
+});
+test("tizen: settings and titles survive the trip through the tab name, and a site's own name is ignored", () => {
+    const vm = require("node:vm");
+    const win = (name) => { const w = { name, addEventListener() {}, setTimeout, clearTimeout, sessionStorage: { v: {}, setItem(k, t) { this.v[k] = t; }, getItem(k) { return this.v[k] || null; } } }; w.window = w; vm.runInNewContext(read("tizen/src/carrier.js"), w); return w; };
+    const home = win("");
+    const text = home.SalikCarrier.pack({ store: { "sync::a": { x: 1 } }, app: {}, lib: { k: 1 }, home: "http://127.0.0.1/" });
+    const site = win(text);
+    assert.equal(site.SalikCarrier.open().store["sync::a"].x, 1);
+    site.SalikCarrier.parse(site.name).store["sync::a"].x;
+    for (const other of ["", "googleFcPresent", '{"store":{}}', "SALIK1:{broken"]) assert.equal(home.SalikCarrier.parse(other), null);
+    assert.equal(JSON.stringify(win("googleFcPresent").SalikCarrier.open().store), "{}");
+});
+test("tizen: filters run on the same sites as the Android app", () => {
+    const b = read("tizen/build.js");
+    assert.match(b, /PLATFORM_ORIGINS = setOf\(/);
+    const home = read("tizen/src/home.js");
+    for (const h of ["netflix", "shahid", "disneyplus", "osnplus", "yango", "watchit", "starzplay", "youtube", "dailymotion", "primevideo"]) assert.ok(home.includes(h), h);
 });
 test("tizen: blurred scenes get an opaque cover (ids still match the engine)", () => {
     const tv = read("tizen/src/tv.js"), main = read("main.script.js");
