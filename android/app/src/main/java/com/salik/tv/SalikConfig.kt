@@ -113,6 +113,12 @@ object SalikConfig {
         "https://*.stremio.com", "https://stremio.com"
     )
 
+    private val GOOGLE_SIGN_IN_PATH = Regex("^/(o/oauth2|signin|v\\d+/signin|ServiceLogin|AccountChooser|InteractiveLogin|gsi/select)(/|$)", RegexOption.IGNORE_CASE)
+
+    /** A Google sign-in page. Google refuses these inside WebViews ("this browser or app may not be secure"). Same as windows/google-signin.js. */
+    fun isGoogleSignIn(host: String?, path: String?): Boolean =
+        host == "accounts.google.com" && GOOGLE_SIGN_IN_PATH.containsMatchIn(path.orEmpty())
+
     /**
      * "Watch on any web link": the engine runs on whatever site the user pasted. WebView only takes "*" for
      * "every site" (a scheme with a bare star throws IllegalArgumentException); ExtensionBridge refuses non-https senders.

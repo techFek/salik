@@ -103,7 +103,7 @@ const STR = {
   removedRecent: ["أُزيل \"{t}\" من «شاهدتَه مؤخرًا»", "Removed \"{t}\" from Recently watched"],
   cancel: ["إلغاء", "Cancel"],
   holdHint: ["اضغط مطولًا على عمل لإزالته", "Long-press a title to remove it"],
-  loginHint: ["افتح المنصة وسجّل الدخول بحسابك فيها مرة واحدة.", "Open each platform and sign in to it once."],
+  loginHint: ["افتح المنصة وسجّل الدخول فيها مرة واحدة بالبريد وكلمة المرور. لا تسمح جوجل بزر «المتابعة بحساب جوجل» داخل التطبيقات.", "Open each platform and sign in once with e-mail and password. Google doesn't allow its \"Continue with Google\" button inside apps."],
   openSignIn: ["فتح وتسجيل الدخول", "Open and sign in"],
   app: ["التطبيق", "App"],
   version: ["الإصدار {v}", "Version {v}"],
@@ -637,10 +637,10 @@ async function renderSettings() {
               <button class="chip on" data-nav data-fid="stremio-save" data-stremio-save>${T("save")}</button>
             </div>
             <span class="gr-sub">${a.stremioStreaming ? `${T("stremioViaPc", { u: `<bdi dir="ltr">${esc(a.stremioStreaming)}</bdi>` })}` : a.stremioOrigin ? `${T("stremioViaDocker", { u: `<bdi dir="ltr">${esc(a.stremioOrigin)}</bdi>` })}` : T("stremioNone")}</span>
-          </div>
+          </div>`}
           <button class="group-row ${a.youtubeTv ? "on" : ""}" data-nav data-fid="yt-tv" data-yt-tv>
             <span class="gr-main"><span class="gr-name">${T("ytTv")}</span><br><span class="gr-sub">${T("ytTvHint")}</span></span>
-            <i class="toggle ${a.youtubeTv ? "on" : ""}"></i></button>`}
+            <i class="toggle ${a.youtubeTv ? "on" : ""}"></i></button>
           <button class="group-row" data-nav data-fid="upd" ${S.upd.info?.update ? "data-update-now" : "data-update-check"}>
             <span class="gr-main"><span class="gr-name">${S.upd.info?.update ? T("updAvail", { v: esc(S.upd.info.update.version) }) : T("updCheck")}</span><br>
             <span class="gr-sub upd-status">${esc(S.upd.msg || (S.upd.info && !S.upd.info.update && !S.upd.info.error ? T("updLatest") : ""))}</span></span></button>
