@@ -1,0 +1,22 @@
+{
+  "name": "salik-tizen",
+  "version": "0.1.0",
+  "description": "سالك على يوتيوب لشاشات سامسونج",
+  "license": "MIT",
+  "packageType": "mods",
+  "appName": "Salik",
+  "websiteURL": "https://www.youtube.com/tv",
+  "main": "userScript.js",
+  "keys": [
+    "ColorF0Red",
+    "ColorF1Green",
+    "ColorF2Yellow",
+    "ColorF3Blue",
+    "MediaPlayPause",
+    "MediaPlay",
+    "MediaPause",
+    "MediaStop",
+    "MediaFastForward",
+    "MediaRewind"
+  ]
+}
