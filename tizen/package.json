@@ -1,0 +1,16 @@
+{
+  "name": "salik-tizen",
+  "version": "0.1.0",
+  "private": true,
+  "description": "سالك على يوتيوب لشاشات سامسونج",
+  "license": "MIT",
+  "scripts": { "build": "node build.js" },
+  "devDependencies": { "esbuild": "^0.25.0" },
+  "tizenbrew": {
+    "packageType": "mods",
+    "appName": "Salik",
+    "websiteURL": "https://www.youtube.com/tv",
+    "main": "userScript.js",
+    "keys": ["ColorF0Red", "ColorF1Green", "ColorF2Yellow", "ColorF3Blue", "MediaPlayPause", "MediaPlay", "MediaPause", "MediaStop", "MediaFastForward", "MediaRewind"]
+  }
+}

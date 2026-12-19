@@ -7,3 +7,5 @@ functions/node_modules/
 *.zip
 studio-extension/
 Salik_studio*.html
+tizen/dist/
+tizen/node_modules/
