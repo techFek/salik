@@ -611,7 +611,7 @@ async function renderSettings() {
           <button class="group-row" data-nav data-fid="source" data-source>
             <span class="gr-main"><span class="gr-name">${T("sourceCode")}</span><br><span class="gr-sub" dir="ltr">github.com/techFek/salik</span></span></button>
         </div>
-        ${a.platform === "windows" ? "" : `<div class="panel" style="margin-top:20px"><h3>${T("compSection")}</h3><p class="hint">${T("compSectionHint")}</p>
+        ${a.platform ? "" : `<div class="panel" style="margin-top:20px"><h3>${T("compSection")}</h3><p class="hint">${T("compSectionHint")}</p>
           <button class="group-row ${a.companionEnabled ? "on" : ""}" data-nav data-fid="comp-on" data-companion-toggle>
             <span class="gr-main"><span class="gr-name">${T("compEnable")}</span></span><i class="toggle ${a.companionEnabled ? "on" : ""}"></i></button>
           <button class="group-row" data-nav data-fid="comp-access" data-companion-access>
@@ -630,7 +630,7 @@ async function renderSettings() {
           <button class="group-row ${a.engineEnabled !== false ? "on" : ""}" data-nav data-fid="engine" data-engine>
             <span class="gr-main"><span class="gr-name">${T("engine")}</span><br><span class="gr-sub">${T("engineHint")}</span></span>
             <i class="toggle ${a.engineEnabled !== false ? "on" : ""}"></i></button>
-          ${a.platform === "windows" ? "" : `<div class="stremio-box">
+          ${a.platform ? "" : `<div class="stremio-box">
             <span class="gr-name">${T("stremioTitle")}</span><br><span class="gr-sub">${T("stremioHint")}</span>
             <div class="stremio-row">
               <input id="stremio-server" class="search" type="text" inputmode="url" dir="ltr" data-nav data-fid="stremio-input" placeholder="${T("stremioPlaceholder")}" value="${esc(a.stremioServer || "")}" autocomplete="off">
