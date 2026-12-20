@@ -111,3 +111,11 @@ test("report: scenes per group before (old logic) and after", () => {
     console.log("\nScenes per group (" + ALL.length + " scenes now, " + before.total + " before the data fixes):");
     console.table(rows);
 });
+
+test("apps name the substance group as the shared core does (ui/app.js keeps its own list of names)", () => {
+    const fs = require("node:fs"), path = require("node:path");
+    for (const f of ["android/app/src/main/assets/ui/app.js", "windows/assets/ui/app.js"]) {
+        const src = fs.readFileSync(path.join(__dirname, "..", f), "utf8");
+        assert.equal(/substance: \["([^"]+)"/.exec(src)[1], Core.categorizeFiltersDetailed([]).substance.label, f);
+    }
+});
