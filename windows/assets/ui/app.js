@@ -225,7 +225,7 @@ const GROUP_NAMES = {
   nudity: ["مشاهد حساسة", "Sensitive scenes"],
   violence: ["مشاهد عنيفة أو مقززة", "Violent or disturbing"],
   language: ["ألفاظ خارجة", "Bad language"],
-  substance: ["تعاطٍ ومسكرات", "Smoking, alcohol & drugs"]
+  substance: ["مفاسد", "Vices"]
 };
 const gName = (g) => GROUP_NAMES[g][EN ? 1 : 0];
 const ACTION_COLORS = { mute: "var(--mute)", skip: "var(--skip)", blur: "var(--blur)" };
