@@ -1,0 +1,283 @@
+{
+  "addedAt": 1797833514112,
+  "category": "Hollywood",
+  "description": "في المهمة الصعبه له ، القط يجب أن يسعد الطفلان سالي الكئيبة وسامر لكيلا يتم طرده",
+  "filters": [
+    {
+      "action_type": "mute",
+      "category": "language",
+      "end": 808.22,
+      "id": 1,
+      "original_description": "نهارك اسود",
+      "start": 807.54
+    },
+    {
+      "action_type": "mute",
+      "category": "language",
+      "end": 893.88,
+      "id": 2,
+      "original_description": "stupid",
+      "start": 893.26
+    },
+    {
+      "action_type": "skip",
+      "category": "violence",
+      "end": 1292.92,
+      "id": 3,
+      "original_description": "براز حمام على النافذة.",
+      "start": 1288.9
+    },
+    {
+      "action_type": "mute",
+      "category": "language",
+      "end": 1372.61,
+      "id": 4,
+      "original_description": "crappy",
+      "start": 1372.11
+    },
+    {
+      "action_type": "mute",
+      "category": "language",
+      "end": 1761.05,
+      "id": 5,
+      "original_description": "هبل",
+      "start": 1761
+    },
+    {
+      "action_type": "mute",
+      "category": "language",
+      "end": 2161.43,
+      "id": 6,
+      "original_description": "الهبل",
+      "start": 2161.24
+    },
+    {
+      "action_type": "mute",
+      "category": "language",
+      "end": 2161.74,
+      "id": 7,
+      "original_description": "الهبل",
+      "start": 2161.55
+    },
+    {
+      "action_type": "mute",
+      "category": "language",
+      "end": 2217.09,
+      "id": 8,
+      "original_description": "وغلاوتك",
+      "start": 2216.58
+    },
+    {
+      "action_type": "mute",
+      "category": "language",
+      "end": 2226.87,
+      "id": 9,
+      "original_description": "مجنون",
+      "start": 2226.5
+    },
+    {
+      "action_type": "mute",
+      "category": "language",
+      "end": 2227.24,
+      "id": 10,
+      "original_description": "مجنون",
+      "start": 2226.87
+    },
+    {
+      "action_type": "skip",
+      "category": "nudity",
+      "end": 2640.07,
+      "id": 11,
+      "original_description": "رجل وامرأة يقبلان بعضهما",
+      "start": 2638.96
+    },
+    {
+      "action_type": "mute",
+      "category": "language",
+      "end": 2782.76,
+      "id": 12,
+      "original_description": "lord",
+      "start": 2782.44
+    },
+    {
+      "action_type": "skip",
+      "category": "violence",
+      "end": 2874.15,
+      "id": 13,
+      "original_description": "صفعة على الوجه",
+      "start": 2873.83
+    },
+    {
+      "action_type": "skip",
+      "category": "violence",
+      "end": 3064.64,
+      "id": 14,
+      "original_description": "عدد صفعات على الوجه.",
+      "start": 3051.62
+    },
+    {
+      "action_type": "mute",
+      "category": "language",
+      "end": 3269.37,
+      "id": 15,
+      "original_description": "lame",
+      "start": 3269.12
+    },
+    {
+      "action_type": "mute",
+      "category": "language",
+      "end": 3430.38,
+      "id": 16,
+      "original_description": "butt",
+      "start": 3430.06
+    },
+    {
+      "action_type": "mute",
+      "category": "language",
+      "end": 3431.01,
+      "id": 17,
+      "original_description": "butt",
+      "start": 3430.7
+    },
+    {
+      "action_type": "mute",
+      "category": "language",
+      "end": 3431.8,
+      "id": 18,
+      "original_description": "butt",
+      "start": 3431.49
+    },
+    {
+      "action_type": "mute",
+      "category": "language",
+      "end": 3454.02,
+      "id": 19,
+      "original_description": "crack",
+      "start": 3453.06
+    },
+    {
+      "action_type": "mute",
+      "category": "language",
+      "end": 3454.82,
+      "id": 20,
+      "original_description": "فتحة",
+      "start": 3453.09
+    },
+    {
+      "action_type": "mute",
+      "category": "language",
+      "end": 3454.96,
+      "id": 21,
+      "original_description": "crack",
+      "start": 3454.02
+    },
+    {
+      "action_type": "skip",
+      "category": "violence",
+      "end": 3504.86,
+      "id": 22,
+      "original_description": "صفعات على الوجه والمؤخرة",
+      "start": 3494.86
+    },
+    {
+      "action_type": "mute",
+      "category": "language",
+      "end": 3577.01,
+      "id": 23,
+      "original_description": "twit",
+      "start": 3576.81
+    },
+    {
+      "action_type": "mute",
+      "category": "language",
+      "end": 3662,
+      "id": 24,
+      "original_description": "يا نهار اسود",
+      "start": 3661.44
+    },
+    {
+      "action_type": "mute",
+      "category": "language",
+      "end": 3681.56,
+      "id": 25,
+      "original_description": "بذمتك",
+      "start": 3680.31
+    },
+    {
+      "action_type": "mute",
+      "category": "language",
+      "end": 3683.38,
+      "id": 26,
+      "original_description": "lame",
+      "start": 3683.06
+    },
+    {
+      "action_type": "mute",
+      "category": "language",
+      "end": 3749.41,
+      "id": 27,
+      "original_description": "يا نهار اسود",
+      "start": 3748.29
+    },
+    {
+      "action_type": "mute",
+      "category": "language",
+      "end": 4254.48,
+      "id": 30,
+      "original_description": "stupid",
+      "start": 4254.24
+    },
+    {
+      "action_type": "skip",
+      "category": "nudity",
+      "end": 4541.15,
+      "id": 31,
+      "original_description": "رجل يقبل امرأة",
+      "start": 4531.15
+    },
+    {
+      "action_type": "skip",
+      "category": "violence",
+      "end": 4832.54,
+      "id": 32,
+      "original_description": "افيهات مقرفة عن عمل الحمام",
+      "start": 4824.37
+    },
+    {
+      "action_type": "mute",
+      "category": "language",
+      "end": 5089.02,
+      "id": 33,
+      "original_description": "butts",
+      "start": 5088.61
+    },
+    {
+      "action_type": "mute",
+      "category": "language",
+      "end": 5351.14,
+      "id": 34,
+      "original_description": "crap",
+      "start": 5350.86
+    },
+    {
+      "action_type": "skip",
+      "category": "violence",
+      "end": 5445.08,
+      "id": 35,
+      "original_description": "صفعة على الوجه",
+      "start": 5442.42
+    }
+  ],
+  "genre": "رسوم متحركة, فانتازيا, مغامرة, عائلي, كوميديا",
+  "pg": "+7",
+  "platforms": {
+    "stremio": {
+      "id": "tt2321555",
+      "url": "https://web.stremio.com/#/detail/movie/tt2321555/tt2321555"
+    }
+  },
+  "poster_url": "https://image.tmdb.org/t/p/w342/lMgNcJuHfeHdlgVgCUapx1d2Bob.jpg",
+  "title": "The Cat in the Hat",
+  "type": "movie",
+  "year": 2026
+}
