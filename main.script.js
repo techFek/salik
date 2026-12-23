@@ -1068,6 +1068,13 @@ function setNetflixMuted(muted) {
     } catch (err) { console.warn("⚠️ Netflix Volume API failed."); return false; }
 }
 
+/*
+ * The muted state each video should have: what we set last, or what the user chose. A volumechange that leaves it
+ * as expected (our own mute reported late, or only the volume moved) is not the user muting. Taking it for one
+ * left the sound off for good after the word.
+ */
+const nazafaExpectedMuted = new WeakMap();
+
 function nazafaIsSilenced(video, platform) {
     return platform === "appletv" ? video.volume === 0 : video.muted;
 }
@@ -1080,6 +1087,7 @@ function nazafaSilence(video, platform) {
     } else {
         video.muted = true;
     }
+    nazafaExpectedMuted.set(video, video.muted);
 }
 function nazafaUnsilence(video, platform) {
     if (platform === "appletv") {
@@ -1089,6 +1097,7 @@ function nazafaUnsilence(video, platform) {
     } else {
         video.muted = false;
     }
+    nazafaExpectedMuted.set(video, video.muted);
 }
 
 window.addEventListener("message", (event) => {
@@ -1264,7 +1273,8 @@ window.addEventListener("message", (event) => {
 
 document.addEventListener('volumechange', (e) => {
     if (e.target.tagName === 'VIDEO') {
-        if (isSystemMute) return;
+        if (isSystemMute || nazafaExpectedMuted.get(e.target) === e.target.muted) return;
+        nazafaExpectedMuted.set(e.target, e.target.muted);
         e.target.dataset.userMuted = e.target.muted ? "true" : "false";
         nazafaMute.userChanged(e.target.muted);
     }

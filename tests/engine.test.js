@@ -145,6 +145,26 @@ test("3: mute sources: unmuted only when all release; the user's own mute is kep
     assert.equal(u.video.muted, true, "user mute survives our unmute");
 });
 
+test("3: a volumechange that is not the user muting never leaves the sound off", async () => {
+    const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+    const p = player();
+    const changed = () => (p.page.docListeners.volumechange || []).forEach((fn) => fn({ target: p.video }));
+    p.send("mute"); changed(); p.send("unmute"); changed();
+    assert.equal(p.video.muted, false, "first word");
+    await wait(60);
+    p.send("mute"); await wait(320);
+    p.video.volume = 0.5; changed();   // volume moved (or our own event came late) while the word is muted
+    p.send("unmute");
+    assert.equal(p.video.muted, false, "second word");
+    await wait(60);
+    p.video.muted = true; changed();   // the user mutes
+    p.send("mute"); p.send("unmute");
+    assert.equal(p.video.muted, true, "the user's own mute is kept");
+    p.video.muted = false; changed();  // and unmutes
+    p.send("mute"); p.send("unmute");
+    assert.equal(p.video.muted, false, "later words unmute again");
+});
+
 test("3: main.script.js uses the mute sources, no shared owner flags", () => {
     const src = fs.readFileSync(path.join(H.ROOT, "main.script.js"), "utf8");
     for (const s of ['acquire("library")', 'release("library")', 'acquire("yt-subs")', 'release("yt-subs")']) assert.ok(src.includes("nazafaMute." + s), s);
