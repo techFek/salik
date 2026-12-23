@@ -100,10 +100,6 @@
             "shitlist", "shitton", "holyshit", "shitpost", "shitposting", "shitstain",
             "قبيح", "قبيحة","تبول","التبول","بائس","بلطجي",
             "كريشنا", "فيشنو", "شيفا", "براهما", "غانيش", "هانومان", "كالي", "لاكشمي", "دورغا", "إندرا", "راما", "سرسواتي",
-              "تحوت",
-            "زيوس", "بوسيدون", "أثينا", "أبولو", "أرتميس", "آريس", "أفروديت", "هيرمس", "ديونيسوس", "هاديس", "هيرا",
-            "جوبيتر", "جونو", "نبتون", "ميركوري", "مينرفا", "فينوس",
-             "فريا", "بالدر",
             "اللات", "العزى", "مناة", "هبل"
         ],
         insults: [
@@ -170,9 +166,9 @@
     const NOT_AFTER_AL_TERMS = new Set(["عاشر"].map(normalizeArabicTerm));
     const NOT_AFTER_AL_STRICT_TERMS = new Set(["جنسي", "جنسية"].map(normalizeArabicTerm));
     const NOT_AFTER_AL_STRICT_SUFFIXES = "(?:ات|ين|ون|ان|ا|ه|ة)?";
-    const REQUIRE_YA_TERMS = new Set(["أثينا", "نبتون", "حيوان", "كلب", "كلاب"].map(normalizeArabicTerm))
+    const REQUIRE_YA_TERMS = new Set(["حيوان", "كلب", "كلاب"].map(normalizeArabicTerm))
     const REQUIRE_YA_LOOKBEHIND = "(?<=يا\\s)";
-    const NO_PREFIX_TERMS = new Set(["اريس"].map(normalizeArabicTerm));
+    const NO_PREFIX_TERMS = new Set([].map(normalizeArabicTerm));
 
     const ARABIC_ATTACHED_PREFIX_NO_KAF = "(?:[وفبل])?(?:ال)?";
     const NOT_WITH_KAF_TERMS = new Set(["بيره"].map(normalizeArabicTerm));
