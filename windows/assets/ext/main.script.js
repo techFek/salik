@@ -364,8 +364,8 @@ const NazafaCensorCore = (function () {
     const ARABIC_ATTACHED_SUFFIXES_MANDATORY = ARABIC_ATTACHED_SUFFIXES.replace(/\?$/, "");
 
     const NO_SUFFIX_TERMS = new Set(["جماع", "نخب", "تيس"].map(normalizeArabicTerm))
-    const NOT_BEFORE_LAM_TERMS = new Set(["مثيرة"].map(normalizeArabicTerm));
-    const NOT_BEFORE_LAM_LOOKAHEAD = "(?!\\s*ل[\\p{L}])";
+    const NOT_BEFORE_LAM_TERMS = new Set(["مثيرات", "مثيرة"].map(normalizeArabicTerm));
+    const NOT_BEFORE_LAM_LOOKAHEAD = "(?!(?:\\s+(?:جدا|حقا|فعلا|بجد|اوي))?\\s+ل(?:ل(?!غايه|رجال|شهو|غرا[ئي]ز|غريز|رغب)\\p{L}{2}|(?:ال)?(?:اهتمام|فضول|جدل|قلق|شك|شفق|سخري|اعجاب|ضحك|دهش|ريب|انتباه)))";   // «للاهتمام», not «لكن» or «للشهوة»
     const NOT_AFTER_AL_TERMS = new Set(["عاشر"].map(normalizeArabicTerm));
     const NOT_AFTER_AL_STRICT_TERMS = new Set(["جنسي", "جنسية"].map(normalizeArabicTerm));
     const NOT_AFTER_AL_STRICT_SUFFIXES = "(?:ات|ين|ون|ان|ا|ه|ة)?";
@@ -481,11 +481,9 @@ const NazafaCensorCore = (function () {
         return exRanges.some(([a, b]) => s >= a && e <= b);
     }
 
-    function censorText(original) {
-        if (!original || typeof original !== "string" || !original.trim()) return original;
-
+    function findRanges(original) {
         const { normalized, map } = normalizeText(original);
-        if (!normalized) return original;
+        if (!normalized) return [];
 
         const ranges = [];
         const exRanges = getExceptionRanges(normalized);
@@ -504,7 +502,18 @@ const NazafaCensorCore = (function () {
                 ranges.push([origStart, origEnd]);
             }
         });
+        return ranges;
+    }
 
+    /* `after`: the words that follow, when the text is one word or line of a sentence («مثيرة» + «للاهتمام»). They can clear a match, never add one. */
+    function censorText(original, after) {
+        if (!original || typeof original !== "string" || !original.trim()) return original;
+
+        let ranges = findRanges(original);
+        if (ranges.length && after) {
+            const inContext = findRanges(original + " " + after);
+            ranges = ranges.filter(([s, e]) => inContext.some(([a, b]) => a < e && b > s));
+        }
         if (!ranges.length) return original;
 
         ranges.sort((a, b) => a[0] - b[0]);
@@ -550,15 +559,37 @@ const nazafaLooksBinary = (buf) => {
     return false;
 };
 
+/* YouTube's json3 captions: every word is its own "utf8" value, so each one is read with the words after it. */
+function nazafaCensorJson3(text) {
+    const re = /("utf8"\s*:\s*)("(?:[^"\\]|\\.)*")/g;
+    const values = Array.from(text.matchAll(re), (m) => JSON.parse(m[2]));
+    let i = -1;
+    return text.replace(re, (all, key) => {
+        i++;
+        const censored = NazafaCensorCore.censorText(values[i], nazafaWordsAfter(values, i));
+        return censored === values[i] ? all : key + JSON.stringify(censored);
+    });
+}
+/* The next few words after item i (blank items, such as line breaks, are passed over). */
+function nazafaWordsAfter(texts, i) {
+    const next = [];
+    for (let j = i + 1; j < texts.length && j < i + 8 && next.length < 3; j++) {
+        const t = String(texts[j] || "").trim();
+        if (t) next.push(t);
+    }
+    return next.join(" ");
+}
+
 function censorVttPayload(vttText, sourceLabel) {
     if (!vttText || typeof vttText !== "string") return vttText;
     if (!nazafaSubtitleCensorEnabled) return vttText;
     try {
+        if (/^\s*\{/.test(vttText) && vttText.includes('"utf8"')) return nazafaCensorJson3(vttText);
         const lines = vttText.split(/\r\n|\n|\r/);
         let inNonTextBlock = false;
         let changedCount = 0;
         let dialogueLineCount = 0;
-        const out = lines.map((line) => {
+        const out = lines.map((line, i) => {
             const trimmed = line.trim();
             if (trimmed === "") { inNonTextBlock = false; return line; }
             if (/^WEBVTT/i.test(trimmed)) return line;
@@ -569,7 +600,7 @@ function censorVttPayload(vttText, sourceLabel) {
             if (/^[0-9a-fA-F-]{8,}$/.test(trimmed)) return line;
 
             dialogueLineCount++;
-            const censored = NazafaCensorCore.censorText(line);
+            const censored = NazafaCensorCore.censorText(line, (lines[i + 1] || "").trim());
             if (censored !== line) changedCount++;
             return censored;
         });
@@ -1300,11 +1331,11 @@ document.addEventListener('volumechange', (e) => {
         } catch (e) { return null; }
     }
 
-    function textMatches(text) {
+    function textMatches(text, after) {
         if (!text) return false;
         if (BLEEP_RE.test(text)) return true;
         try {
-            if (NazafaCensorCore.censorText(text) !== text) return true;
+            if (NazafaCensorCore.censorText(text, after) !== text) return true;
             const n = NazafaCensorCore.normalizeText(text).normalized;
             return EXTRA_RE.test(n) || EXTRA_FASHKH_RE.test(n);
         } catch (e) { return false; }
@@ -1312,8 +1343,13 @@ document.addEventListener('volumechange', (e) => {
 
     function buildWindows(json) {
         const out = [];
+        const words = [];   // every caption word in order, so a word is judged with the ones after it
+        (json.events || []).forEach((ev) => (ev.segs || []).forEach((sg) => words.push(String(sg.utf8 || ""))));
+        let at = 0;
         (json.events || []).forEach((ev) => {
             if (!ev.segs || !ev.segs.length) return;
+            const first = at;
+            at += ev.segs.length;
             const base = ev.tStartMs || 0;
             const evEnd = base + (ev.dDurationMs || 0);
             const items = ev.segs.map((sg, i) => {
@@ -1325,9 +1361,10 @@ document.addEventListener('volumechange', (e) => {
                 return { s, e: Math.min(e > s ? e : estEnd, estEnd), t: txt };
             });
             items.forEach((it, i) => {
-                let hit = textMatches(it.t.trim());
+                const after = nazafaWordsAfter(words, first + i);
+                let hit = textMatches(it.t.trim(), after);
                 let from = it.s;
-                if (!hit && i > 0 && textMatches((items[i - 1].t + " " + it.t).trim())) { hit = true; from = items[i - 1].s; }
+                if (!hit && i > 0 && textMatches((items[i - 1].t + " " + it.t).trim(), after)) { hit = true; from = items[i - 1].s; }
                 if (hit) out.push({ s: from - PAD_BEFORE_MS, e: it.e + PAD_AFTER_MS });
             });
         });

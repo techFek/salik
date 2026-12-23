@@ -161,8 +161,8 @@
     const ARABIC_ATTACHED_SUFFIXES_MANDATORY = ARABIC_ATTACHED_SUFFIXES.replace(/\?$/, "");
 
     const NO_SUFFIX_TERMS = new Set(["جماع", "نخب", "تيس"].map(normalizeArabicTerm))
-    const NOT_BEFORE_LAM_TERMS = new Set(["مثيرة"].map(normalizeArabicTerm));
-    const NOT_BEFORE_LAM_LOOKAHEAD = "(?!\\s*ل[\\p{L}])";
+    const NOT_BEFORE_LAM_TERMS = new Set(["مثيرات", "مثيرة"].map(normalizeArabicTerm));
+    const NOT_BEFORE_LAM_LOOKAHEAD = "(?!(?:\\s+(?:جدا|حقا|فعلا|بجد|اوي))?\\s+ل(?:ل(?!غايه|رجال|شهو|غرا[ئي]ز|غريز|رغب)\\p{L}{2}|(?:ال)?(?:اهتمام|فضول|جدل|قلق|شك|شفق|سخري|اعجاب|ضحك|دهش|ريب|انتباه)))";   // «للاهتمام», not «لكن» or «للشهوة»
     const NOT_AFTER_AL_TERMS = new Set(["عاشر"].map(normalizeArabicTerm));
     const NOT_AFTER_AL_STRICT_TERMS = new Set(["جنسي", "جنسية"].map(normalizeArabicTerm));
     const NOT_AFTER_AL_STRICT_SUFFIXES = "(?:ات|ين|ون|ان|ا|ه|ة)?";
