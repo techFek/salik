@@ -1,26 +1,26 @@
 {
-  "latest": "1.1.4",
+  "latest": "1.1.5",
   "minVersion": null,
   "notice": null,
   "apps": {
     "android": {
-      "versionName": "1.2.2",
-      "versionCode": 40,
-      "url": "https://github.com/techFek/salik/releases/download/v1.2.2/Salik-Android.apk",
-      "sha256": "cc24a402995d7fd1106d162f1137b2b9a50bd20306e386816a2996f3c5978ea8"
+      "versionName": "1.2.3",
+      "versionCode": 41,
+      "url": "https://github.com/techFek/salik/releases/download/v1.2.3/Salik-Android.apk",
+      "sha256": "3e2833bd2646fc855868afc3f19ad01adfcca814ef21ef958e55747889b3b177"
     },
     "androidtv": {
-      "versionName": "1.2.2",
-      "versionCode": 40,
-      "url": "https://github.com/techFek/salik/releases/download/v1.2.2/Salik-AndroidTV.apk",
-      "sha256": "cc24a402995d7fd1106d162f1137b2b9a50bd20306e386816a2996f3c5978ea8"
+      "versionName": "1.2.3",
+      "versionCode": 41,
+      "url": "https://github.com/techFek/salik/releases/download/v1.2.3/Salik-AndroidTV.apk",
+      "sha256": "3e2833bd2646fc855868afc3f19ad01adfcca814ef21ef958e55747889b3b177"
     },
     "windows": {
-      "version": "1.2.2",
-      "setup": "https://github.com/techFek/salik/releases/download/v1.2.2/Salik-Windows-setup.exe",
-      "setupSha256": "be9dcbafcea049f728b3ee8aaaf9889c22f8eb92e38b8a2940d84f351139da58",
-      "portable": "https://github.com/techFek/salik/releases/download/v1.2.2/Salik-Windows-portable.exe",
-      "portableSha256": "f303f9f136a09727729bbce515d2f70e56fc1aef74682c3c0b346bf3e4ec56b6"
+      "version": "1.2.3",
+      "setup": "https://github.com/techFek/salik/releases/download/v1.2.3/Salik-Windows-setup.exe",
+      "setupSha256": "23521b80a2f4e4446461b8ab11e50d995663e17603aec26b38cefb233cb9a300",
+      "portable": "https://github.com/techFek/salik/releases/download/v1.2.3/Salik-Windows-portable.exe",
+      "portableSha256": "8238e92f6d41c8e02596d2c3ffea7511a7608673d5d136814ddd9a849003b859"
     }
   }
 }
