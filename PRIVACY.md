@@ -32,7 +32,7 @@ Salik only downloads public data:
 
 | Request | Purpose | What is sent |
 |---|---|---|
-| `raw.githubusercontent.com/techFek/salik` | The scene library and update notices | Nothing personal (a normal file download) |
+| `raw.githubusercontent.com/techFek/salik` | The scene library, the muted-word lists and update notices | Nothing personal (a normal file download) |
 | `sponsor.ajay.app` (SponsorBlock) | YouTube sponsor / reminder skip times | Only the first 4 characters of a hash of the YouTube video id, never the id itself |
 | The streaming site itself (e.g. YouTube captions, Apple TV episode info) | Timing and captions for the video you opened | The same requests the site's own player makes |
 | Poster images listed in the library | Catalog pictures | A normal image download |

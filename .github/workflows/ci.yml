@@ -12,5 +12,7 @@ jobs:
         run: node scripts/sync-android.js --check
       - name: Library is valid
         run: node scripts/validate-library.js library.json && node scripts/validate-library.js library/
+      - name: Muted words are valid
+        run: node scripts/sync-words.js --check
       - name: Tests
         run: node --test

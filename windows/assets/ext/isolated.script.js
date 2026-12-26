@@ -17,9 +17,23 @@ function nazafaSendHello() {
     try { window.postMessage({ type: "NAZAFA_HELLO", nonce: NAZAFA_NONCE }, "*"); } catch (e) {}
 }
 window.addEventListener("message", (event) => {
-    if (event.source === window && event.data && event.data.type === "NAZAFA_MAIN_READY") nazafaSendHello();
+    if (event.source === window && event.data && event.data.type === "NAZAFA_MAIN_READY") { nazafaSendHello(); nazafaSendWords(); }
 });
 nazafaSendHello();
+
+/* Muted words saved from GitHub (words.json) by Background.js or the app's home page. Without them the built-in lists stay. */
+let nazafaWords = null;
+function nazafaSendWords() {
+    if (!nazafaWords) return;
+    if (window.NazafaCensor && window.NazafaCensor.setWords) window.NazafaCensor.setWords(nazafaWords);
+    try { window.postMessage({ type: "NAZAFA_WORDS", words: nazafaWords, nonce: NAZAFA_NONCE }, "*"); } catch (e) {}
+}
+chrome.storage.local.get(["salikWords"], (res) => {
+    if (res && res.salikWords) { nazafaWords = res.salikWords; nazafaSendWords(); }
+});
+if (chrome.storage.onChanged) chrome.storage.onChanged.addListener((changes, area) => {
+    if (area === "local" && changes.salikWords && changes.salikWords.newValue) { nazafaWords = changes.salikWords.newValue; nazafaSendWords(); }
+});
 
 /* After the extension is updated or removed, this copy is orphaned: chrome.runtime.id disappears. */
 function nazafaContextAlive() {

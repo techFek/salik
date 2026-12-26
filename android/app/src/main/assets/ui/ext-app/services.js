@@ -137,6 +137,18 @@ export async function fetchLibrary() {
     return _libraryCache;
 }
 
+/* Muted words: the saved copy of words.json at once, then a fresh one from GitHub for this page and the next platform opened. */
+export async function loadWords() {
+    const apply = (words) => !!(globalThis.NazafaCensor && globalThis.NazafaCensor.setWords(words));
+    try {
+        const { salikWords } = await chrome.storage.local.get(["salikWords"]);
+        if (salikWords) apply(salikWords);
+        const fresh = await Core.downloadWords();
+        if (JSON.stringify(fresh) !== JSON.stringify(salikWords)) await chrome.storage.local.set({ salikWords: fresh });
+        return apply(fresh);
+    } catch (e) { return false; } // offline or a broken file: the saved or built-in words stay
+}
+
 export function getDisabledFiltersStore() {
     return new Promise(resolve => {
         chrome.storage.local.get(['disabledFilters'], (res) => {
