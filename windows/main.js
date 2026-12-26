@@ -13,8 +13,10 @@ const fs = require("fs");
 const crypto = require("crypto");
 const { spawn } = require("child_process");
 const { pathToFileURL } = require("url");
+const { Readable } = require("stream");
 const Updater = require("./updater");
 const GoogleSignIn = require("./google-signin");
+const { MusicRemover } = require("./music-remover");
 
 // keep settings & platform sign-ins in %APPDATA%\\Salik even though the app is now named «سالك»
 app.setPath("userData", path.join(app.getPath("appData"), "Salik"));
@@ -164,11 +166,34 @@ function registerProtocol() {
             if (/^https?:/i.test(ref)) return new Response("forbidden", { status: 403 });
             return proxy(req, u);
         }
+        if (p === "/music-live") return music.job && music.job.live ? music.job.live.respond(req.headers.get("range")) : new Response("not found", { status: 404 });
+        if (p.startsWith("/film/")) return serveFilm(req, p.slice("/film/".length));
         if (!p.startsWith("/assets/")) return new Response("not found", { status: 404 });
         const file = path.normalize(path.join(ASSETS, p.slice("/assets/".length)));
         if (!file.startsWith(ASSETS) || !fs.existsSync(file)) return new Response("not found", { status: 404 });
         return net.fetch(pathToFileURL(file).href);
     });
+}
+
+/*
+ * Films the app made itself ("No sound?", "Remove music") play from salik://app/film/<id>: Chromium refuses file://
+ * links in a salik:// page. Only files registered here are served, with ranges so the player can seek.
+ */
+const films = new Map();
+function filmUrl(file) {
+    const id = crypto.createHash("sha1").update(file).digest("hex").slice(0, 16);
+    films.set(id, file);
+    return ORIGIN + "/film/" + id;
+}
+function serveFilm(req, id) {
+    const file = films.get(id);
+    if (!file || !fs.existsSync(file)) return new Response("not found", { status: 404 });
+    const size = fs.statSync(file).size, m = /^bytes=(\d+)-(\d*)$/.exec(req.headers.get("range") || "");
+    const start = m ? Number(m[1]) : 0, end = m && m[2] ? Math.min(Number(m[2]), size - 1) : size - 1;
+    if (start > end) return new Response("", { status: 416, headers: { "content-range": "bytes */" + size } });
+    const headers = { "content-type": /\.mp4$/i.test(file) ? "video/mp4" : "video/x-matroska", "accept-ranges": "bytes", "content-length": String(end - start + 1) };
+    if (m) headers["content-range"] = `bytes ${start}-${end}/${size}`;
+    return new Response(Readable.toWeb(fs.createReadStream(file, { start, end })), { status: m ? 206 : 200, headers });
 }
 
 /* ---------- Windows ---------- */
@@ -456,7 +481,7 @@ ipcMain.handle("salik:fix-audio", async (_e, src) => {
         fs.mkdirSync(AUDIO_DIR, { recursive: true });
         const st = fs.statSync(src);
         const out = path.join(AUDIO_DIR, crypto.createHash("sha1").update(src + st.size + st.mtimeMs).digest("hex").slice(0, 16) + ".mp4");
-        if (fs.existsSync(out)) return resolve(pathToFileURL(out).href);
+        if (fs.existsSync(out)) return resolve(filmUrl(out));
         const tmp = out + ".part.mp4";
         const p = spawn(bin, ["-v", "error", "-y", "-i", src, "-map", "0:v:0", "-map", "0:a:0?", "-c:v", "copy",
             "-c:a", "aac", "-b:a", "192k", "-ac", "2", "-movflags", "+faststart", tmp], { windowsHide: true });
@@ -464,7 +489,7 @@ ipcMain.handle("salik:fix-audio", async (_e, src) => {
         p.stderr.on("data", (d) => { err = (err + d).slice(-2000); });
         p.on("error", reject);
         p.on("close", (code) => {
-            if (code === 0) { fs.renameSync(tmp, out); resolve(pathToFileURL(out).href); }
+            if (code === 0) { fs.renameSync(tmp, out); resolve(filmUrl(out)); }
             else { try { fs.unlinkSync(tmp); } catch (_) {} reject(new Error(err || "ffmpeg failed")); }
         });
     });
@@ -472,6 +497,18 @@ ipcMain.handle("salik:fix-audio", async (_e, src) => {
     job.catch(() => jobs.delete(src));
     return job;
 });
+
+/* "Remove music": a copy of the film without its music, made on this computer (music-remover.js). */
+const music = new MusicRemover({ bin: ffmpegPath(), fallbackDir: app.getPath("videos"), liveDir: AUDIO_DIR, log });
+ipcMain.handle("salik:remove-music", async (e, src, keep) => {
+    // Chromium pauses a muted film whose window is covered; while the new sound plays beside it, it must go on
+    e.sender.setBackgroundThrottling(false);
+    let out;
+    try { out = await music.start(src, keep, (p) => { if (!e.sender.isDestroyed()) e.sender.send("salik:music-progress", p); }); }
+    finally { if (!e.sender.isDestroyed()) e.sender.setBackgroundThrottling(true); }
+    return { url: filmUrl(out), name: path.basename(out) };
+});
+ipcMain.on("salik:remove-music-cancel", () => music.cancel());
 
 /* ---------- Start ---------- */
 if (process.platform === "win32") app.setAppUserModelId("com.salik.windows"); // taskbar icon + name
@@ -488,5 +525,5 @@ else {
         createHome();
     });
     app.on("window-all-closed", () => app.quit());
-    app.on("will-quit", () => { try { fs.rmSync(AUDIO_DIR, { recursive: true, force: true }); } catch (_) {} });
+    app.on("will-quit", () => { music.quit(); try { fs.rmSync(AUDIO_DIR, { recursive: true, force: true }); } catch (_) {} });
 }

@@ -755,6 +755,7 @@ async function renderLocalPlayer() {
     canPickFiles: S.app?.canPickFiles !== false,
     preselect: current().key || null,
     fixAudio: window.salikWin ? (file) => window.salikWin.fixAudio(file) : undefined, // Windows: "No sound?" (ffmpeg)
+    musicRemover: window.salikWin?.musicRemover, // Windows: "Remove music"
     // stream links + .m3u lists through the app's /proxy; Windows sends video through it too (no mixed content there)
     streams: { proxyMedia: S.app?.platform === "windows", hlsScript: "vendor/hls.min.js" },
     openWebUrl: (url, label, key) => openCustomWebUrl(url, label, key),
