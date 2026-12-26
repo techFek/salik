@@ -28,7 +28,7 @@ Salik does not host or download any video content. In the browser and the apps i
 | 📺 **Android TV / Google TV** | On your TV: install **Downloader** from Google Play → allow it to install unknown apps → open it, enter code **2145494** and press Go → Install. Or [download the APK](https://github.com/techFek/salik/releases/latest/download/Salik-AndroidTV.apk) and copy it with a USB drive |
 | 🖥️ **Windows 10 / 11** | Download the [installer](https://github.com/techFek/salik/releases/latest/download/Salik-Windows-setup.exe) or the [portable version](https://github.com/techFek/salik/releases/latest/download/Salik-Windows-portable.exe) (no install) → run it. Windows may show SmartScreen because the app is not signed yet: **More info** → **Run anyway** |
 
-All releases: [Releases](https://github.com/techFek/salik/releases). Current versions: extension **1.1.4**, Android and Windows **1.2.2**.
+All releases: [Releases](https://github.com/techFek/salik/releases). Current versions: extension **1.1.5**, Android and Windows **1.2.3**.
 
 ### Supported platforms
 
@@ -152,7 +152,7 @@ Salik is and will always be free. Donations are **optional** and are not commerc
 | 📺 **أندرويد TV و Google TV** | على التلفاز: ثبّت تطبيق **Downloader** من Google Play ← اسمح له بتثبيت التطبيقات ← افتحه وأدخل الرمز **2145494** ثم اضغط Go ← Install. أو [نزّل الملف](https://github.com/techFek/salik/releases/latest/download/Salik-AndroidTV.apk) وانقله إلى التلفاز عبر ذاكرة USB |
 | 🖥️ **ويندوز 10 و11** | نزّل [ملف التثبيت](https://github.com/techFek/salik/releases/latest/download/Salik-Windows-setup.exe) أو [النسخة المحمولة](https://github.com/techFek/salik/releases/latest/download/Salik-Windows-portable.exe) (تعمل دون تثبيت) ← شغّله. قد يظهر تحذير SmartScreen لأن البرنامج غير موقّع بعد: اضغط **More info** ثم **Run anyway** |
 
-كل الإصدارات: [Releases](https://github.com/techFek/salik/releases). الإصدارات الحالية: الإضافة **1.1.4**، والأندرويد وويندوز **1.2.2**.
+كل الإصدارات: [Releases](https://github.com/techFek/salik/releases). الإصدارات الحالية: الإضافة **1.1.5**، والأندرويد وويندوز **1.2.3**.
 
 ### المنصات المدعومة
 
