@@ -27,7 +27,11 @@ test("0: root keeps the newer extension changes", () => {
     const sub = fs.readFileSync(path.join(H.ROOT, "subtitle-censor-core.js"), "utf8");
     assert.match(sub, /"مثيرة جنسيا"/);
     assert.doesNotMatch(sub, /"مثيرة",/);
-    for (const god of ["إيزيس", "أوزوريس", "أنوبيس", "أودين", "لوكي"]) assert.ok(!sub.includes('"' + god + '"'), god);
+    const main = fs.readFileSync(path.join(H.ROOT, "main.script.js"), "utf8");   // holds its own copy of the list
+    const gods = ["رع", "إيزيس", "أوزوريس", "أنوبيس", "حورس", "باستت", "آمون", "تحوت", "زيوس", "بوسيدون", "أثينا", "أبولو", "أرتميس", "آريس", "أفروديت", "هيرمس", "ديونيسوس", "هاديس", "هيرا", "جوبيتر", "جونو", "نبتون", "ميركوري", "مينرفا", "فينوس", "أودين", "لوكي", "فريا", "بالدر"];
+    for (const god of gods) for (const [file, src] of [["subtitle-censor-core.js", sub], ["main.script.js", main]]) {
+        assert.ok(!src.includes('"' + god + '"'), god + " in " + file);
+    }
 });
 
 test("0: shared core is loaded before the scripts that use it", () => {

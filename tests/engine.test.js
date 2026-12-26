@@ -165,6 +165,50 @@ test("3: a volumechange that is not the user muting never leaves the sound off",
     assert.equal(p.video.muted, false, "later words unmute again");
 });
 
+test("3: YouTube captions: «مثيرة للاهتمام» is not muted, though every word comes alone", async () => {
+    const video = H.fakeVideo();
+    const ticks = [];
+    let served = "";
+    const page = H.makePage({
+        videos: [video], hostname: "www.youtube.com", href: "https://www.youtube.com/watch?v=abcdefghijk",
+        setInterval: (fn, ms) => { ticks.push([fn, ms]); return ticks.length; },
+        globals: {
+            fetch: async () => ({ clone: () => ({ text: async () => served }) }),
+            Response: function (body) { this.body = body; }
+        }
+    });
+    page.run(H.CORE_PATH);
+    page.run(path.join(H.ROOT, "main.script.js"));
+    const url = "https://www.youtube.com/api/timedtext?v=abcdefghijk&fmt=json3";
+    const say = (at, ...segs) => ({ tStartMs: at * 1000, dDurationMs: segs.length * 1000, segs: segs.map((utf8, i) => ({ utf8, tOffsetMs: i * 1000 })) });
+    const json = { events: [
+        say(10, "قصة", " مثيرة", " للاهتمام"),
+        say(20, "حاجة", " مثيرة", " جدا", " للفضول"),
+        say(30, "فكرة", " مثيرة"), say(32, "\n"), say(33, "للجدل"),
+        say(40, "بنت", " مثيرة", " قوي"),
+        say(50, "ده", " حقير", " لكن"),
+        say(60, "بنت", " مثيرة", " لكن"), say(70, "صور", " مثيرة", " للشهوة")
+    ] };
+    page.eval("window").__nazafaYtCapture(url, JSON.stringify(json));
+    const tick = ticks.find(([, ms]) => ms === 30)[0];
+    const mutedAt = (t) => { video.currentTime = t; tick(); return video.muted; };
+    assert.deepEqual([11.2, 21.2, 22.2, 31.2, 33.2].map(mutedAt), [false, false, false, false, false]);
+    assert.equal(mutedAt(41.2), true, "the other meaning is still muted");
+    assert.equal(mutedAt(45), false);
+    assert.deepEqual([51.2, 61.2, 71.2].map(mutedAt), [true, true, true]);
+
+    // and the captions YouTube shows, one line or pretty-printed
+    for (const space of [0, 2]) {
+        served = JSON.stringify(json, null, space);
+        const shown = JSON.parse((await page.eval("window").fetch(url)).body).events.map((e) => e.segs.map((s) => s.utf8).join(""));
+        assert.equal(shown[0], "قصة مثيرة للاهتمام");
+        assert.equal(shown[1], "حاجة مثيرة جدا للفضول");
+        assert.equal(shown[2], "فكرة مثيرة");
+        assert.ok(!shown[5].includes("مثيرة"));
+        assert.ok(!shown[6].includes("حقير"));
+    }
+});
+
 test("3: main.script.js uses the mute sources, no shared owner flags", () => {
     const src = fs.readFileSync(path.join(H.ROOT, "main.script.js"), "utf8");
     for (const s of ['acquire("library")', 'release("library")', 'acquire("yt-subs")', 'release("yt-subs")']) assert.ok(src.includes("nazafaMute." + s), s);
