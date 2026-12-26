@@ -1,0 +1,337 @@
+{
+  "addedAt": 1798282891681,
+  "category": "Hollywood",
+  "description": "تدور القصة حول مغامرات \"بيل\"، وهي شابة ذكية تجد نفسها في قلعة أمير لُعن وتحول إلى وحش غامض. وبمساعدة خدم القلعة المسحورين، تكتشف \"بيل\" أهم درس في الحياة: أن الجمال الحقيقي ينبع من الداخل.",
+  "filters": [
+    {
+      "action_type": "skip",
+      "category": "nudity",
+      "end": 293.35,
+      "id": 1,
+      "original_description": "امرأة صدرها ظاهر ويتغزل بها شخص",
+      "start": 289.08
+    },
+    {
+      "action_type": "mute",
+      "category": "language",
+      "end": 549.48,
+      "id": 2,
+      "original_description": "الخل",
+      "start": 548.24
+    },
+    {
+      "action_type": "mute",
+      "category": "language",
+      "end": 550.06,
+      "id": 3,
+      "original_description": "مخبول",
+      "start": 548.94
+    },
+    {
+      "action_type": "partial_blur",
+      "category": "nudity",
+      "end": 580.68,
+      "id": 4,
+      "original_description": "شخص يخلع بنطاله وتظهر ملابسه الداخلية",
+      "start": 577.87,
+      "blur_region": {
+        "x": 0.632,
+        "y": 0.465,
+        "width": 0.359,
+        "height": 0.439
+      }
+    },
+    {
+      "action_type": "skip",
+      "category": "nudity",
+      "end": 1154.43,
+      "id": 5,
+      "original_description": "رجل يريد تقبيل امررأة وتكرشه",
+      "start": 1146.95
+    },
+    {
+      "action_type": "mute",
+      "category": "language",
+      "end": 1617.31,
+      "id": 6,
+      "original_description": "beer",
+      "start": 1616.5
+    },
+    {
+      "action_type": "skip",
+      "category": "nudity",
+      "end": 1673.26,
+      "id": 7,
+      "original_description": "شخص يتم خلع بنطاله",
+      "start": 1662.96
+    },
+    {
+      "action_type": "mute",
+      "category": "language",
+      "end": 1677.34,
+      "id": 8,
+      "original_description": "dick",
+      "start": 1676.65
+    },
+    {
+      "action_type": "skip",
+      "category": "nudity",
+      "end": 1737.68,
+      "id": 9,
+      "original_description": "ملابس بنات تظهر",
+      "start": 1727.38
+    },
+    {
+      "action_type": "skip",
+      "category": "violence",
+      "end": 1753.53,
+      "id": 10,
+      "original_description": "تفة في فم شخص",
+      "start": 1743.23
+    },
+    {
+      "action_type": "mute",
+      "category": "language",
+      "end": 2015.94,
+      "id": 11,
+      "original_description": "fool",
+      "start": 2015.18
+    },
+    {
+      "action_type": "skip",
+      "category": "nudity",
+      "end": 2234.66,
+      "id": 12,
+      "original_description": "ايحاءات خلف الستار بين ذكر وأنثى",
+      "start": 2224.36
+    },
+    {
+      "action_type": "mute",
+      "category": "language",
+      "end": 2358.34,
+      "id": 13,
+      "original_description": "hot",
+      "start": 2357.85
+    },
+    {
+      "action_type": "mute",
+      "category": "language",
+      "end": 2466.46,
+      "id": 14,
+      "original_description": "المشروب",
+      "start": 2465.22
+    },
+    {
+      "action_type": "mute",
+      "category": "language",
+      "end": 2467.22,
+      "id": 15,
+      "original_description": "lord",
+      "start": 2466.7
+    },
+    {
+      "action_type": "mute",
+      "category": "language",
+      "end": 2479.03,
+      "id": 16,
+      "original_description": "hot",
+      "start": 2478.53
+    },
+    {
+      "action_type": "skip",
+      "category": "violence",
+      "end": 2925.46,
+      "id": 17,
+      "original_description": "مضاربة الوحش مع الذئاب",
+      "start": 2907.53
+    },
+    {
+      "action_type": "mute",
+      "category": "language",
+      "end": 3044.13,
+      "id": 18,
+      "original_description": "ترلالي",
+      "start": 3043.09
+    },
+    {
+      "action_type": "mute",
+      "category": "language",
+      "end": 3069.42,
+      "id": 19,
+      "original_description": "حقيرة",
+      "start": 3068.2
+    },
+    {
+      "action_type": "mute",
+      "category": "language",
+      "end": 3114.18,
+      "id": 20,
+      "original_description": "مجنون",
+      "start": 3113.06
+    },
+    {
+      "action_type": "mute",
+      "category": "language",
+      "end": 3229.14,
+      "id": 21,
+      "original_description": "بالذمة",
+      "start": 3228.16
+    },
+    {
+      "action_type": "mute",
+      "category": "language",
+      "end": 3322.36,
+      "id": 22,
+      "original_description": "هبل",
+      "start": 3320.94
+    },
+    {
+      "action_type": "mute",
+      "category": "language",
+      "end": 3439.89,
+      "id": 23,
+      "original_description": "غبي",
+      "start": 3438.25
+    },
+    {
+      "action_type": "mute",
+      "category": "language",
+      "end": 3440.14,
+      "id": 24,
+      "original_description": "stupid",
+      "start": 3438.64
+    },
+    {
+      "action_type": "skip",
+      "category": "nudity",
+      "end": 3545.31,
+      "id": 25,
+      "original_description": "اطفال عراة",
+      "start": 3535.01
+    },
+    {
+      "action_type": "mute",
+      "category": "language",
+      "end": 4053.43,
+      "id": 26,
+      "original_description": "lord",
+      "start": 4052.87
+    },
+    {
+      "action_type": "mute",
+      "category": "language",
+      "end": 4091.3,
+      "id": 27,
+      "original_description": "foolish",
+      "start": 4090.41
+    },
+    {
+      "action_type": "mute",
+      "category": "language",
+      "end": 4091.94,
+      "id": 28,
+      "original_description": "عبط",
+      "start": 4091.34
+    },
+    {
+      "action_type": "skip",
+      "category": "nudity",
+      "end": 4253.84,
+      "id": 29,
+      "original_description": "رجل بالبكيني",
+      "start": 4243.54
+    },
+    {
+      "action_type": "skip",
+      "category": "nudity",
+      "end": 4270.12,
+      "id": 30,
+      "original_description": "سكينة في مؤخرة شخص",
+      "start": 4259.82
+    },
+    {
+      "action_type": "skip",
+      "category": "nudity",
+      "end": 4301.88,
+      "id": 31,
+      "original_description": "بوس مقرف",
+      "start": 4297.46
+    },
+    {
+      "action_type": "mute",
+      "category": "language",
+      "end": 4393.65,
+      "id": 32,
+      "original_description": "مسخ",
+      "start": 4392.53
+    },
+    {
+      "action_type": "skip",
+      "category": "nudity",
+      "end": 4697.59,
+      "id": 33,
+      "original_description": "رجل يقبل امرأة",
+      "start": 4683.27
+    },
+    {
+      "action_type": "skip",
+      "category": "nudity",
+      "end": 4736.42,
+      "id": 34,
+      "original_description": "رجل يقبل امرأة",
+      "start": 4732.25
+    },
+    {
+      "action_type": "skip",
+      "category": "nudity",
+      "end": 4747.15,
+      "id": 35,
+      "original_description": "رجل تغريه امرأة",
+      "start": 4739.78
+    },
+    {
+      "action_type": "mute",
+      "category": "language",
+      "end": 4762.91,
+      "id": 36,
+      "original_description": "أهبل",
+      "start": 4762.21
+    },
+    {
+      "action_type": "mute",
+      "category": "language",
+      "end": 4764.05,
+      "id": 37,
+      "original_description": "يا أبو مخ شمع",
+      "start": 4762.61
+    },
+    {
+      "action_type": "mute",
+      "category": "language",
+      "end": 4764.75,
+      "id": 38,
+      "original_description": "أنجاغ",
+      "start": 4763.43
+    },
+    {
+      "action_type": "mute",
+      "category": "language",
+      "end": 4766.69,
+      "id": 39,
+      "original_description": "يا منبه تسعة صدى",
+      "start": 4764.41
+    }
+  ],
+  "genre": "رومنسية, عائلي, رسوم متحركة, فانتازيا",
+  "pg": "الكل",
+  "platforms": {
+    "disney": {
+      "id": "97babebc-7013-455a-b377-aa3d7a6e79c1",
+      "url": "https://www.disneyplus.com/en-gb/browse/entity-97babebc-7013-455a-b377-aa3d7a6e79c1"
+    }
+  },
+  "poster_url": "https://image.tmdb.org/t/p/w342/5UxLAGzKY02j7Efbtjp51RQRUte.jpg",
+  "title": "Beauty and the Beast (Disney+)",
+  "type": "movie",
+  "year": 1991
+}
