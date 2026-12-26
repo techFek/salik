@@ -31,6 +31,7 @@ ipcRenderer.on("salik:music-progress", (_e, p) => { if (music && music.onProgres
 
 contextBridge.exposeInMainWorld("salikWin", {
     musicRemover: {
+        liveUrl: "salik://app/music-live", // the new sound while it is being made
         start: async (file, keep, onProgress) => {
             const path = webUtils.getPathForFile(file);
             const mine = !music || (music.path === path && music.keep === keep) ? (music = { path, keep, onProgress }) : null;

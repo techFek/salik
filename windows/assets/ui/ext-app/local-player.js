@@ -70,11 +70,12 @@ const STR = {
     fixingAudio: ["بنجهّز الصوت… (دقيقة أو اتنين)", "Preparing the audio… (a minute or two)"],
     audioFailed: ["معرفناش نجهّز الصوت للملف ده.", "Couldn't prepare this file's audio."],
     noMusic: ["شيل الموسيقى", "Remove music"],
-    noMusicAsk: ["سالك هيعمل نسخة جديدة من الفيلم من غير موسيقى، جنب الملف الأصلي. الفيلم الطويل بياخد وقت؛ سيب سالك مفتوح. تحب يسيب إيه؟",
-        "Salik will make a new copy of the film without music, next to the original. A long film takes a while; keep Salik open. What should stay?"],
+    noMusicAsk: ["سالك هيعمل نسخة جديدة من الفيلم من غير موسيقى، جنب الملف الأصلي. الفيلم هيشتغل أول ما أول جزء يجهز والباقي بيكمل؛ سيب سالك مفتوح. تحب يسيب إيه؟",
+        "Salik will make a new copy of the film without music, next to the original. The film starts once its first part is ready, while the rest is being made; keep Salik open. What should stay?"],
     keepEffects: ["الكلام والمؤثرات (ممكن يفضل أثر موسيقى)", "Speech and sound effects (a little music may remain)"],
     keepSpeech: ["الكلام بس (الأنضف)", "Speech only (cleanest)"],
     musicWorking: ["بنشيل الموسيقى… {p}%", "Removing the music… {p}%"],
+    musicSoon: ["بنجهّز الجزء ده من غير موسيقى…", "Preparing this part without music…"],
     minutesLeft: ["فاضل حوالي {m} د", "about {m} min left"],
     stopIt: ["إلغاء", "Cancel"],
     musicDone: ["النسخة من غير موسيقى جاهزة: {f}", "The copy without music is ready: {f}"],
@@ -454,6 +455,7 @@ export function mountLocalPlayer(root, opts) {
                 video.muted = weMuted || userMuted;
                 return;
             }
+            if (live && !video.muted) userMuted = !userMuted; // the speaker button acts on the new sound
             video.muted = true;
             dubAudio.muted = weMuted || userMuted;
             dubAudio.volume = video.volume;
@@ -481,11 +483,14 @@ export function mountLocalPlayer(root, opts) {
             }
             if (!weMuted) userMuted = video.muted;
         });
-        if (dubAudio) {
+        const follow = () => {
             ["play", "pause", "seeking", "seeked", "ratechange", "waiting", "playing", "ended"].forEach((ev) => {
                 video.addEventListener(ev, () => syncDub(ev === "seeking" || ev === "seeked"));
             });
             dubAudio.addEventListener("loadedmetadata", () => syncDub(true));
+        };
+        if (dubAudio) {
+            follow();
             const toggleBtn = root.querySelector("#lp-dub-toggle");
             toggleBtn?.addEventListener("click", () => {
                 dubActive = !dubActive;
@@ -504,8 +509,51 @@ export function mountLocalPlayer(root, opts) {
         }
         video.addEventListener("error", () => toast(T(state.file ? "cantPlay" : ST ? "streamFailed" : "cantPlay")));
 
+        /*
+         * "Remove music" while it works: the film's picture with the sound made so far (o.musicRemover.liveUrl), kept
+         * together like a dub. Where that sound isn't ready yet the film waits, never playing the music meanwhile.
+         */
+        let live = null; // { ready: seconds made, waiting }
+        let hold = false; // the film was playing when asked, and waits for the first part
+        const LIVE_ENOUGH = 15;
+        const liveReady = (sec) => {
+            if (!sec || dubUrl) return;
+            if (!live) {
+                live = { ready: sec, waiting: true, resume: hold || !video.paused };
+                hold = false;
+                video.pause();
+                dubAudio = document.createElement("audio");
+                dubAudio.preload = "auto"; dubAudio.src = o.musicRemover.liveUrl;
+                root.querySelector(".lp-stage").appendChild(dubAudio);
+                userMuted = video.muted && !weMuted;
+                dubActive = true; video.muted = true;
+                follow();
+            }
+            live.ready = sec;
+            checkLive();
+        };
+        const checkLive = () => {
+            if (!live) return;
+            const t = video.currentTime, end = (isFinite(video.duration) ? video.duration : Infinity) - 1;
+            if (!live.waiting && t + 1 > live.ready && t < end) { live.waiting = true; live.resume = !video.paused; video.pause(); }
+            if (live.waiting) {
+                if (live.ready >= Math.min(end, t + LIVE_ENOUGH)) { live.waiting = false; badge.hidden = true; if (live.resume !== false) video.play().catch(() => {}); }
+                else { if (!video.paused) { live.resume = true; video.pause(); } badge.textContent = T("musicSoon"); badge.hidden = false; }
+            }
+        };
+        const endLive = () => {
+            if (!live) return;
+            const waiting = live.waiting && live.resume !== false;
+            live = null; dubActive = false;
+            dubAudio.pause(); dubAudio.removeAttribute("src"); dubAudio.load(); dubAudio.remove(); dubAudio = null;
+            badge.hidden = true;
+            video.muted = weMuted || userMuted;
+            return waiting;
+        };
+
         const tick = () => {
             if (destroyed || !video) return;
+            checkLive();
             const time = video.currentTime * scale + offset;
             const r = Core.resolveActiveFilters(filters, time, { settings: o.settings || null, lead: LEAD_S, muteLead: MUTE_LEAD_S, audioLang: state.audioLang });
             if (r.skip && !video.paused) {
@@ -542,27 +590,37 @@ export function mountLocalPlayer(root, opts) {
         root.querySelector("#lp-next")?.addEventListener("click", goNext);
         if (state.queue && state.qi < state.queue.length - 1) video.addEventListener("ended", goNext);
         /* The film goes on from the same second, from another file. */
-        const swapSource = (url) => {
-            const at = video.currentTime, paused = video.paused;
+        const swapSource = (url, play) => {
+            const at = video.currentTime, paused = video.paused && !play;
             video.addEventListener("loadedmetadata", () => { video.currentTime = at; if (!paused) video.play().catch(() => {}); }, { once: true });
             video.src = url;
         };
         const musicBtn = root.querySelector("#lp-music"), musicStop = root.querySelector("#lp-music-stop"), ask = root.querySelector("#lp-ask");
         const removeMusic = async (keep) => {
+            const release = () => { if (hold) { hold = false; badge.hidden = true; video.play().catch(() => {}); } };
             const file = state.file, here = () => !destroyed && video && state.file === file && musicBtn.isConnected;
             const working = (p) => {
                 if (!here()) return;
+                if (p.ready) liveReady(p.ready); else if (p.ready === 0) release(); // no room to play it early: the film goes on as it is
                 musicBtn.textContent = T("musicWorking", { p: p.pct }) + (p.left ? " · " + T("minutesLeft", { m: Math.max(1, Math.round(p.left / 60)) }) : "");
             };
             musicBtn.disabled = true; musicStop.hidden = false; musicStop.disabled = false; working({ pct: 0 });
+            if (!dubUrl && !video.paused) { hold = true; video.pause(); badge.textContent = T("musicSoon"); badge.hidden = false; }
+            const fix = root.querySelector("#lp-audio");
+            if (fix) fix.hidden = true; // both would replace the sound
             try {
                 const { url, name } = await o.musicRemover.start(file, keep, working);
                 if (!here()) return;
-                swapSource(url);
+                const go = endLive() || hold;
+                hold = false; badge.hidden = true;
+                swapSource(url, go);
                 musicBtn.remove(); musicStop.remove(); root.querySelector("#lp-audio")?.remove();
                 toast(T("musicDone", { f: name }));
             } catch (err) {
                 if (!here()) return;
+                if (endLive()) video.play().catch(() => {});
+                release();
+                if (fix) fix.hidden = false;
                 musicBtn.disabled = false; musicBtn.textContent = T("noMusic"); musicStop.hidden = true;
                 const why = String(err && err.message || err);
                 if (!/cancelled/.test(why)) toast(T(/busy/.test(why) ? "musicBusy" : /no space/.test(why) ? "musicSpace" : "musicFailed"));

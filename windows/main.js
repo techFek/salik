@@ -166,6 +166,7 @@ function registerProtocol() {
             if (/^https?:/i.test(ref)) return new Response("forbidden", { status: 403 });
             return proxy(req, u);
         }
+        if (p === "/music-live") return music.job && music.job.live ? music.job.live.respond(req.headers.get("range")) : new Response("not found", { status: 404 });
         if (p.startsWith("/film/")) return serveFilm(req, p.slice("/film/".length));
         if (!p.startsWith("/assets/")) return new Response("not found", { status: 404 });
         const file = path.normalize(path.join(ASSETS, p.slice("/assets/".length)));
@@ -498,9 +499,13 @@ ipcMain.handle("salik:fix-audio", async (_e, src) => {
 });
 
 /* "Remove music": a copy of the film without its music, made on this computer (music-remover.js). */
-const music = new MusicRemover({ bin: ffmpegPath(), fallbackDir: app.getPath("videos"), log });
+const music = new MusicRemover({ bin: ffmpegPath(), fallbackDir: app.getPath("videos"), liveDir: AUDIO_DIR, log });
 ipcMain.handle("salik:remove-music", async (e, src, keep) => {
-    const out = await music.start(src, keep, (p) => { if (!e.sender.isDestroyed()) e.sender.send("salik:music-progress", p); });
+    // Chromium pauses a muted film whose window is covered; while the new sound plays beside it, it must go on
+    e.sender.setBackgroundThrottling(false);
+    let out;
+    try { out = await music.start(src, keep, (p) => { if (!e.sender.isDestroyed()) e.sender.send("salik:music-progress", p); }); }
+    finally { if (!e.sender.isDestroyed()) e.sender.setBackgroundThrottling(true); }
     return { url: filmUrl(out), name: path.basename(out) };
 });
 ipcMain.on("salik:remove-music-cancel", () => music.cancel());

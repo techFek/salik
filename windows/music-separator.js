@@ -67,59 +67,65 @@ class FFT {
 const plans = SIZES.map((n) => {
     const win = new Float64Array(n);
     for (let i = 0; i < n; i++) win[i] = 0.5 - 0.5 * Math.cos(2 * Math.PI * i / n);
-    return { n, bins: n / 2 + 1, fft: new FFT(n), win, re: new Float64Array(n), im: new Float64Array(n) };
+    return { n, skip: n / 4 / HOP > 4 ? 4 : n / 4 / HOP, bins: n / 2 + 1, fft: new FFT(n), win, re: new Float64Array(n), im: new Float64Array(n) };
 });
 
 const reflect = (i, len) => { if (i < 0) i = -i; return i >= len ? 2 * (len - 1) - i : i; };
 
 /* Left and right go through one FFT together, as the real and imaginary parts. */
 function loadFrame(p, left, right, t) {
-    const len = left.length, start = t * HOP - p.n / 2;
-    for (let i = 0; i < p.n; i++) {
-        const j = reflect(start + i, len);
-        p.re[i] = left[j] * p.win[i];
-        p.im[i] = right[j] * p.win[i];
-    }
-    p.fft.run(p.re, p.im);
+    const { n, win, re, im } = p, len = left.length, start = t * HOP - n / 2;
+    if (start >= 0 && start + n <= len) for (let i = 0; i < n; i++) { re[i] = left[start + i] * win[i]; im[i] = right[start + i] * win[i]; }
+    else for (let i = 0; i < n; i++) { const j = reflect(start + i, len); re[i] = left[j] * win[i]; im[i] = right[j] * win[i]; }
+    p.fft.run(re, im);
 }
 
+const BLOCK = 16; // frames turned from rows to columns at a time: going down whole columns is slow
+
+/*
+ * The network hears one signal, the level of both channels together: half the work of hearing them apart. It needs every
+ * frame; the sound is put back together from every p.skip-th one, whose windows still overlap by 75% or more.
+ */
 function magnitudes(p, left, right, frames, gain) {
-    const out = new Float32Array(2 * p.bins * frames), second = p.bins * frames;
-    const spec = new Float32Array(2 * p.n * frames); // kept for synthesize()
-    const g = gain / Math.sqrt(p.n) / 2;
+    const { re, im, n, bins, skip } = p, g = gain / Math.sqrt(n) / 2;
+    const out = new Float32Array(bins * frames), rows = new Float32Array(BLOCK * bins);
+    const spec = new Float32Array(2 * n * Math.ceil(frames / skip)); // kept for synthesize()
     for (let t = 0; t < frames; t++) {
         loadFrame(p, left, right, t);
-        spec.set(p.re, 2 * t * p.n); spec.set(p.im, (2 * t + 1) * p.n);
-        for (let k = 0; k < p.bins; k++) {
-            const m = (p.n - k) % p.n;
-            const ar = p.re[k], ai = p.im[k], br = p.re[m], bi = p.im[m];
-            out[k * frames + t] = Math.sqrt((ar + br) * (ar + br) + (ai - bi) * (ai - bi)) * g;
-            out[second + k * frames + t] = Math.sqrt((ai + bi) * (ai + bi) + (br - ar) * (br - ar)) * g;
+        if (t % skip === 0) { spec.set(re, 2 * t / skip * n); spec.set(im, (2 * t / skip + 1) * n); }
+        const row = t % BLOCK, at = row * bins;
+        rows[at] = Math.sqrt(2 * (re[0] * re[0] + im[0] * im[0])) * g;
+        for (let k = 1, m = n - 1; k < bins; k++, m--) rows[at + k] = Math.sqrt(re[k] * re[k] + im[k] * im[k] + re[m] * re[m] + im[m] * im[m]) * g;
+        if (row === BLOCK - 1 || t === frames - 1) {
+            for (let k = 0; k < bins; k++) for (let r = 0, to = k * frames + t - row; r <= row; r++) out[to + r] = rows[r * bins + k];
         }
     }
     return { out, spec };
 }
 
-/* Adds this resolution's share of (speech + effects) to outL / outR. mask: [2, 3 (music, speech, sfx), bins, frames] */
+/* Adds this resolution's share of what is kept to outL / outR. mask: [1, 3 (music, speech, sfx), bins, frames] */
 function synthesize(p, spec, frames, mask, keep, outL, outR) {
-    const len = outL.length, { n, bins, re, im } = p, block = bins * frames;
-    const sumL = new Float64Array(len), sumR = new Float64Array(len), norm = new Float64Array(len);
-    for (let t = 0; t < frames; t++) {
-        re.set(spec.subarray(2 * t * n, (2 * t + 1) * n)); im.set(spec.subarray((2 * t + 1) * n, (2 * t + 2) * n));
-        for (let k = 0; k < bins; k++) {
-            const m = (n - k) % n;
-            let ml = 0, mr = 0;
-            for (const s of keep) { ml += mask[s * block + k * frames + t]; mr += mask[(3 + s) * block + k * frames + t]; }
-            const ar = re[k], ai = im[k], br = re[m], bi = im[m];
-            const lr = (ar + br) / 2 * ml, li = (ai - bi) / 2 * ml, rr = (ai + bi) / 2 * mr, ri = (br - ar) / 2 * mr;
-            // spectrum of (l + i r), conjugated: a forward FFT of it is the inverse FFT, conjugated
-            re[k] = lr - ri; im[k] = -(li + rr);
-            if (m !== k) { re[m] = lr + ri; im[m] = -(rr - li); }
+    const { n, bins, skip, win, re, im } = p, len = outL.length, used = Math.ceil(frames / skip);
+    const sumL = new Float32Array(len), sumR = new Float32Array(len), norm = new Float32Array(len), rows = new Float32Array(BLOCK * bins);
+    for (let u = 0; u < used; u++) {
+        const row = u % BLOCK;
+        if (row === 0) {
+            const many = Math.min(BLOCK, used - u);
+            rows.fill(0);
+            for (const s of keep) for (let k = 0; k < bins; k++) for (let r = 0, from = (s * bins + k) * frames + u * skip; r < many; r++) rows[r * bins + k] += mask[from + r * skip];
+        }
+        const at = 2 * u * n, to = row * bins;
+        // conjugated: a forward FFT of it is the inverse FFT, conjugated
+        re[0] = spec[at] * rows[to]; im[0] = -spec[at + n] * rows[to];
+        for (let k = 1, m = n - 1; k < bins; k++, m--) {
+            const g = rows[to + k];
+            re[k] = spec[at + k] * g; im[k] = -spec[at + n + k] * g;
+            re[m] = spec[at + m] * g; im[m] = -spec[at + n + m] * g;
         }
         p.fft.run(re, im);
-        const start = t * HOP - n / 2;
+        const start = u * skip * HOP - n / 2;
         for (let i = Math.max(0, -start), end = Math.min(n, len - start); i < end; i++) {
-            const w = p.win[i], j = start + i;
+            const w = win[i], j = start + i;
             sumL[j] += re[i] * w / n; sumR[j] -= im[i] * w / n; norm[j] += w * w;
         }
     }
@@ -128,9 +134,22 @@ function synthesize(p, spec, frames, mask, keep, outL, outR) {
 
 const MUSIC = 0, SPEECH = 1, EFFECTS = 2;
 
+/* One piece, start to end. infer({ mag_1024: { data, dims }, … }) -> Promise<{ mask_1024: Float32Array, … }> */
+async function separatePiece(infer, { left, right, gain, keep }) {
+    const len = left.length, frames = 1 + Math.floor(len / HOP), feeds = {}, specs = [];
+    for (const p of plans) {
+        const { out, spec } = magnitudes(p, left, right, frames, gain);
+        specs.push(spec);
+        feeds["mag_" + p.n] = { data: out, dims: [1, p.bins, frames] };
+    }
+    const masks = await infer(feeds), outL = new Float32Array(len), outR = new Float32Array(len);
+    plans.forEach((p, i) => synthesize(p, specs[i], frames, masks["mask_" + p.n], keep, outL, outR));
+    return [outL, outR];
+}
+
 class Separator {
-    /* infer({ mag_1024: { data, dims }, … }) -> Promise<{ mask_1024: Float32Array, … }>, ideally on another thread */
-    constructor(infer, keep = [SPEECH, EFFECTS]) { this.infer = infer; this.keep = keep; this.energy = 0; this.count = 0; }
+    /* run({ left, right, gain, keep }) -> Promise<[left, right]>; up to `ahead` pieces are given to it at once */
+    constructor(run, keep = [SPEECH, EFFECTS], ahead = 1) { this.run = run; this.keep = keep; this.ahead = ahead; this.energy = 0; this.count = 0; }
 
     /* The film's loudness so far; near-silence doesn't count. */
     gain(left, right) {
@@ -142,30 +161,15 @@ class Separator {
         return this.count ? Math.min(100, LEVEL / Math.sqrt(this.energy / this.count)) : 1;
     }
 
-    /* One piece (up to 12 s) goes to the network; finish() turns its answer into sound. */
     begin(left, right) {
         const len = left.length;
         let peak = 0;
         for (let i = 0; i < len; i++) peak = Math.max(peak, Math.abs(left[i]), Math.abs(right[i]));
-        if (peak < 1e-5 || len <= SIZES[2]) return { len }; // silence (or a last scrap under 0.2 s)
-        const frames = 1 + Math.floor(len / HOP), gain = this.gain(left, right), feeds = {}, specs = [];
-        for (const p of plans) {
-            const { out, spec } = magnitudes(p, left, right, frames, gain);
-            specs.push(spec);
-            feeds["mag_" + p.n] = { data: out, dims: [2, p.bins, frames] };
-        }
-        const masks = this.infer(feeds);
-        masks.catch(() => {}); // reported by finish()
-        return { len, frames, specs, masks };
-    }
-
-    async finish({ len, frames, specs, masks }) {
-        const outL = new Float32Array(len), outR = new Float32Array(len);
-        if (masks) {
-            const m = await masks;
-            plans.forEach((p, i) => synthesize(p, specs[i], frames, m["mask_" + p.n], this.keep, outL, outR));
-        }
-        return [outL, outR];
+        // silence (or a last scrap under 0.2 s) needs no network
+        const result = peak < 1e-5 || len <= SIZES[2] ? Promise.resolve([new Float32Array(len), new Float32Array(len)])
+            : this.run({ left, right, gain: this.gain(left, right), keep: this.keep });
+        result.catch(() => {}); // reported when its turn comes
+        return { len, result };
     }
 
     /*
@@ -176,7 +180,7 @@ class Separator {
         const step = SEG - OVERLAP, edge = (OVERLAP - FADE) / 2;
         let l = new Float32Array(0), r = l, tail = null, done = 0;
         const flush = async (job, last) => {
-            const [a, b] = await this.finish(job);
+            const [a, b] = await job.result;
             if (tail) { // blend the shared part with the piece before
                 for (let i = 0; i < Math.min(OVERLAP, job.len); i++) {
                     const w = Math.min(1, Math.max(0, (i - edge) / FADE));
@@ -191,21 +195,19 @@ class Separator {
             done += emit;
             onProgress(done / RATE);
         };
-        let job = null;
+        const queue = [];
         for (let last = false; !last;) {
             const want = SEG - l.length, got = await read(want), n = got.length / 2;
             last = n < want;
             const nl = new Float32Array(l.length + n), nr = new Float32Array(l.length + n);
             nl.set(l); nr.set(r);
             for (let i = 0; i < n; i++) { nl[l.length + i] = got[2 * i]; nr[l.length + i] = got[2 * i + 1]; }
-            const next = nl.length ? this.begin(nl, nr) : null; // the network hears this piece while the one before is put together
-            if (job) await flush(job, false);
-            job = next;
             l = nl.slice(step); r = nr.slice(step);
+            if (nl.length) queue.push(this.begin(nl, nr)); // may give its arrays away to another thread
+            while (queue.length > this.ahead || (last && queue.length)) await flush(queue.shift(), last && !queue.length);
         }
-        if (job) await flush(job, true);
         return done;
     }
 }
 
-module.exports = { Separator, FFT, RATE, SEG, OVERLAP, MUSIC, SPEECH, EFFECTS };
+module.exports = { Separator, separatePiece, FFT, RATE, SEG, OVERLAP, MUSIC, SPEECH, EFFECTS };

@@ -6,6 +6,7 @@
 const fs = require("fs");
 const path = require("path");
 const { fork, spawn } = require("child_process");
+const { LiveSound } = require("./music-live");
 
 const SUFFIX = { effects: " (بدون موسيقى)", speech: " (كلام فقط)" };
 const real = (p) => p.replace("app.asar" + path.sep, "app.asar.unpacked" + path.sep); // files other programs open
@@ -29,11 +30,11 @@ function duration(bin, src) {
     });
 }
 
-/* opts: { bin: ffmpeg, fallbackDir, env, log } */
+/* opts: { bin: ffmpeg, fallbackDir, liveDir: for the sound played while the copy is being made, env, log } */
 class MusicRemover {
     constructor(opts) { this.o = { log() {}, ...opts }; this.job = null; }
 
-    /* -> path of the film without music. onProgress({ pct, left }): percent done, seconds left (null at first) */
+    /* -> path of the film without music. onProgress({ pct, left, ready }): percent done, seconds left (null at first), seconds that can be played now */
     async start(src, mode, onProgress) {
         if (!SUFFIX[mode]) throw new Error("bad mode");
         if (typeof src !== "string" || !fs.existsSync(src)) throw new Error("file not found");
@@ -57,7 +58,13 @@ class MusicRemover {
         if (free.bavail * free.bsize < fs.statSync(src).size * 1.05 + 50e6) throw new Error("no space");
         const total = await duration(bin, src);
         if (job.cancelled) throw new Error("cancelled");
-        log("music: start", mode, Math.round(total) + "s");
+        const { liveDir } = this.o;
+        if (liveDir && total && total < 6 * 3600) { // only when the disk has room for it too
+            fs.mkdirSync(liveDir, { recursive: true });
+            const room = fs.statfsSync(liveDir);
+            if (room.bavail * room.bsize > fs.statSync(src).size * 1.05 + total * 176400 + 500e6) job.live = new LiveSound(path.join(liveDir, "live-" + process.pid + "-" + Date.now() + ".pcm"), total);
+        }
+        log("music: start", mode, Math.round(total) + "s", job.live ? "live" : "");
         try {
             await new Promise((resolve, reject) => {
                 const child = job.child = fork(path.join(__dirname, "music-job.js"), [], { env: { ...process.env, ...this.o.env, ELECTRON_RUN_AS_NODE: "1" }, stdio: ["ignore", "ignore", "pipe", "ipc"] });
@@ -66,8 +73,9 @@ class MusicRemover {
                 child.stderr.on("data", (d) => { err = (err + d).slice(-1000); });
                 child.on("message", (m) => {
                     if (m.sec === undefined) { result = m; return; }
+                    if (job.live) job.live.update(m.sec);
                     const part = total ? Math.min(0.99, m.sec / total) : 0, spent = (Date.now() - began) / 1000;
-                    if (job.onProgress) job.onProgress({ pct: Math.floor(part * 100), left: part > 0.005 ? Math.round(spent * (1 - part) / part) : null });
+                    if (job.onProgress) job.onProgress({ pct: Math.floor(part * 100), left: part > 0.005 ? Math.round(spent * (1 - part) / part) : null, ready: job.live ? m.sec : 0 });
                 });
                 child.on("error", reject);
                 child.on("close", (code) => {
@@ -75,7 +83,7 @@ class MusicRemover {
                     else if (result && result.ok) resolve();
                     else reject(new Error((result && result.error) || err || "stopped with " + code));
                 });
-                child.send({ bin, model: real(path.join(__dirname, "models", "mrx.int8.onnx")), src, tmp, speechOnly: mode === "speech" });
+                child.send({ bin, model: real(path.join(__dirname, "models", "mrx.int8.onnx")), src, tmp, live: job.live ? job.live.file : null, speechOnly: mode === "speech" });
             });
             fs.renameSync(tmp, out);
             log("music: done");
@@ -85,6 +93,11 @@ class MusicRemover {
             // ffmpeg may hold the file for a moment after it is killed
             await fs.promises.rm(tmp, { force: true, maxRetries: 10, retryDelay: 200 }).catch(() => {});
             throw e;
+        } finally {
+            if (job.live) {
+                job.live.update(0, true);
+                fs.promises.rm(job.live.file, { force: true, maxRetries: 10, retryDelay: 500 }).catch(() => {}); // or with the folder when the app closes
+            }
         }
     }
 

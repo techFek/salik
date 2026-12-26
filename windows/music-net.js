@@ -1,16 +1,23 @@
-/* Worker thread that runs the music-removal network, so the signal processing goes on beside it. */
+/* Worker thread: takes the music out of one piece at a time (music-job.js runs several of these side by side). */
 const { parentPort, workerData } = require("worker_threads");
 const ort = require("onnxruntime-node");
+const { separatePiece } = require("./music-separator");
 
-const session = ort.InferenceSession.create(workerData.model, { intraOpNumThreads: workerData.threads, enableCpuMemArena: false });
+// one thread each: whole pieces side by side use the processor better than one piece spread over it
+const session = ort.InferenceSession.create(workerData.model, { intraOpNumThreads: 1, enableCpuMemArena: false });
 session.catch(() => {}); // each request below reports it
 
-parentPort.on("message", async ({ id, feeds }) => {
+async function infer(feeds) {
+    const tensors = {}, masks = {};
+    for (const [k, v] of Object.entries(feeds)) tensors[k] = new ort.Tensor("float32", v.data, v.dims);
+    const res = await (await session).run(tensors);
+    for (const k of Object.keys(res)) masks[k] = res[k].data;
+    return masks;
+}
+
+parentPort.on("message", async (piece) => {
     try {
-        const s = await session, tensors = {};
-        for (const [k, v] of Object.entries(feeds)) tensors[k] = new ort.Tensor("float32", v.data, v.dims);
-        const res = await s.run(tensors), masks = {};
-        for (const k of Object.keys(res)) masks[k] = Float32Array.from(res[k].data);
-        parentPort.postMessage({ id, masks }, Object.values(masks).map((m) => m.buffer));
-    } catch (e) { parentPort.postMessage({ id, error: String((e && e.message) || e) }); }
+        const out = await separatePiece(infer, piece);
+        parentPort.postMessage({ out }, out.map((c) => c.buffer));
+    } catch (e) { parentPort.postMessage({ error: String((e && e.message) || e) }); }
 });

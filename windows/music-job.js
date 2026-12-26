@@ -8,14 +8,14 @@ const fs = require("fs");
 const os = require("os");
 const path = require("path");
 const { spawn } = require("child_process");
-const { Worker } = require("worker_threads");
+const { Pool } = require("./music-pool");
 const { Separator, RATE, SPEECH, EFFECTS } = require("./music-separator");
 
 try { os.setPriority(os.constants.priority.PRIORITY_BELOW_NORMAL); } catch (_) {} // the film playing meanwhile comes first
 
 const kids = new Set();
-let worker = null;
-function quit(code) { for (const k of kids) { try { k.kill("SIGKILL"); } catch (_) {} } process.exit(code); }
+/* Not process.exit(): it can hang for good while onnxruntime's threads shut down. */
+function quit(code) { for (const k of kids) { try { k.kill("SIGKILL"); } catch (_) {} } process.exitCode = code; process.kill(process.pid, "SIGKILL"); }
 
 function ffmpeg(bin, args, stdio) {
     const p = spawn(bin, ["-hide_banner", "-nostdin", "-v", "error", ...args], { windowsHide: true, stdio });
@@ -66,21 +66,7 @@ function reader(stream) {
     };
 }
 
-function network(model) {
-    const threads = Math.max(1, Math.min(4, Math.floor(os.cpus().length / 2))); // more is not faster, and the PC stays usable
-    worker = new Worker(path.join(__dirname, "music-net.js"), { workerData: { model, threads } });
-    const waiting = new Map();
-    let next = 1;
-    worker.on("message", ({ id, masks, error }) => { const w = waiting.get(id); waiting.delete(id); error ? w.reject(new Error(error)) : w.resolve(masks); });
-    worker.on("error", (e) => { for (const w of waiting.values()) w.reject(e); waiting.clear(); });
-    return (feeds) => new Promise((resolve, reject) => {
-        const id = next++;
-        waiting.set(id, { resolve, reject });
-        worker.postMessage({ id, feeds }, Object.values(feeds).map((f) => f.data.buffer));
-    });
-}
-
-async function run({ bin, model, src, tmp, speechOnly }) {
+async function run({ bin, model, src, tmp, live, speechOnly }) {
     let subtitles = true;
     if (await canWrite(bin, src, tmp, true)) {
         subtitles = false;
@@ -98,8 +84,17 @@ async function run({ bin, model, src, tmp, speechOnly }) {
             await Promise.race([new Promise((r) => enc.stdin.once("drain", r)), enc.done]);
         }
     };
-    const separator = new Separator(network(model), speechOnly ? [SPEECH] : [SPEECH, EFFECTS]);
-    const samples = await separator.stream(reader(dec.stdout), write, (sec) => process.send({ sec }));
+    const pool = new Pool(model), liveFd = live ? fs.openSync(live, "w") : null;
+    const both = async (samples) => {
+        if (liveFd !== null) { // what the player plays meanwhile (music-live.js)
+            const pcm = new Int16Array(samples.length);
+            for (let i = 0; i < pcm.length; i++) pcm[i] = Math.max(-32768, Math.min(32767, Math.round(samples[i] * 32767)));
+            fs.writeSync(liveFd, Buffer.from(pcm.buffer));
+        }
+        await write(samples);
+    };
+    const separator = new Separator((piece) => pool.run(piece), speechOnly ? [SPEECH] : [SPEECH, EFFECTS], pool.size);
+    const samples = await separator.stream(reader(dec.stdout), both, (sec) => process.send({ sec }));
     await dec.done;
     if (!samples) throw new Error("no sound in this file");
     enc.stdin.end();
