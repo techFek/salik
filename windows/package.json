@@ -13,7 +13,8 @@
     "dist": "node copy-shared.js && electron-builder --win --x64 --publish never"
   },
   "dependencies": {
-    "ffmpeg-static": "^5.2.0"
+    "ffmpeg-static": "^5.2.0",
+    "onnxruntime-node": "^1.31.1"
   },
   "devDependencies": {
     "electron": "https://github.com/castlabs/electron-releases#v39.8.10+wvcus",
@@ -27,13 +28,20 @@
       "main.js",
       "updater.js",
       "google-signin.js",
+      "music-*.js",
+      "models/**/*",
       "preload-home.js",
       "preload-platform.js",
       "preload-detector.js",
       "assets/**/*",
-      "package.json"
+      "package.json",
+      "!node_modules/onnxruntime-node/bin/*/{darwin,linux}/**",
+      "!node_modules/onnxruntime-node/bin/*/win32/arm64/**",
+      "!node_modules/onnxruntime-node/bin/*/win32/x64/{DirectML,dxcompiler}.dll"
     ],
     "asarUnpack": [
+      "models/**",
+      "node_modules/onnxruntime-node/**",
       "node_modules/ffmpeg-static/**"
     ],
     "win": {

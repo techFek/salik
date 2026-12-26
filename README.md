@@ -79,6 +79,7 @@ The amber part of the timeline is the filtered segment. A blur can also cover **
 - 🖥️ The **same app** as Android TV: the same catalog, title pages and settings.
 - 🌐 Every platform (Netflix, Shahid, YouTube…) opens in its own window inside the app, with Salik's filtering. A **Back to Salik** button (or Alt+Home) returns to the catalog.
 - 📁 **Watch from a file on your computer**: play a movie or a season from your drive with the title's filters, plus a **No sound?** button that fixes the audio with ffmpeg.
+- 🔇 **Remove music** from a film on your computer: Salik makes a copy next to the original with the speech only, or the speech and sound effects. It runs on your computer and nothing is uploaded. A long film takes a while, and the result isn't perfect: traces of music can remain.
 - 🧪 **Experimental**: hide women, men or sexual scenes on YouTube, Dailymotion and Stremio, like on Android.
 
 **Privacy**
@@ -126,7 +127,7 @@ Salik is and will always be free. Donations are **optional** and are not commerc
 
 ### License
 
-[MIT](LICENSE). The Windows app bundles ffmpeg from [ffmpeg-static](https://github.com/eugeneware/ffmpeg-static) (GPL). YouTube skip times are SponsorBlock data, under [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/). The experimental face detection uses [Human](https://github.com/vladmandic/human) (MIT) and its models (Apache 2.0).
+[MIT](LICENSE). The Windows app bundles ffmpeg from [ffmpeg-static](https://github.com/eugeneware/ffmpeg-static) (GPL), and removes music with [MRX](https://github.com/merlresearch/cocktail-fork-separation) by MERL (MIT) on [ONNX Runtime](https://onnxruntime.ai) (MIT). YouTube skip times are SponsorBlock data, under [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/). The experimental face detection uses [Human](https://github.com/vladmandic/human) (MIT) and its models (Apache 2.0).
 
 ---
 
@@ -198,6 +199,7 @@ Salik is and will always be free. Donations are **optional** and are not commerc
 - 🖥️ **نفس تطبيق** أندرويد TV: نفس الكتالوج وصفحات الأعمال والإعدادات.
 - 🌐 تفتح كل منصة (نتفليكس، شاهد، يوتيوب…) في نافذة مستقلة داخل البرنامج مع فلترة سالك، وزر **رجوع لسالك** (أو Alt+Home) يعيدك إلى الكتالوج.
 - 📁 **المشاهدة من ملف على جهازك**: شغّل فيلمًا أو موسمًا من الهارد بفلاتر العمل، مع زر **مفيش صوت؟** لإصلاح الصوت عبر ffmpeg.
+- 🔇 **شيل الموسيقى** من فيلم على جهازك: يصنع سالك نسخة بجوار الملف الأصلي فيها الكلام فقط، أو الكلام والمؤثرات. يعمل على جهازك دون رفع أي شيء. الفيلم الطويل يستغرق وقتًا، والنتيجة ليست كاملة: قد يبقى أثر من الموسيقى.
 - 🧪 **تجريبي**: حجب الظهور النسائي أو الرجالي أو المشاهد الجنسية على يوتيوب وDailymotion وStremio، كما في أندرويد.
 
 **الخصوصية**
@@ -218,6 +220,6 @@ Salik is and will always be free. Donations are **optional** and are not commerc
 
 ### الترخيص
 
-[MIT](LICENSE). ويضم برنامج ويندوز ffmpeg من [ffmpeg-static](https://github.com/eugeneware/ffmpeg-static) (GPL). وأوقات التخطي على يوتيوب من بيانات SponsorBlock بترخيص [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/). ويستخدم كشف الوجوه التجريبي مكتبة [Human](https://github.com/vladmandic/human) (MIT) ونماذجها (Apache 2.0).
+[MIT](LICENSE). ويضم برنامج ويندوز ffmpeg من [ffmpeg-static](https://github.com/eugeneware/ffmpeg-static) (GPL)، ويزيل الموسيقى بنموذج [MRX](https://github.com/merlresearch/cocktail-fork-separation) من MERL (MIT) عبر [ONNX Runtime](https://onnxruntime.ai) (MIT). وأوقات التخطي على يوتيوب من بيانات SponsorBlock بترخيص [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/). ويستخدم كشف الوجوه التجريبي مكتبة [Human](https://github.com/vladmandic/human) (MIT) ونماذجها (Apache 2.0).
 
 </div>

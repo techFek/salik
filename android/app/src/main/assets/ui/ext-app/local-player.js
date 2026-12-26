@@ -69,6 +69,18 @@ const STR = {
     noAudio: ["مفيش صوت؟", "No sound?"],
     fixingAudio: ["بنجهّز الصوت… (دقيقة أو اتنين)", "Preparing the audio… (a minute or two)"],
     audioFailed: ["معرفناش نجهّز الصوت للملف ده.", "Couldn't prepare this file's audio."],
+    noMusic: ["شيل الموسيقى", "Remove music"],
+    noMusicAsk: ["سالك هيعمل نسخة جديدة من الفيلم من غير موسيقى، جنب الملف الأصلي. الفيلم الطويل بياخد وقت؛ سيب سالك مفتوح. تحب يسيب إيه؟",
+        "Salik will make a new copy of the film without music, next to the original. A long film takes a while; keep Salik open. What should stay?"],
+    keepEffects: ["الكلام والمؤثرات (ممكن يفضل أثر موسيقى)", "Speech and sound effects (a little music may remain)"],
+    keepSpeech: ["الكلام بس (الأنضف)", "Speech only (cleanest)"],
+    musicWorking: ["بنشيل الموسيقى… {p}%", "Removing the music… {p}%"],
+    minutesLeft: ["فاضل حوالي {m} د", "about {m} min left"],
+    stopIt: ["إلغاء", "Cancel"],
+    musicDone: ["النسخة من غير موسيقى جاهزة: {f}", "The copy without music is ready: {f}"],
+    musicFailed: ["معرفناش نشيل الموسيقى من الملف ده.", "Couldn't remove this file's music."],
+    musicBusy: ["سالك شغال على فيلم تاني؛ استنى لما يخلص أو الغيه.", "Salik is working on another film; wait for it or cancel it."],
+    musicSpace: ["مفيش مساحة كفاية على الهارد للنسخة الجديدة.", "Not enough disk space for the new copy."],
     whatHappened: ["اللي حصل في المشهد اللي اتعدّى:", "What happened in the skipped scene:"],
     orStream: ["أو رابط صفحة فيلم أو فيديو أو بث (URL / mp4 / m3u8 / m3u)", "or any movie page, video, stream or list link (URL / mp4 / m3u8 / m3u)"],
     m3uFile: ["قائمة m3u من جهازك", "An .m3u list from your device"],
@@ -117,7 +129,8 @@ export function playableTitles(library) {
 
 /* Best library title for a file name like "Backrooms.2025.1080p.WEB-DL.mkv" or "Lanterns.S01E02.mkv". */
 export function guessTitle(fileName, titles) {
-    const base = String(fileName || "").replace(/\.[a-z0-9]{2,4}$/i, "");
+    const base = String(fileName || "").replace(/\.[a-z0-9]{2,4}$/i, "")
+        .replace(/ \((بدون موسيقى|كلام فقط)\)$/, ""); // the copies "Remove music" makes
     const ep = base.match(/s(\d{1,2})[ ._-]?e(\d{1,3})/i);
     const words = norm(base.replace(/s\d{1,2}[ ._-]?e\d{1,3}.*$/i, "").replace(/\b(19|20)\d{2}\b.*$/, ""))
         .split(" ").filter((w) => w.length > 1 && !/^(\d{3,4}p|web|dl|bluray|x264|x265|hevc|hdr|aac)$/.test(w));
@@ -361,6 +374,10 @@ export function mountLocalPlayer(root, opts) {
             <div class="lp-cover" id="lp-cover" hidden><b>${T("hidden")}</b><span id="lp-cover-desc"></span></div>
             <div class="lp-badge" id="lp-badge" hidden></div>
             <div class="lp-summary" id="lp-summary" hidden></div>
+            <div class="lp-ask" id="lp-ask" hidden><p>${T("noMusicAsk")}</p>
+              <button class="lp-btn" data-keep="speech" data-nav data-fid="lp-keep-speech">${T("keepSpeech")}</button>
+              <button class="lp-btn" data-keep="effects" data-nav data-fid="lp-keep-effects">${T("keepEffects")}</button>
+              <button class="lp-btn" data-keep="" data-nav data-fid="lp-keep-none">${T("stopIt")}</button></div>
             <div class="lp-bar">
               <button class="lp-btn" id="lp-back" data-nav data-fid="lp-back">← ${T("back")}</button>
               <span class="lp-title" id="lp-title">${esc(t.label)} · ${filters.length ? T("scenes", { n: filters.length }) : T("noFilters")}</span>
@@ -371,6 +388,8 @@ export function mountLocalPlayer(root, opts) {
                 <button class="lp-btn" id="lp-dub-later" data-nav data-fid="lp-dub-later">${T("dubLater")}</button></span>` : ""}
               ${REL ? `<label class="lp-timing">${T("release")}<select class="lp-input lp-small" id="lp-prel" data-nav data-fid="lp-prel"></select></label>` : ""}
               ${o.fixAudio && state.file ? `<button class="lp-btn" id="lp-audio" data-nav data-fid="lp-audio">${T("noAudio")}</button>` : ""}
+              ${o.musicRemover && state.file ? `<button class="lp-btn" id="lp-music" data-nav data-fid="lp-music">${T("noMusic")}</button>
+              <button class="lp-btn" id="lp-music-stop" data-nav data-fid="lp-music-stop" hidden>${T("stopIt")}</button>` : ""}
               ${state.queue && state.qi < state.queue.length - 1 ? `<button class="lp-btn" id="lp-next" data-nav data-fid="lp-next">${T("next")}</button>` : ""}
               <span class="lp-timing">${T("timing")}: <b id="lp-off">${offset.toFixed(1)}</b>
                 <button class="lp-btn" id="lp-earlier" data-nav data-fid="lp-earlier">${T("earlier")}</button>
@@ -522,15 +541,52 @@ export function mountLocalPlayer(root, opts) {
         root.querySelector("#lp-back").addEventListener("click", () => renderSetup());
         root.querySelector("#lp-next")?.addEventListener("click", goNext);
         if (state.queue && state.qi < state.queue.length - 1) video.addEventListener("ended", goNext);
+        /* The film goes on from the same second, from another file. */
+        const swapSource = (url) => {
+            const at = video.currentTime, paused = video.paused;
+            video.addEventListener("loadedmetadata", () => { video.currentTime = at; if (!paused) video.play().catch(() => {}); }, { once: true });
+            video.src = url;
+        };
+        const musicBtn = root.querySelector("#lp-music"), musicStop = root.querySelector("#lp-music-stop"), ask = root.querySelector("#lp-ask");
+        const removeMusic = async (keep) => {
+            const file = state.file, here = () => !destroyed && video && state.file === file && musicBtn.isConnected;
+            const working = (p) => {
+                if (!here()) return;
+                musicBtn.textContent = T("musicWorking", { p: p.pct }) + (p.left ? " · " + T("minutesLeft", { m: Math.max(1, Math.round(p.left / 60)) }) : "");
+            };
+            musicBtn.disabled = true; musicStop.hidden = false; musicStop.disabled = false; working({ pct: 0 });
+            try {
+                const { url, name } = await o.musicRemover.start(file, keep, working);
+                if (!here()) return;
+                swapSource(url);
+                musicBtn.remove(); musicStop.remove(); root.querySelector("#lp-audio")?.remove();
+                toast(T("musicDone", { f: name }));
+            } catch (err) {
+                if (!here()) return;
+                musicBtn.disabled = false; musicBtn.textContent = T("noMusic"); musicStop.hidden = true;
+                const why = String(err && err.message || err);
+                if (!/cancelled/.test(why)) toast(T(/busy/.test(why) ? "musicBusy" : /no space/.test(why) ? "musicSpace" : "musicFailed"));
+            }
+        };
+        musicBtn?.addEventListener("click", () => { ask.hidden = false; ask.querySelector("button").focus(); });
+        musicStop?.addEventListener("click", () => { musicStop.disabled = true; o.musicRemover.cancel(); });
+        ask.addEventListener("click", (e) => {
+            const b = e.target.closest("[data-keep]");
+            if (!b) return;
+            ask.hidden = true;
+            if (b.dataset.keep) removeMusic(b.dataset.keep); else musicBtn.focus();
+        });
+        // back to a film that is still being worked on: show it
+        const running = o.musicRemover && state.file && o.musicRemover.running(state.file);
+        if (running) removeMusic(running);
         root.querySelector("#lp-audio")?.addEventListener("click", async (e) => {
             const btn = e.currentTarget;
             btn.disabled = true; btn.textContent = T("fixingAudio");
-            const at = video.currentTime, file = state.file;
+            const file = state.file;
             try {
                 const url = await o.fixAudio(file);
                 if (!video || state.file !== file) return;
-                video.addEventListener("loadedmetadata", () => { video.currentTime = at; video.play().catch(() => {}); }, { once: true });
-                video.src = url;
+                swapSource(url);
                 btn.remove();
             } catch (err) {
                 btn.disabled = false; btn.textContent = T("noAudio"); toast(T("audioFailed"));
@@ -726,6 +782,10 @@ function injectStyle() {
 .salik-lp select.lp-input { min-width: 200px; }
 .salik-lp .lp-small { padding: 4px 8px; min-width: 0 !important; margin-inline-start: 6px; background: #222; color: #eee; }
 .salik-lp .lp-summary { position: absolute; top: 56px; left: 50%; transform: translateX(-50%); max-width: min(720px, 90vw); background: rgba(15,23,42,.85); color: #fff; padding: 10px 16px; border-radius: 12px; border-inline-start: 4px solid #7dd3c0; line-height: 1.6; pointer-events: none; }
+.salik-lp .lp-ask { position: absolute; top: 50%; left: 50%; transform: translate(-50%,-50%); width: min(520px, 90vw); display: flex; flex-direction: column; gap: 10px; background: rgba(15,23,42,.95); color: #fff; padding: 18px; border-radius: 14px; z-index: 6; }
+.salik-lp .lp-ask[hidden] { display: none; }
+.salik-lp .lp-ask p { margin: 0; line-height: 1.7; }
+.salik-lp .lp-ask .lp-btn { color: #fff; justify-content: center; }
 .salik-lp .lp-summary b { display: block; font-size: .85em; opacity: .85; }
 .salik-lp .lp-toast { position: fixed; bottom: 80px; left: 50%; transform: translateX(-50%); background: #222; color: #fff; padding: 10px 16px; border-radius: 10px; z-index: 10000; max-width: 90vw; text-align: center; }
 `;

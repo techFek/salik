@@ -1,0 +1,10 @@
+mrx.int8.onnx - removes the music from a local film's sound (music-separator.js)
+
+MRX, "The Cocktail Fork Problem: Three-Stem Audio Separation for Real-World Soundtracks" (ICASSP 2022)
+by Darius Petermann, Gordon Wichern, Zhong-Qiu Wang and Jonathan Le Roux.
+Copyright (c) 2023 Mitsubishi Electric Research Laboratories (MERL). MIT License: LICENSE-mrx.txt
+Source: https://github.com/merlresearch/cocktail-fork-separation (checkpoints/default_mrx_pre_trained_weights.pth)
+ONNX export with int8 weights: https://huggingface.co/audiojs/mrx
+SHA-256: d876c92d224f5d8cd2207d528b23369da895a6de71fb24132416fcb16f9f8424
+
+It runs on ONNX Runtime (onnxruntime-node), Copyright (c) Microsoft Corporation, MIT License.
