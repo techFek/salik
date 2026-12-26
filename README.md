@@ -97,7 +97,9 @@ scripts/sync-android.js     Copies the shared files into android/ (--check fails
 shared/filter-core.js       One copy of the categories, keyword matching, title lookup and timing rules
 isolated.script.js          Extension engine (picks the filter to apply, talks to the background)
 main.script.js              Runs in the page: mute, skip, blur, YouTube captions
-subtitle-censor-core.js     Subtitle word lists (main.script.js has its own copy for YouTube captions)
+words.json                  Muted words. The apps download it from main, so a word can change without a release
+scripts/sync-words.js       Checks words.json, and copies it into the two files below as the offline copy
+subtitle-censor-core.js     Cleans subtitles shown on screen (main.script.js: subtitle files and YouTube captions)
 Background.js               Extension service worker: library download, title lookup, SponsorBlock
 app/                        Extension popup (services.js, i18n.js: Arabic RTL / English LTR)
 android/                    Android & Android TV app (Kotlin + WebView)
@@ -120,6 +122,8 @@ node scripts/build-library.js
 node scripts/sync-android.js
 node --test
 ```
+
+**Muted words:** edit `words.json` and commit to `main`. The apps pick it up by themselves (the extension within about half an hour, the others the next time Salik opens). `node scripts/sync-words.js --check` tells you if the file is broken; a broken file is ignored and the apps keep the words they have.
 
 ### Support the project
 

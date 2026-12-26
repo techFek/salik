@@ -67,7 +67,8 @@ function main(argv) {
         console.log("copies are in sync (" + rows.length + " files)");
         return 0;
     }
-    for (const r of rows) {
+    require("./sync-words.js").main([]);   // built-in word lists first: the files copied below hold them
+    for (const r of compare()) {
         if (r.same) continue;
         fs.mkdirSync(path.dirname(r.dstPath), { recursive: true });
         fs.copyFileSync(path.join(ROOT, r.src), r.dstPath);

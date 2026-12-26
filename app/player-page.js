@@ -8,6 +8,7 @@ import { mountLocalPlayer } from "./local-player.js";
     let library = {}, settings = null, disabledStore = {}, lang = LANG;
     if (inExt) {
         await initI18n();
+        S.loadWords();
         lang = LANG;
         [library, settings, disabledStore] = await Promise.all([S.fetchLibrary(), S.getFilterSettings(), S.getDisabledFiltersStore()]);
     } else {

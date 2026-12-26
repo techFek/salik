@@ -229,110 +229,63 @@ const NazafaCensorCore = (function () {
 
     const NAZAFA_SUBTITLE_BLACKLIST = {
         explicit: [
-            "الاستمناء", "استمنى", "لاعق القضبان", "زير النساء", "خصية", "تعري", "ضاجعت", "داعر", "الداعر", "نهود", "شاذ", "الشاذ",
-            "اغتصب", "اغتصبت", "اغتصبوا", "اغتصبو", "يغتصب", "تغتصب", "نغتصب", "اغتصاب", "مغتصب", "مغتصبة", "مغتصبين", "مغتصبون", "rape", "raped", "raping", "rapist", "rapists",
-            "نيك", "ينيك", "متناك", "منيوك", "كس", "طيز", "زب", "عارية",
-            "عاهره", "قحبه", "شرموطه", "لحس", "جماع", "مؤخرات", "مؤخرة", "مثيرة","سافلة","زير نساء","تنام مع","السفلة","عاشر","يعاشر","تعاشر","مثيرات","جذّابة","فاتنة","عشيقة",
-            "العلاقة الجنسية", "العلاقات الجنسية", "المشاهد الجنسية", "الأفعال الجنسية", "الممارسة الجنسية", "الأمور الجنسية", "الاعتداء الجنسي", "التحرش الجنسي", "ممارسة الجنس", "لممارسة الجنس", "يمارس الجنس", "يمارسون الجنس", "يمارسان الجنس", "تمارس الجنس", "تمارسون الجنس", "مارس الجنس", "مارسوا الجنس", "مارست الجنس", "مارسا الجنس", "نمارس الجنس", "أمارس الجنس", "المداعبة", "يضاجع", "اضاجع", "ضاجع", "المؤخرة", "مؤخرتك", "مؤخرتي", "جنسية", "العلاقة الحميمة","الخلاعية", "الخصيتان", "العاهرة","عاهرة",            "fuck", "fucking", "fucked", "fucker", "motherfucker", "pussy", "dick", "cock",
-            "cunt", "blowjob", "handjob", "porn", "horny", "nude", "naked", "boobs", "orgasm",
-            "خرا", "خره", "قحاب", "شراميط", "زق", "جنسي", "عاري", "سكس", "فاجرة",
-            "fucks", "fuckin", "fuckin'", "fuckers", "fuckup", "fuckups", "motherfuckers",
-            "fuckface", "fuckwit", "fuckhead", "fuckery", "fucktard",
-            "dicks", "dickhead", "dickheads", "cocks", "cocksucker", "pussies",
-            "whore", "whores", "whorish", "slut", "sluts", "slutty",
-            "sex", "sexy", "sexual", "nudity", "breasts", "condoms", "penis", "vagina",
-            "butt", "butts", "hot",
-            "قضيب", "ثدي", "واقي ذكري",
-            "sleeping with", "sleep with",
-            "كسمك", "كسمين", "زبر", "زانية", "زاني", "دعارة","غبي", "كس اخت","بدين","الساقطة",
-            "اباحي", "افلام اباحية", "فحش", "فاحشة", "شبق", "مخنث", "المخنثين",
-            "cockhead", "cockblock", "pecker", "whorehouse", "hooker", "hookers", "skank",
-            "vaginal", "pornography", "cum", "jizz", "dildo", "vibrator", "semen", "testicle",
-            "testicles", "scrotum", "rimjob", "gangbang", "threesome", "foursome", "orgy",
-            "masturbate", "jackoff", "jerkoff", "fellatio", "cunnilingus", "muff", "مزز", "مزة"
+            "اغتصب", "اغتصبت", "اغتصبوا", "اغتصبو", "يغتصب", "تغتصب", "نغتصب", "اغتصاب", "مغتصب", "مغتصبة", "مغتصبين", "مغتصبون", "rape", "raped", "raping",
+            "rapist", "rapists", "ينيك", "متناك", "منيوك", "طيز", "زب", "عارية", "الاستمناء", "استمنى", "لاعق القضبان", "عاهره", "قحبه", "شرموطه", "لحس", "جماع",
+            "مؤخرات", "مؤخرة", "سافلة", "زير نساء", "تنام مع", "السفلة", "عاشر", "يعاشر", "تعاشر", "مثيرات", "جذّابة", "فاتنة", "عشيقة", "زير النساء",
+            "العلاقة الجنسية", "العلاقات الجنسية", "المشاهد الجنسية", "الأفعال الجنسية", "الممارسة الجنسية", "الأمور الجنسية", "الاعتداء الجنسي", "التحرش الجنسي",
+            "ممارسة الجنس", "لممارسة الجنس", "يمارس الجنس", "يمارسون الجنس", "يمارسان الجنس", "تمارس الجنس", "تمارسون الجنس", "مارس الجنس", "مارسوا الجنس",
+            "مارست الجنس", "مارسا الجنس", "نمارس الجنس", "أمارس الجنس", "المداعبة", "يضاجع", "اضاجع", "ضاجع", "المؤخرة", "مؤخرتك", "مؤخرتي", "جنسية",
+            "العلاقة الحميمة", "الخلاعية", "الخصيتان", "العاهرة", "عاهرة", "خصية", "تعري", "ضاجعت", "داعر", "الداعر", "fuck", "fucking", "fucked", "fucker",
+            "motherfucker", "pussy", "dick", "cock", "cunt", "blowjob", "handjob", "porn", "horny", "nude", "naked", "boobs", "orgasm", "خرا", "خره", "قحاب",
+            "شراميط", "زق", "جنسي", "عاري", "سكس", "فاجرة", "fucks", "fuckin", "fuckin'", "fuckers", "fuckup", "fuckups", "motherfuckers", "fuckface", "fuckwit",
+            "fuckhead", "fuckery", "fucktard", "dicks", "dickhead", "dickheads", "cocks", "cocksucker", "pussies", "whore", "whores", "whorish", "slut", "sluts",
+            "slutty", "sex", "sexy", "sexual", "nudity", "breasts", "condoms", "penis", "vagina", "butt", "butts", "hot", "نهود", "قضيب", "ثدي", "واقي ذكري", "شاذ",
+            "الشاذ", "sleeping with", "sleep with", "كسمك", "كسمين", "زبر", "زانية", "زاني", "دعارة", "غبي", "كس اخت", "بدين", "الساقطة", "اباحي", "افلام اباحية",
+            "فحش", "فاحشة", "شبق", "مخنث", "المخنثين", "cockhead", "cockblock", "pecker", "whorehouse", "hooker", "hookers", "skank", "vaginal", "pornography",
+            "cum", "jizz", "dildo", "vibrator", "semen", "testicle", "testicles", "scrotum", "rimjob", "gangbang", "threesome", "foursome", "orgy", "masturbate",
+            "jackoff", "jerkoff", "fellatio", "cunnilingus", "muff", "مزز", "مزة", "نيك", "كس", "مثيرة"
         ],
         profanity: [
-            "فشخ", "فشخت", "فشخته", "فشختها", "فشختهم", "فشختك", "فشخنا", "فشخناهم", "فشخناكم", "فشخوا", "فشخو", "فشخوه", "فشخوها", "فشخوهم", "يفشخ", "تفشخ", "نفشخ", "افشخ", "هفشخ", "هيفشخ", "هتفشخ", "هنفشخ", "هيفشخوا", "هتفشخوا", "بيفشخ", "بتفشخ", "بنفشخ", "بيفشخوا", "بتفشخوا", "اتفشخ", "اتفشخت", "اتفشخوا", "يتفشخ", "تتفشخ", "هيتفشخ", "هتتفشخ", "بيتفشخ", "بتتفشخ", "فاشخ", "فاشخة", "فاشخين", "مفشوخ", "مفشوخة", "مفشوخين", "فشخان", "فشخانة", "فشيخ", "الفشخ",
-            "بن الجزمة", "ابن الجزمة", "يخربيت امك", "يا نهار اسود", "يانهار اسود", "نهارك اسود", "يا نهارك اسود", "يا نهار ازرق", "motherfucher",
-            "الخراء", "خراء", "وغدا", "متعاليا",
-            "اغتصب", "اغتصبت", "اغتصبوا", "اغتصبو", "يغتصب", "تغتصب", "نغتصب", "اغتصاب", "مغتصب", "مغتصبة", "مغتصبين", "مغتصبون", "rape", "raped", "raping", "rapist", "rapists",
-            "ابن الكلب", "يا كلب", "حقير", "وسخ", "خول",
-            "ابن الحرام", "يلعن", "لعنه الله", "جعة", "مضاجعة", "الجعة", "لعينة","يلعن","ينعل","الوساخة",
-            "اللعينة", "اللعنة", "اللعين", "لعين","غبي","ابن الرب","حثالة","قبّلني","السافل","متعجرف","ابول","آلهة","تبول",
-            "تفو عليك", "يا حيوان", "روح انقلع", "يشخو", "يا غبي", "الحقير", "يسوع", "المسيح", "الوغد", "وغد", "فحل" , "الفحل","الخرقى","باست","هانومان",
-            "bitch", "asshole", "bastard", "shit", "bullshit",
-            "damn", "goddamn", "jerk", "scumbag", "dumbass", "prick", "douche", "loser",
-            "حيوان", "جبان","الجبناء",
-            "معفن", "معفنة", "نذل", "تافه", "زبالة", "خنزير", "كلب", "كلاب","جحيم",
-            "لعنة", "ملعون", "ملاعين",
-            "effing", "effin", "effin'", "freaking", "freakin", "freakin'", "frigging", "friggin", "friggin'",
-            "shits", "shitty", "shitting", "shittin'", "shithead", "shitheads", "bullshitting",
-            "horseshit", "shitfaced", "shite",
-            "ass", "asses", "assholes", "jackass", "jackasses", "dumbasses", "badass", "hardass",
-            "asswipe", "arse", "arsehole",
-            "bitches", "bitchy", "bitching", "bitchin'",
-            "bastards",
-            "damned", "damnit", "dammit", "damning", "goddammit", "goddamnit", "hell", "helluva",
-            "godawful", "jesus", "christ", "lord",
-            "pisses", "pissed", "pissing", "pissy", "pissin'", "piss",
-            "crap", "craps", "crappy",
-            "pricks", "twat", "twats", "wank", "wanker", "wankers", "wanking", "wankin'",
-            "douchebag", "douchebags",
-            "bloody", "bugger", "buggered", "bollocks", "tosser", "git", "minger", "plonker",
-            "wtf", "stfu", "gtfo", "omfg", "af",
-            "jerks", "losers",
-            "freak", "freaks", "pathetic", "lame", "lowlife", "creep",
-            "حثالة", "فاشل", "منحرف", "هراء",
-            "عرص", "عرصة", "قواد", "ديوث", "ابن الزانية", "بنت الزانية","فساء","براز","غائط",
-            "يلعن أبوك", "العن أبوك", "الله يخرب بيتك", "يخرب بيتك", "تيس", "زفت", "طظ",
-            "قرف", "مقرف", "مقرفة", "خرابيط", "معتوه", "معتوهة",
-            "سمج", "سمجة", "فاجر", "وسخة","بهيمة", "وقح", "وقحة","غباء", "التبويل",
-            "قليل الأدب", "عديم الأدب",
-            "والنبي", "بجاه النبي", "بحق النبي",
-            "وحياتك", "وحياتي", "وحياته", "وحياتها", "وحياتنا", "وحياتكم",
-            "وحياة أمي", "وحياة ابويا", "وحياة ماما", "وحياة بابا",
-            "وشرفي", "وشرفك", "وشرفه", "وأمانة",
-            "بحق السماء", "بحق الجحيم",
-            "shitface", "shitcan", "shitfit", "asshat", "assclown", "assmonkey", "assmunch", "fugly",
-            "حولة", "ندل", "سافل", "جبان", "جبانة",
-            "أوسخ", "وساخة", "الوساخة",
-            "ياللهوي", "والنعمة", "بالذمة", "بذمتك", "بزمتك",
-            "يا نهار اسود", "يا يوم اسود", "نهارك اسود", "نهار ابوك اسود", "يا لهوي",
-            "وحياة امك", "وحياة ابوك", "وحياة ابني", "ورحمة ابويا",
-            "يارب ياخدك", "ربنا ياخدك", "روح امك", "بتاع النسوان",
-            "يا دون", "ابن الدون", "ابن دون", "ولاد الجزمة",
-            "سفلة", "يخربيتك", "يحرقك",
-            "shithole", "shitholes", "shitload", "shitloads", "shitstorm", "shitshow", "shitshows",
-            "shitless", "batshit", "dogshit", "chickenshit", "apeshit", "shitbag", "shitbags",
-            "shitlist", "shitton", "holyshit", "shitpost", "shitposting", "shitstain",
-            "قبيح", "قبيحة","تبول","التبول","بائس","بلطجي",
-            "كريشنا", "فيشنو", "شيفا", "براهما", "غانيش", "هانومان", "كالي", "لاكشمي", "دورغا", "إندرا", "راما", "سرسواتي",
-            "اللات", "العزى", "مناة", "هبل"
+            "فشخ", "فشخت", "فشخته", "فشختها", "فشختهم", "فشختك", "فشخنا", "فشخناهم", "فشخناكم", "فشخوا", "فشخو", "فشخوه", "فشخوها", "فشخوهم", "يفشخ", "تفشخ", "نفشخ",
+            "افشخ", "هفشخ", "هيفشخ", "هتفشخ", "هنفشخ", "هيفشخوا", "هتفشخوا", "بيفشخ", "بتفشخ", "بنفشخ", "بيفشخوا", "بتفشخوا", "اتفشخ", "اتفشخت", "اتفشخوا", "يتفشخ",
+            "تتفشخ", "هيتفشخ", "هتتفشخ", "بيتفشخ", "بتتفشخ", "فاشخ", "فاشخة", "فاشخين", "مفشوخ", "مفشوخة", "مفشوخين", "فشخان", "فشخانة", "فشيخ", "الفشخ",
+            "بن الجزمة", "ابن الجزمة", "يخربيت امك", "يا نهار اسود", "يانهار اسود", "نهارك اسود", "يا نهارك اسود", "يا نهار ازرق", "motherfucher", "اغتصب", "اغتصبت",
+            "اغتصبوا", "اغتصبو", "يغتصب", "تغتصب", "نغتصب", "اغتصاب", "مغتصب", "مغتصبة", "مغتصبين", "مغتصبون", "rape", "raped", "raping", "rapist", "rapists",
+            "ابن الكلب", "يا كلب", "حقير", "وسخ", "خول", "ابن الحرام", "يلعن", "لعنه الله", "جعة", "مضاجعة", "الجعة", "لعينة", "ينعل", "الوساخة", "الخراء", "خراء",
+            "اللعينة", "اللعنة", "اللعين", "لعين", "غبي", "ابن الرب", "حثالة", "قبّلني", "السافل", "متعجرف", "ابول", "آلهة", "تبول", "تفو عليك", "يا حيوان",
+            "روح انقلع", "يشخو", "يا غبي", "الحقير", "يسوع", "المسيح", "الوغد", "وغد", "فحل", "الفحل", "الخرقى", "باست", "هانومان", "bitch", "asshole", "bastard",
+            "shit", "bullshit", "damn", "goddamn", "jerk", "scumbag", "dumbass", "prick", "douche", "loser", "حيوان", "جبان", "الجبناء", "معفن", "معفنة", "نذل",
+            "تافه", "زبالة", "خنزير", "كلب", "كلاب", "جحيم", "لعنة", "ملعون", "ملاعين", "effing", "effin", "effin'", "freaking", "freakin", "freakin'", "frigging",
+            "friggin", "friggin'", "shits", "shitty", "shitting", "shittin'", "shithead", "shitheads", "bullshitting", "horseshit", "shitfaced", "shite", "ass",
+            "asses", "assholes", "jackass", "jackasses", "dumbasses", "badass", "hardass", "asswipe", "arse", "arsehole", "bitches", "bitchy", "bitching",
+            "bitchin'", "bastards", "damned", "damnit", "dammit", "damning", "goddammit", "goddamnit", "hell", "helluva", "godawful", "jesus", "christ", "lord",
+            "pisses", "pissed", "pissing", "pissy", "pissin'", "piss", "crap", "craps", "crappy", "pricks", "twat", "twats", "wank", "wanker", "wankers", "wanking",
+            "wankin'", "douchebag", "douchebags", "bloody", "bugger", "buggered", "bollocks", "tosser", "git", "minger", "plonker", "wtf", "stfu", "gtfo", "omfg",
+            "af", "jerks", "losers", "freak", "freaks", "pathetic", "lame", "lowlife", "creep", "فاشل", "منحرف", "هراء", "عرص", "عرصة", "قواد", "ديوث",
+            "ابن الزانية", "بنت الزانية", "فساء", "براز", "غائط", "وغدا", "متعاليا", "يلعن أبوك", "العن أبوك", "الله يخرب بيتك", "يخرب بيتك", "تيس", "زفت", "طظ",
+            "قرف", "مقرف", "مقرفة", "خرابيط", "معتوه", "معتوهة", "سمج", "سمجة", "فاجر", "وسخة", "بهيمة", "وقح", "وقحة", "غباء", "التبويل", "قليل الأدب",
+            "عديم الأدب", "والنبي", "بجاه النبي", "بحق النبي", "وحياتك", "وحياتي", "وحياته", "وحياتها", "وحياتنا", "وحياتكم", "وحياة أمي", "وحياة ابويا",
+            "وحياة ماما", "وحياة بابا", "وشرفي", "وشرفك", "وشرفه", "وأمانة", "بحق السماء", "بحق الجحيم", "shitface", "shitcan", "shitfit", "asshat", "assclown",
+            "assmonkey", "assmunch", "fugly", "حولة", "ندل", "سافل", "جبانة", "أوسخ", "وساخة", "ياللهوي", "والنعمة", "بالذمة", "بذمتك", "بزمتك", "يا يوم اسود",
+            "نهار ابوك اسود", "يا لهوي", "وحياة امك", "وحياة ابوك", "وحياة ابني", "ورحمة ابويا", "يارب ياخدك", "ربنا ياخدك", "روح امك", "بتاع النسوان", "يا دون",
+            "ابن الدون", "ابن دون", "ولاد الجزمة", "سفلة", "يخربيتك", "يحرقك", "shithole", "shitholes", "shitload", "shitloads", "shitstorm", "shitshow",
+            "shitshows", "shitless", "batshit", "dogshit", "chickenshit", "apeshit", "shitbag", "shitbags", "shitlist", "shitton", "holyshit", "shitpost",
+            "shitposting", "shitstain", "قبيح", "قبيحة", "التبول", "بائس", "بلطجي", "كريشنا", "فيشنو", "شيفا", "براهما", "غانيش", "كالي", "لاكشمي", "دورغا", "إندرا",
+            "راما", "سرسواتي", "اللات", "العزى", "مناة", "هبل"
         ],
         insults: [
-            "ابن المجنونة", "ابن الصرمة", "ابن الشمامة", "واطي", "واطية", "نجس", "scum",
-            "idiot", "stupid", "moron", "idiots", "idiotic", "stupidity", "morons", "moronic",
-            "dumb", "dumber", "dumbest", "dummy", "dummies", "retard", "retarded", "imbecile",
-            "imbeciles", "fool", "fools", "foolish", "dope", "dopes", "nitwit", "nitwits",
-            "twit", "twits",
-            "غبي", "غبية", "اغبياء", "احمق", "حمقاء", "حمار", "حمير", "عبيط", "عبيطة", "عبطاء",
-            "حمقى", "هبلة", "اهبل", "أهبل", "بله", "ابله", "بلهاء", "أخرق", "متخلف", "متخلفة",
-            "غبيا", "ساذج", "ساذجة"
+            "ابن المجنونة", "ابن الصرمة", "ابن الشمامة", "واطي", "واطية", "نجس", "scum", "idiot", "stupid", "moron", "idiots", "idiotic", "stupidity", "morons",
+            "moronic", "dumb", "dumber", "dumbest", "dummy", "dummies", "retard", "retarded", "imbecile", "imbeciles", "fool", "fools", "foolish", "dope", "dopes",
+            "nitwit", "nitwits", "twit", "twits", "غبي", "غبية", "اغبياء", "احمق", "حمقاء", "حمار", "حمير", "عبيط", "عبيطة", "عبطاء", "حمقى", "هبلة", "اهبل", "أهبل",
+            "بله", "ابله", "بلهاء", "أخرق", "متخلف", "متخلفة", "غبيا", "ساذج", "ساذجة"
         ],
         substance: [
-            "سجائر",
-            "مخدرات", "المخدرات", "حشيش", "الحشيش", "كوكايين", "هيروين", "حبوب مخدره","الخمور","المنشطات","شامبانيا",
-            "مسكرات", "خمر", "كحول", "بيره", "سكران", "ثمل", "نخب", "مخدر", "نشوة", "جرعة زايده",
-            "cocaine", "heroin", "marijuana", "weed", "meth", "drugs", "overdose",
-            "alcohol", "whiskey", "vodka", "drunk", "cannabis", "narcotics", "cocaine high",
-            "beer",
-            "بانجو", "استروكس", "ترامادول", "فودكا", "نبيذ", "ويسكي", "حشاش",
-            "wine", "whisky", "rum", "tequila", "gin", "hashish", "opium", "ecstasy", "lsd",
-            "cigarette", "cigarettes", "cigs", "narcotic", "stoned", "junkie", "addict", "addicts",
-            "خمور", "طرشة", "مسطول", "مسطولة", "مبرشم", "مبرشمة",
-            "شمبانيا", "براندي", "كونياك", "موهيتو", "مارتيني", "بوربون", "ليكيور", "سيدر", "مشروب روحي",
-            "مارجوانا", "ماريغوانا", "افيون", "اكستاسي", "امفيتامين", "ميثامفيتامين",
-            "كريستال ميث", "شبو", "قنب"
+            "حشيش", "الحشيش", "كوكايين", "هيروين", "حبوب مخدره", "الخمور", "المنشطات", "شامبانيا", "سجائر", "مسكرات", "خمر", "كحول", "بيره", "سكران", "ثمل", "نخب",
+            "مخدر", "نشوة", "جرعة زايده", "cocaine", "heroin", "marijuana", "weed", "meth", "drugs", "overdose", "alcohol", "whiskey", "vodka", "drunk", "cannabis",
+            "narcotics", "cocaine high", "beer", "بانجو", "استروكس", "ترامادول", "فودكا", "نبيذ", "ويسكي", "حشاش", "wine", "whisky", "rum", "tequila", "gin",
+            "hashish", "opium", "ecstasy", "lsd", "cigarette", "cigarettes", "cigs", "narcotic", "stoned", "junkie", "addict", "addicts", "خمور", "طرشة", "مسطول",
+            "مسطولة", "مبرشم", "مبرشمة", "شمبانيا", "براندي", "كونياك", "موهيتو", "مارتيني", "بوربون", "ليكيور", "سيدر", "مشروب روحي", "مارجوانا", "ماريغوانا",
+            "افيون", "اكستاسي", "امفيتامين", "ميثامفيتامين", "كريستال ميث", "شبو", "قنب", "مخدرات", "المخدرات"
         ]
     };
 
@@ -376,9 +329,10 @@ const NazafaCensorCore = (function () {
     const ARABIC_ATTACHED_PREFIX_NO_KAF = "(?:[وفبل])?(?:ال)?";
     const NOT_WITH_KAF_TERMS = new Set(["بيره"].map(normalizeArabicTerm));
 
+    function buildCategoryRegex(lists) {
     const CATEGORY_REGEX = {};
-    Object.keys(NAZAFA_SUBTITLE_BLACKLIST).forEach((cat) => {
-        const rawTerms = NAZAFA_SUBTITLE_BLACKLIST[cat].map((t) => normalizeArabicTerm(t));
+    Object.keys(lists).forEach((cat) => {
+        const rawTerms = lists[cat].map((t) => normalizeArabicTerm(t));
         const originalTerms = new Set(rawTerms);
         const tExpandedTerms = new Set();
         rawTerms.forEach((t) => {
@@ -429,6 +383,20 @@ const NazafaCensorCore = (function () {
             "gu"
         );
     });
+    return CATEGORY_REGEX;
+    }
+
+    let CATEGORY_REGEX = buildCategoryRegex(NAZAFA_SUBTITLE_BLACKLIST);
+
+    /* Takes words.json (already parsed). Anything wrong with it: false, and the current words stay. */
+    function setWords(data) {
+        try {
+            const lists = globalThis.SalikFilterCore.wordListsFor(data, "subtitleFiles");
+            if (!lists) return false;
+            CATEGORY_REGEX = buildCategoryRegex(lists);
+            return true;
+        } catch (e) { return false; }
+    }
 
     function isCategoryEnabled(category) {
         const langSubs = Object.assign({}, nazafaSubSettings.language || {});
@@ -536,8 +504,13 @@ const NazafaCensorCore = (function () {
         return out;
     }
 
-    return { censorText, normalizeText, normalizeArabicTerm };
+    return { censorText, setWords, normalizeText, normalizeArabicTerm };
 })();
+
+window.addEventListener("message", (event) => {
+    if (!event.data || event.data.type !== "NAZAFA_WORDS" || !nazafaTrusted(event)) return;
+    NazafaCensorCore.setWords(event.data.words);
+});
 
 const looksLikeSubtitleUrl = (url) => {
     if (/\.(vtt|ttml|dfxp|srt|xml)(\?|$)/i.test(url)) return true;

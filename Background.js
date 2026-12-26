@@ -98,6 +98,23 @@ async function fetchAuthenticatedLibrary() {
 }
 
 
+/* Muted words (words.json) -> chrome.storage.local, where the pages read them (isolated.script.js). A failed or broken download changes nothing. */
+let __salikWordsTriedAt = 0;
+async function salikRefreshWords() {
+    const maxAge = (SALIK_CONFIG.LIBRARY_CACHE_MINUTES || 30) * 60 * 1000;
+    if (Date.now() - __salikWordsTriedAt < maxAge) return;
+    __salikWordsTriedAt = Date.now();
+    try {
+        const saved = await chrome.storage.local.get(["salikWords", "salikWordsAt"]);   // the service worker restarts often
+        if (saved.salikWords && Date.now() - saved.salikWordsAt < maxAge) return;
+        const words = await SalikFilterCore.downloadWords();
+        const items = { salikWordsAt: Date.now() };
+        if (JSON.stringify(saved.salikWords) !== JSON.stringify(words)) items.salikWords = words;
+        await chrome.storage.local.set(items);
+    } catch (e) { console.warn("Salik: words.json not updated:", e && e.message); }
+}
+salikRefreshWords(); // every time the service worker starts
+
 /* YouTube skip segments from SponsorBlock (sponsor.ajay.app). Only a 4-char hash prefix of the video id is sent. */
 const __salikSbCache = new Map();
 async function nazafaFetchSponsorBlock(prefix, categories) {
@@ -151,6 +168,7 @@ chrome.alarms.onAlarm.addListener((alarm) => {
 });
 
 chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
+    salikRefreshWords();
 
     // محتوى السكربتات لسه بيسأل عن الاشتراك: دايماً مفعّل (التطبيق مجاني)
     if (request.type === "GET_SUBSCRIPTION_STATUS") {

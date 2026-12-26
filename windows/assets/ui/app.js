@@ -3,7 +3,7 @@ import {
   getFilterSettings, setGroupEnabled, setSubcategoryEnabled,
   getSubtitleCensorEnabled, setSubtitleCensorEnabled, getYtAutoMuteEnabled, setYtAutoMuteEnabled,
   getYtSkip, setYtSkipOption, YT_SKIP_OPTIONS,
-  getDisabledFiltersStore, getUrlForPlatform, setCommunityUnverified,
+  getDisabledFiltersStore, loadWords, getUrlForPlatform, setCommunityUnverified,
   SEVERITY_META, getSeverityLevel
 } from "./ext-app/services.js";
 import { LANG, t as extT, localizeLibrary } from "./ext-app/i18n.js";
@@ -1234,6 +1234,7 @@ $rail.addEventListener("focusout", () => setTimeout(() => { if (!$rail.contains(
 $rail.addEventListener("click", (e) => { if (e.target.closest(".rail-item")) setTimeout(() => $rail.classList.remove("open"), 0); });
 
 (async function boot() {
+  loadWords();
   document.querySelectorAll(".rail-item").forEach((b) => {
     b.setAttribute("data-fid", "rail-" + b.dataset.route);
     b.querySelector("span:last-child").textContent = T(b.dataset.route);

@@ -805,7 +805,71 @@
         return { ok: errors.length === 0, errors };
     }
 
+    /*
+     * words.json: the muted-word lists, downloaded from GitHub so a word can change without a release.
+     * Each censor (subtitle-censor-core.js, main.script.js) has a built-in copy and keeps it when this returns null.
+     */
+    const WORDS_URL = "https://raw.githubusercontent.com/techFek/salik/main/words.json";
+    const WORD_CATEGORIES = ["explicit", "profanity", "insults", "substance"];
+    const WORD_EXTRAS = { subtitleFiles: "subtitle_files_only", onScreen: "on_screen_only" };
+
+    /* Two letters at least: a shorter or empty entry would match pieces of ordinary words. */
+    function isMutedWord(w) {
+        return typeof w === "string" && w === w.trim() && w.length <= 60 && (w.match(/[\p{L}\p{N}]/gu) || []).length >= 2;
+    }
+
+    function validateWords(data) {
+        const errors = [];
+        const isObj = (o) => !!o && typeof o === "object" && !Array.isArray(o);
+        if (!isObj(data)) return ["not an object"];
+        if (data.format !== 1) errors.push("format must be 1");
+        const checkList = (list, where) => {
+            if (!Array.isArray(list) || !list.length) { errors.push(where + ": must be a list with at least one word"); return; }
+            if (list.length > 5000) errors.push(where + ": too many words");
+            list.forEach((w, i) => { if (!isMutedWord(w)) errors.push(where + "[" + i + "]: bad word " + JSON.stringify(w)); });
+        };
+        WORD_CATEGORIES.forEach((c) => checkList(data[c], c));
+        Object.values(WORD_EXTRAS).forEach((k) => {
+            if (data[k] === undefined) return;
+            if (!isObj(data[k])) { errors.push(k + ": must be an object"); return; }
+            Object.keys(data[k]).forEach((c) => {
+                if (!WORD_CATEGORIES.includes(c) && c !== "youtubeExtra") errors.push(k + ": unknown list " + c);
+                else if (!Array.isArray(data[k][c]) || data[k][c].length) checkList(data[k][c], k + "." + c);
+            });
+        });
+        const known = ["format"].concat(WORD_CATEGORIES, Object.values(WORD_EXTRAS));
+        Object.keys(data).forEach((k) => { if (!known.includes(k) && k[0] !== "_") errors.push("unknown list " + k); });
+        return errors;
+    }
+
+    /* The lists of one censor ("subtitleFiles" or "onScreen"), or null when the file is broken in any way. */
+    function wordListsFor(data, which) {
+        if (validateWords(data).length) return null;
+        const extra = data[WORD_EXTRAS[which]] || {};
+        const out = {};
+        WORD_CATEGORIES.concat("youtubeExtra").forEach((c) => {
+            const list = (data[c] || []).concat(extra[c] || []);
+            if (list.length) out[c] = Array.from(new Set(list));
+        });
+        return out;
+    }
+
+    /* Downloads and checks words.json. Rejects when it is unreachable or broken, so a saved good copy is never replaced by a bad one. */
+    async function downloadWords(fetchFn) {
+        const ctrl = typeof AbortController === "function" ? new AbortController() : null;
+        const timer = setTimeout(() => { if (ctrl) ctrl.abort(); }, 15000);
+        try {
+            const res = await (fetchFn || fetch)(WORDS_URL, ctrl ? { cache: "no-cache", signal: ctrl.signal } : { cache: "no-cache" });
+            if (!res.ok) throw new Error("HTTP " + res.status);
+            const data = await res.json();
+            const errors = validateWords(data);
+            if (errors.length) throw new Error("words.json: " + errors[0]);
+            return data;
+        } finally { clearTimeout(timer); }
+    }
+
     const api = {
+        WORDS_URL, validateWords, wordListsFor, downloadWords,
         SUBCATEGORY_SCHEMA: SCHEMA, GROUP_KEYS, OTHER_SUBKEY,
         normalizeToGroupKey, groupsOf, normalizeArabic, buildHaystack,
         keywordInText, keywordMatches, matchSubcategory, classify, matchAllSubcategories, belongsOnlyTo,
