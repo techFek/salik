@@ -535,7 +535,8 @@ const nazafaLooksBinary = (buf) => {
 /* YouTube's json3 captions: every word is its own "utf8" value, so each one is read with the words after it. */
 function nazafaCensorJson3(text) {
     const re = /("utf8"\s*:\s*)("(?:[^"\\]|\\.)*")/g;
-    const values = Array.from(text.matchAll(re), (m) => JSON.parse(m[2]));
+    const values = [];
+    text.replace(re, (all, key, value) => { values.push(JSON.parse(value)); return all; }); // not matchAll: older Samsung TVs lack it
     let i = -1;
     return text.replace(re, (all, key) => {
         i++;
